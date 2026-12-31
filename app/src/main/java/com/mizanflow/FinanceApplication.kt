@@ -3,6 +3,7 @@ package com.mizanflow
 import android.app.Application
 import androidx.room.Room
 import com.mizanflow.data.local.FinanceDatabase
+import com.mizanflow.data.local.MIGRATION_1_2
 
 class FinanceApplication : Application() {
     val database: FinanceDatabase by lazy {
@@ -10,6 +11,6 @@ class FinanceApplication : Application() {
             applicationContext,
             FinanceDatabase::class.java,
             "mizanflow.db"
-        ).build()
+        ).addMigrations(MIGRATION_1_2).build()
     }
 }
