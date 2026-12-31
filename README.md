@@ -72,3 +72,13 @@ Every milestone must report what was actually implemented, which commands/tests 
 - English, Arabic, and Slovak account labels are included.
 - The displayed value is explicitly the **opening balance**. A live calculated balance is not claimed until the transaction ledger is implemented.
 - Full bank-card details are not part of this account form.
+
+
+## Bank card tracking (development)
+
+- Multiple cards can be linked to one existing MizanFlow account; cards do not create duplicate financial balances.
+- Stores card display name, optional bank, physical/virtual form, debit/credit/prepaid usage, network, currency, optional expiry, status, and last four digits only.
+- Never stores full card number (PAN), CVV, PIN, or online banking credentials.
+- Room schema v2 adds `bank_cards` through a non-destructive migration from v1; existing accounts and transactions are retained.
+- Card metadata is for tracking only. NFC payments, card issuing, live bank feeds, and credit-liability accounting are not implemented yet.
+- This feature has been added to the development branch; CI validation is pending.
