@@ -1,0 +1,19 @@
+<resources>
+    <string name="app_name">MizanFlow</string>
+    <string name="nav_home">Home</string>
+    <string name="nav_accounts">Accounts</string>
+    <string name="nav_activity">Activity</string>
+    <string name="nav_reports">Reports</string>
+    <string name="nav_more">More</string>
+    <string name="dashboard_title">Overview</string>
+    <string name="dashboard_empty_title">Start with your accounts</string>
+    <string name="dashboard_empty_body">Add your accounts to begin tracking balances, income and expenses in one place.</string>
+    <string name="view_accounts">View accounts</string>
+    <string name="accounts_empty_title">Your accounts</string>
+    <string name="accounts_empty_body">Accounts you add will appear here.</string>
+    <string name="activity_empty_title">Your activity</string>
+    <string name="activity_empty_body">Income, expenses and transfers will appear here.</string>
+    <string name="reports_empty_title">Reports</string>
+    <string name="reports_empty_body">Your financial reports will appear here as you record activity.</string>
+    <string name="more_placeholder">Settings, budgets, savings goals and other tools will be added in later milestones.</string>
+</resources>
