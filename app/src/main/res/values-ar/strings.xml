@@ -1,0 +1,19 @@
+<resources>
+    <string name="app_name">ميزان فلو</string>
+    <string name="nav_home">الرئيسية</string>
+    <string name="nav_accounts">الحسابات</string>
+    <string name="nav_activity">النشاط</string>
+    <string name="nav_reports">التقارير</string>
+    <string name="nav_more">المزيد</string>
+    <string name="dashboard_title">نظرة عامة</string>
+    <string name="dashboard_empty_title">ابدأ بإضافة حساباتك</string>
+    <string name="dashboard_empty_body">أضف حساباتك لتتمكن من متابعة الأرصدة والدخل والمصروفات في مكان واحد.</string>
+    <string name="view_accounts">عرض الحسابات</string>
+    <string name="accounts_empty_title">حساباتك</string>
+    <string name="accounts_empty_body">ستظهر هنا الحسابات التي تضيفها.</string>
+    <string name="activity_empty_title">نشاطك المالي</string>
+    <string name="activity_empty_body">ستظهر هنا عمليات الدخل والمصروفات والتحويلات.</string>
+    <string name="reports_empty_title">التقارير</string>
+    <string name="reports_empty_body">ستظهر تقاريرك المالية هنا بعد تسجيل العمليات.</string>
+    <string name="more_placeholder">ستضاف الإعدادات والميزانيات وأهداف الادخار والأدوات الأخرى في مراحل التطوير القادمة.</string>
+</resources>
