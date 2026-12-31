@@ -108,7 +108,7 @@ private fun CardFormDialog(
     accounts: List<com.mizanflow.data.local.AccountEntity>,
     error: String?,
     onDismiss: () -> Unit,
-    onSave: (String, String, String, String, String, String, String, String, String, String, String) -> Unit
+    onSave: (String, String, String, String, String, String, String, String, String, String) -> Unit
 ) {
     var accountId by remember(initial, accounts) { mutableStateOf(initial?.accountId ?: accounts.firstOrNull()?.id.orEmpty()) }
     var name by remember(initial) { mutableStateOf(initial?.displayName.orEmpty()) }
