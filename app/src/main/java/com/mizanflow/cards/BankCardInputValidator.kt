@@ -20,7 +20,7 @@ object BankCardInputValidator {
         if (cardForm !in forms || usageType !in usageTypes || network !in networks) return "Choose valid card details."
         if (currencyCode !in setOf("EUR", "USD", "IQD", "GBP", "CZK", "HUF", "PLN", "SAR", "AED")) return "Choose a supported currency."
         if (!lastFour.matches(Regex("\\d{4}"))) return "Enter exactly the last four digits."
-        if (expiryMonth.isNotBlank() && expiryMonth.toIntOrNull() !in 1..12) return "Expiry month must be between 1 and 12."
+        if (expiryMonth.isNotBlank() && (expiryMonth.toIntOrNull()?.let { it in 1..12 } != true)) return "Expiry month must be between 1 and 12."
         if (expiryYear.isNotBlank() && (expiryYear.length != 4 || expiryYear.toIntOrNull() == null)) return "Enter a four-digit expiry year."
         if (expiryMonth.isBlank() != expiryYear.isBlank()) return "Enter both expiry month and year, or leave both empty."
         return null
