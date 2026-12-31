@@ -3,6 +3,7 @@ package com.mizanflow
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.activity.viewModels
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -31,11 +32,20 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.mizanflow.accounts.AccountsScreen
+import com.mizanflow.accounts.AccountsViewModel
+import com.mizanflow.accounts.AccountsViewModelFactory
+import com.mizanflow.data.AccountRepository
 
 class MainActivity : ComponentActivity() {
+    private val accountsViewModel: AccountsViewModel by viewModels {
+        val database = (application as FinanceApplication).database
+        AccountsViewModelFactory(AccountRepository(database.accountDao()))
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContent { MizanFlowApp() }
+        setContent { MizanFlowApp(accountsViewModel) }
     }
 }
 
@@ -51,7 +61,7 @@ private enum class AppDestination(
 }
 
 @Composable
-private fun MizanFlowApp() {
+private fun MizanFlowApp(accountsViewModel: AccountsViewModel) {
     var selectedDestination by rememberSaveable { mutableStateOf(AppDestination.HOME) }
 
     MaterialTheme {
@@ -78,10 +88,9 @@ private fun MizanFlowApp() {
                         contentPadding = innerPadding,
                         onViewAccounts = { selectedDestination = AppDestination.ACCOUNTS }
                     )
-                    AppDestination.ACCOUNTS -> EmptySectionScreen(
-                        title = stringResource(R.string.accounts_empty_title),
-                        description = stringResource(R.string.accounts_empty_body),
-                        contentPadding = innerPadding
+                    AppDestination.ACCOUNTS -> AccountsScreen(
+                        viewModel = accountsViewModel,
+                        modifier = Modifier.padding(innerPadding)
                     )
                     AppDestination.ACTIVITY -> EmptySectionScreen(
                         title = stringResource(R.string.activity_empty_title),
