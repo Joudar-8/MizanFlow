@@ -6,7 +6,7 @@ A privacy-first personal finance management app for Android.
 
 This repository is the clean-start implementation of MizanFlow. It is intentionally separate from the earlier `Joudar-8/Mizan` repository, which is retained as a reference only.
 
-**Current milestone:** Android foundation files and an initial GitHub Actions build workflow have been committed to `develop`. The first CI build is running; a successful build is not claimed until the workflow completes successfully.
+**Current milestone:** Android foundation and the first Accounts feature are implemented on `develop`. The latest CI run for commit `de5cde439d4c95c7343b3d9d1e5aa123453aa28f` completed successfully: Debug APK assembly and unit tests both passed. The generated APK is a development build, not a release-signed production app.
 
 ## Product principles
 
@@ -27,8 +27,8 @@ This repository is the clean-start implementation of MizanFlow. It is intentiona
 
 ## Initial delivery sequence
 
-1. Establish a reproducible Android build, project structure, localisation foundations, and CI.
-2. Implement accounts and tracked cards.
+1. Establish a reproducible Android build, project structure, localisation foundations, and CI. **Completed.**
+2. Implement accounts and tracked cards. **Account create/edit/archive/restore is implemented; card tracking remains to be built.**
 3. Implement transactions, internal transfers, refunds, and adjustments with tested financial rules.
 4. Add categories, merchants, budgets, and savings goals.
 5. Add multi-currency handling and reports.
@@ -63,3 +63,12 @@ This repository is the clean-start implementation of MizanFlow. It is intentiona
 ## Verification policy
 
 Every milestone must report what was actually implemented, which commands/tests were run, and their results. A planned test is not a passed test. A source-code change is not proof that the app builds or works on a device.
+
+## Current account feature scope
+
+- Add and edit Bank, Cash, Credit Card, Debit Card, Savings, E-wallet, and Other accounts.
+- Select one of the nine supported currencies and enter an exact-decimal opening balance.
+- Archive and restore accounts; records are not deleted when archived.
+- English, Arabic, and Slovak account labels are included.
+- The displayed value is explicitly the **opening balance**. A live calculated balance is not claimed until the transaction ledger is implemented.
+- Full bank-card details are not part of this account form.
