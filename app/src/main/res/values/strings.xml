@@ -31,4 +31,24 @@
     <string name="reports_empty_body">Your financial reports will appear here as you record activity.</string>
     <string name="more_placeholder">Settings, budgets, savings goals and other tools will be added in later milestones.</string>
     <string name="no_archived_accounts">No archived accounts.</string>
+    <string name="nav_cards">Cards</string>
+    <string name="cards_title">Your cards</string>
+    <string name="add_card">Add card</string>
+    <string name="edit_card">Edit card</string>
+    <string name="cards_need_account">Add an active account before adding a card.</string>
+    <string name="cards_empty">No active cards yet.</string>
+    <string name="linked_account">Linked account: %1$s</string>
+    <string name="linked_account_label">Linked account</string>
+    <string name="card_name">Card name</string>
+    <string name="bank_name_optional">Bank name (optional)</string>
+    <string name="card_form">Card form</string>
+    <string name="card_usage">Card type</string>
+    <string name="card_network">Card network</string>
+    <string name="last_four_digits">Last four digits only</string>
+    <string name="expiry_month">Expiry month</string>
+    <string name="expiry_year">Expiry year</string>
+    <string name="card_security_note">For your safety, MizanFlow stores only the last four digits. Never enter your full card number, CVV or PIN.</string>
+    <string name="show_archived_cards">Show archived cards</string>
+    <string name="hide_archived_cards">Hide archived cards</string>
+    <string name="account_unavailable">Unavailable account</string>
 </resources>
