@@ -66,8 +66,8 @@ private enum class AppDestination(
     HOME(R.string.nav_home, Icons.Filled.Home),
     ACCOUNTS(R.string.nav_accounts, Icons.Filled.AccountBalanceWallet),
     ACTIVITY(R.string.nav_activity, Icons.Filled.ReceiptLong),
-    REPORTS(R.string.nav_reports, Icons.Filled.BarChart),
     CARDS(R.string.nav_cards, Icons.Filled.CreditCard),
+    REPORTS(R.string.nav_reports, Icons.Filled.BarChart),
     MORE(R.string.nav_more, Icons.Filled.MoreHoriz)
 }
 
@@ -83,7 +83,7 @@ private fun MizanFlowApp(accountsViewModel: AccountsViewModel, bankCardsViewMode
             Scaffold(
                 bottomBar = {
                     NavigationBar {
-                        AppDestination.entries.forEach { destination ->
+                        AppDestination.entries.filter { it != AppDestination.CARDS }.forEach { destination ->
                             NavigationBarItem(
                                 selected = selectedDestination == destination,
                                 onClick = { selectedDestination = destination },
@@ -101,7 +101,8 @@ private fun MizanFlowApp(accountsViewModel: AccountsViewModel, bankCardsViewMode
                     )
                     AppDestination.ACCOUNTS -> AccountsScreen(
                         viewModel = accountsViewModel,
-                        modifier = Modifier.padding(innerPadding)
+                        modifier = Modifier.padding(innerPadding),
+                        onViewCards = { selectedDestination = AppDestination.CARDS }
                     )
                     AppDestination.CARDS -> BankCardsScreen(bankCardsViewModel, Modifier.padding(innerPadding))
                     AppDestination.ACTIVITY -> EmptySectionScreen(
