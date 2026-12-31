@@ -4,10 +4,6 @@ import androidx.room.Entity
 import androidx.room.Index
 import androidx.room.PrimaryKey
 
-/**
- * Amounts are stored as integer minor units with an explicit currency code.
- * Never use Float or Double for monetary calculations.
- */
 @Entity(
     tableName = "transactions",
     indices = [Index("accountId"), Index("occurredAtEpochMillis")]
@@ -15,8 +11,12 @@ import androidx.room.PrimaryKey
 data class TransactionEntity(
     @PrimaryKey val id: String,
     val accountId: String,
-    val transactionType: String,
-    val amountMinor: Long,
+    val transactionType: TransactionType,
+    /**
+     * Canonical decimal text (for example "0.10").
+     * Parse with java.math.BigDecimal; do not use binary floating-point.
+     */
+    val amount: String,
     val currencyCode: String,
     val occurredAtEpochMillis: Long,
     val description: String? = null,
