@@ -31,4 +31,24 @@
     <string name="reports_empty_body">Finančné prehľady sa zobrazia po zaznamenaní transakcií.</string>
     <string name="more_placeholder">Nastavenia, rozpočty, ciele sporenia a ďalšie nástroje pribudnú v ďalších etapách.</string>
     <string name="no_archived_accounts">Žiadne archivované účty.</string>
+    <string name="nav_cards">Karty</string>
+    <string name="cards_title">Vaše karty</string>
+    <string name="add_card">Pridať kartu</string>
+    <string name="edit_card">Upraviť kartu</string>
+    <string name="cards_need_account">Pred pridaním karty pridajte aktívny účet.</string>
+    <string name="cards_empty">Zatiaľ nemáte žiadne aktívne karty.</string>
+    <string name="linked_account">Prepojený účet: %1$s</string>
+    <string name="linked_account_label">Prepojený účet</string>
+    <string name="card_name">Názov karty</string>
+    <string name="bank_name_optional">Názov banky (voliteľné)</string>
+    <string name="card_form">Forma karty</string>
+    <string name="card_usage">Typ karty</string>
+    <string name="card_network">Kartová sieť</string>
+    <string name="last_four_digits">Iba posledné štyri číslice</string>
+    <string name="expiry_month">Mesiac platnosti</string>
+    <string name="expiry_year">Rok platnosti</string>
+    <string name="card_security_note">MizanFlow uchováva iba posledné štyri číslice. Nezadávajte celé číslo karty, CVV ani PIN.</string>
+    <string name="show_archived_cards">Zobraziť archivované karty</string>
+    <string name="hide_archived_cards">Skryť archivované karty</string>
+    <string name="account_unavailable">Nedostupný účet</string>
 </resources>
