@@ -9,6 +9,10 @@ data class AccountEntity(
     val name: String,
     val accountType: String,
     val currencyCode: String,
-    val openingBalanceMinor: Long,
+    /**
+     * Canonical decimal text (for example "1250.75").
+     * Parsed with BigDecimal in the domain layer; never Float or Double.
+     */
+    val openingBalance: String,
     val isArchived: Boolean = false
 )
