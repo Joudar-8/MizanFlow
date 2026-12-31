@@ -1,0 +1,19 @@
+<resources>
+    <string name="app_name">MizanFlow</string>
+    <string name="nav_home">Domov</string>
+    <string name="nav_accounts">Účty</string>
+    <string name="nav_activity">Aktivita</string>
+    <string name="nav_reports">Prehľady</string>
+    <string name="nav_more">Viac</string>
+    <string name="dashboard_title">Prehľad</string>
+    <string name="dashboard_empty_title">Začnite pridaním účtov</string>
+    <string name="dashboard_empty_body">Pridajte svoje účty a sledujte zostatky, príjmy a výdavky na jednom mieste.</string>
+    <string name="view_accounts">Zobraziť účty</string>
+    <string name="accounts_empty_title">Vaše účty</string>
+    <string name="accounts_empty_body">Tu sa zobrazia účty, ktoré pridáte.</string>
+    <string name="activity_empty_title">Vaša aktivita</string>
+    <string name="activity_empty_body">Tu sa zobrazia príjmy, výdavky a prevody.</string>
+    <string name="reports_empty_title">Prehľady</string>
+    <string name="reports_empty_body">Finančné prehľady sa zobrazia po zaznamenaní transakcií.</string>
+    <string name="more_placeholder">Nastavenia, rozpočty, ciele sporenia a ďalšie nástroje pribudnú v ďalších etapách.</string>
+</resources>
