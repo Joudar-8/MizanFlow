@@ -37,7 +37,7 @@ private val accountTypes = listOf("Bank", "Cash", "Credit Card", "Debit Card", "
 private val currencies = listOf("EUR", "USD", "IQD", "GBP", "CZK", "HUF", "PLN", "SAR", "AED")
 
 @Composable
-fun AccountsScreen(viewModel: AccountsViewModel, modifier: Modifier = Modifier) {
+fun AccountsScreen(viewModel: AccountsViewModel, modifier: Modifier = Modifier, onViewCards: () -> Unit = {}) {
     val accounts by viewModel.activeAccounts.collectAsState()
     val archived by viewModel.archivedAccounts.collectAsState()
     var editing by remember { mutableStateOf<AccountEntity?>(null) }
@@ -55,8 +55,11 @@ fun AccountsScreen(viewModel: AccountsViewModel, modifier: Modifier = Modifier) 
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
                 Text(stringResource(R.string.accounts_title), style = MaterialTheme.typography.headlineSmall)
-                Button(onClick = { editing = null; error = null; showForm = true }) {
-                    Text(stringResource(R.string.add_account))
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    OutlinedButton(onClick = onViewCards) { Text(stringResource(R.string.nav_cards)) }
+                    Button(onClick = { editing = null; error = null; showForm = true }) {
+                        Text(stringResource(R.string.add_account))
+                    }
                 }
             }
         }
