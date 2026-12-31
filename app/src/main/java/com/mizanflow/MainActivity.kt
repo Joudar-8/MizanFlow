@@ -13,6 +13,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccountBalanceWallet
 import androidx.compose.material.icons.filled.BarChart
 import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.CreditCard
 import androidx.compose.material.icons.filled.MoreHoriz
 import androidx.compose.material.icons.filled.ReceiptLong
 import androidx.compose.material3.Button
@@ -35,9 +36,18 @@ import androidx.compose.ui.unit.dp
 import com.mizanflow.accounts.AccountsScreen
 import com.mizanflow.accounts.AccountsViewModel
 import com.mizanflow.accounts.AccountsViewModelFactory
+import com.mizanflow.cards.BankCardsScreen
+import com.mizanflow.cards.BankCardsViewModel
+import com.mizanflow.cards.BankCardsViewModelFactory
+import com.mizanflow.data.BankCardRepository
 import com.mizanflow.data.AccountRepository
 
 class MainActivity : ComponentActivity() {
+    private val bankCardsViewModel: BankCardsViewModel by viewModels {
+        val database = (application as FinanceApplication).database
+        BankCardsViewModelFactory(BankCardRepository(database.bankCardDao()), AccountRepository(database.accountDao()))
+    }
+
     private val accountsViewModel: AccountsViewModel by viewModels {
         val database = (application as FinanceApplication).database
         AccountsViewModelFactory(AccountRepository(database.accountDao()))
@@ -45,7 +55,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContent { MizanFlowApp(accountsViewModel) }
+        setContent { MizanFlowApp(accountsViewModel, bankCardsViewModel) }
     }
 }
 
@@ -57,11 +67,12 @@ private enum class AppDestination(
     ACCOUNTS(R.string.nav_accounts, Icons.Filled.AccountBalanceWallet),
     ACTIVITY(R.string.nav_activity, Icons.Filled.ReceiptLong),
     REPORTS(R.string.nav_reports, Icons.Filled.BarChart),
+    CARDS(R.string.nav_cards, Icons.Filled.CreditCard),
     MORE(R.string.nav_more, Icons.Filled.MoreHoriz)
 }
 
 @Composable
-private fun MizanFlowApp(accountsViewModel: AccountsViewModel) {
+private fun MizanFlowApp(accountsViewModel: AccountsViewModel, bankCardsViewModel: BankCardsViewModel) {
     var selectedDestination by rememberSaveable { mutableStateOf(AppDestination.HOME) }
 
     MaterialTheme {
@@ -92,6 +103,7 @@ private fun MizanFlowApp(accountsViewModel: AccountsViewModel) {
                         viewModel = accountsViewModel,
                         modifier = Modifier.padding(innerPadding)
                     )
+                    AppDestination.CARDS -> BankCardsScreen(bankCardsViewModel, Modifier.padding(innerPadding))
                     AppDestination.ACTIVITY -> EmptySectionScreen(
                         title = stringResource(R.string.activity_empty_title),
                         description = stringResource(R.string.activity_empty_body),
