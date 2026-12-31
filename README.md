@@ -6,7 +6,7 @@ A privacy-first personal finance management app for Android.
 
 This repository is the clean-start implementation of MizanFlow. It is intentionally separate from the earlier `Joudar-8/Mizan` repository, which is retained as a reference only.
 
-**Current milestone:** repository bootstrap and technical foundation. No working application build is claimed until the Android project and CI build have been created and verified.
+**Current milestone:** Android foundation files and an initial GitHub Actions build workflow have been committed to `develop`. The first CI build is running; a successful build is not claimed until the workflow completes successfully.
 
 ## Product principles
 
@@ -16,17 +16,14 @@ This repository is the clean-start implementation of MizanFlow. It is intentiona
 - Transparent data handling: imports are previewed, duplicates are detected, and destructive or exclusion actions are traceable and reversible where appropriate.
 - Accessible internationalisation: Arabic RTL, English LTR, and Slovak LTR at launch.
 
-## Planned technology
+## Technology baseline
 
-- Native Android
-- Kotlin
+- Native Android with Kotlin
 - Jetpack Compose and Material 3
 - Room for local persistence
 - MVVM with clear domain/data/presentation boundaries
-- WorkManager for appropriate background work
-- Automated unit and build checks in GitHub Actions
-
-Technology versions will be pinned and validated during the foundation milestone rather than assumed in advance.
+- JDK 17 and Gradle 8.13 in CI
+- Automated build and unit-test checks in GitHub Actions
 
 ## Initial delivery sequence
 
@@ -41,8 +38,8 @@ Technology versions will be pinned and validated during the foundation milestone
 
 ## Financial data rules
 
-- Store monetary values using exact decimal representations; do not use binary floating-point for financial calculations.
-- An internal transfer between the user's own accounts is neither income nor expense.
+- Store monetary values as canonical decimal text and use `BigDecimal` for arithmetic; never use Float or Double for financial calculations.
+- Use explicit transaction types, including `INTERNAL_TRANSFER`; a transfer between the user's own accounts is neither income nor expense.
 - A cash withdrawal is an internal transfer when the cash wallet is tracked as an account.
 - Credit-card purchases are expenses; paying the card balance is a liability settlement, not a second expense.
 - Preserve original transaction amounts and currencies. Changing the display currency must not rewrite historical records.
