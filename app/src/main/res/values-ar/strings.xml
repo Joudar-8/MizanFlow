@@ -31,4 +31,24 @@
     <string name="reports_empty_body">ستظهر تقاريرك المالية هنا بعد تسجيل العمليات.</string>
     <string name="more_placeholder">ستضاف الإعدادات والميزانيات وأهداف الادخار والأدوات الأخرى في مراحل التطوير القادمة.</string>
     <string name="no_archived_accounts">لا توجد حسابات مؤرشفة.</string>
+    <string name="nav_cards">البطاقات</string>
+    <string name="cards_title">بطاقاتك</string>
+    <string name="add_card">إضافة بطاقة</string>
+    <string name="edit_card">تعديل البطاقة</string>
+    <string name="cards_need_account">أضف حساباً نشطاً قبل إضافة بطاقة.</string>
+    <string name="cards_empty">لا توجد بطاقات نشطة حالياً.</string>
+    <string name="linked_account">الحساب المرتبط: %1$s</string>
+    <string name="linked_account_label">الحساب المرتبط</string>
+    <string name="card_name">اسم البطاقة</string>
+    <string name="bank_name_optional">اسم البنك (اختياري)</string>
+    <string name="card_form">شكل البطاقة</string>
+    <string name="card_usage">نوع البطاقة</string>
+    <string name="card_network">شبكة البطاقة</string>
+    <string name="last_four_digits">آخر أربعة أرقام فقط</string>
+    <string name="expiry_month">شهر الانتهاء</string>
+    <string name="expiry_year">سنة الانتهاء</string>
+    <string name="card_security_note">لحمايتك، يحتفظ ميزان فلو بآخر أربعة أرقام فقط. لا تدخل رقم البطاقة الكامل أو CVV أو PIN.</string>
+    <string name="show_archived_cards">عرض البطاقات المؤرشفة</string>
+    <string name="hide_archived_cards">إخفاء البطاقات المؤرشفة</string>
+    <string name="account_unavailable">حساب غير متاح</string>
 </resources>
