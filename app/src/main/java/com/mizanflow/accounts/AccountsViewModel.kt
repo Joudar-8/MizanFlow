@@ -8,14 +8,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import java.math.BigDecimal
 import java.util.UUID
-
-data class AccountsUiState(
-    val activeAccounts: List<AccountEntity> = emptyList(),
-    val archivedAccounts: List<AccountEntity> = emptyList(),
-    val errorMessage: String? = null
-)
 
 class AccountsViewModel(private val repository: AccountRepository) : ViewModel() {
     val activeAccounts: StateFlow<List<AccountEntity>> =
@@ -36,38 +29,23 @@ class AccountsViewModel(private val repository: AccountRepository) : ViewModel()
         openingBalance: String,
         onError: (String) -> Unit
     ) {
-        val cleanName = name.trim()
-        if (cleanName.isEmpty()) {
-            onError("Enter an account name.")
-            return
-        }
-        val amount = try {
-            BigDecimal(openingBalance.trim())
-        } catch (_: NumberFormatException) {
-            onError("Enter a valid opening balance.")
-            return
-        }
-        if (amount.scale() > 4) {
-            onError("Use no more than 4 decimal places.")
-            return
-        }
-        if (currencyCode !in setOf("EUR", "USD", "IQD", "GBP", "CZK", "HUF", "PLN", "SAR", "AED")) {
-            onError("Choose a supported currency.")
+        AccountInputValidator.validate(name, accountType, currencyCode, openingBalance)?.let {
+            onError(it)
             return
         }
 
-        val normalized = amount.stripTrailingZeros().toPlainString()
+        val normalized = AccountInputValidator.normalizeAmount(openingBalance)
         val account = if (existing == null) {
             AccountEntity(
                 id = UUID.randomUUID().toString(),
-                name = cleanName,
+                name = name.trim(),
                 accountType = accountType,
                 currencyCode = currencyCode,
                 openingBalance = normalized
             )
         } else {
             existing.copy(
-                name = cleanName,
+                name = name.trim(),
                 accountType = accountType,
                 currencyCode = currencyCode,
                 openingBalance = normalized
