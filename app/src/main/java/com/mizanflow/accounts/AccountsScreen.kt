@@ -46,50 +46,62 @@ fun AccountsScreen(viewModel: AccountsViewModel, modifier: Modifier = Modifier) 
     var error by rememberSaveable { mutableStateOf<String?>(null) }
     var showArchived by rememberSaveable { mutableStateOf(false) }
 
-    Column(
-        modifier = modifier.fillMaxSize().padding(20.dp),
+    LazyColumn(
+        modifier = modifier.fillMaxSize().padding(horizontal = 20.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween
-        ) {
-            Text(stringResource(R.string.accounts_title), style = MaterialTheme.typography.headlineSmall)
-            Button(onClick = { editing = null; error = null; showForm = true }) {
-                Text(stringResource(R.string.add_account))
-            }
-        }
-
-        if (accounts.isEmpty()) {
-            Text(stringResource(R.string.accounts_empty_body), style = MaterialTheme.typography.bodyMedium)
-        } else {
-            LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                items(accounts, key = { it.id }) { account ->
-                    AccountCard(
-                        account = account,
-                        onEdit = { editing = account; error = null; showForm = true },
-                        onArchive = { viewModel.archive(account.id) }
-                    )
+        item {
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(top = 20.dp),
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                Text(stringResource(R.string.accounts_title), style = MaterialTheme.typography.headlineSmall)
+                Button(onClick = { editing = null; error = null; showForm = true }) {
+                    Text(stringResource(R.string.add_account))
                 }
             }
         }
 
-        OutlinedButton(onClick = { showArchived = !showArchived }) {
-            Text(if (showArchived) stringResource(R.string.hide_archived) else stringResource(R.string.show_archived))
+        if (accounts.isEmpty()) {
+            item {
+                Text(
+                    stringResource(R.string.accounts_empty_body),
+                    style = MaterialTheme.typography.bodyMedium
+                )
+            }
+        } else {
+            items(accounts, key = { "active-${it.id}" }) { account ->
+                AccountCard(
+                    account = account,
+                    onEdit = { editing = account; error = null; showForm = true },
+                    onArchive = { viewModel.archive(account.id) }
+                )
+            }
         }
+
+        item {
+            OutlinedButton(onClick = { showArchived = !showArchived }) {
+                Text(if (showArchived) stringResource(R.string.hide_archived) else stringResource(R.string.show_archived))
+            }
+        }
+
         if (showArchived) {
-            archived.forEach { account ->
-                Card(modifier = Modifier.fillMaxWidth()) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth().padding(12.dp),
-                        horizontalArrangement = Arrangement.SpaceBetween
-                    ) {
-                        Column {
-                            Text(account.name, style = MaterialTheme.typography.titleMedium)
-                            Text("${account.accountType} · ${account.currencyCode} ${account.openingBalance}")
-                        }
-                        TextButton(onClick = { viewModel.restore(account.id) }) {
-                            Text(stringResource(R.string.restore))
+            if (archived.isEmpty()) {
+                item { Text(stringResource(R.string.no_archived_accounts)) }
+            } else {
+                items(archived, key = { "archived-${it.id}" }) { account ->
+                    Card(modifier = Modifier.fillMaxWidth()) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth().padding(12.dp),
+                            horizontalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            Column {
+                                Text(account.name, style = MaterialTheme.typography.titleMedium)
+                                Text("${account.accountType} · ${account.currencyCode} ${account.openingBalance}")
+                            }
+                            TextButton(onClick = { viewModel.restore(account.id) }) {
+                                Text(stringResource(R.string.restore))
+                            }
                         }
                     }
                 }
@@ -103,10 +115,11 @@ fun AccountsScreen(viewModel: AccountsViewModel, modifier: Modifier = Modifier) 
             error = error,
             onDismiss = { showForm = false },
             onSave = { name, type, currency, balance ->
-                viewModel.save(editing, name, type, currency, balance) { error = it }
-                // Validation errors are set synchronously; successful saves close the dialog.
-                if (name.isNotBlank() && balance.toBigDecimalOrNull() != null &&
-                    balance.toBigDecimal().scale() <= 4 && currency in currencies) {
+                val validationError = AccountInputValidator.validate(name, type, currency, balance)
+                if (validationError != null) {
+                    error = validationError
+                } else {
+                    viewModel.save(editing, name, type, currency, balance) { error = it }
                     showForm = false
                 }
             }
