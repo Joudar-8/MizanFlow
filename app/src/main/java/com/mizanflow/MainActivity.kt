@@ -5,54 +5,161 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.AccountBalanceWallet
+import androidx.compose.material.icons.filled.BarChart
+import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.MoreHoriz
+import androidx.compose.material.icons.filled.ReceiptLong
+import androidx.compose.material3.Button
+import androidx.compose.material3.Card
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContent {
-            MizanFlowApp()
-        }
+        setContent { MizanFlowApp() }
     }
+}
+
+private enum class AppDestination(
+    val labelRes: Int,
+    val icon: androidx.compose.ui.graphics.vector.ImageVector
+) {
+    HOME(R.string.nav_home, Icons.Filled.Home),
+    ACCOUNTS(R.string.nav_accounts, Icons.Filled.AccountBalanceWallet),
+    ACTIVITY(R.string.nav_activity, Icons.Filled.ReceiptLong),
+    REPORTS(R.string.nav_reports, Icons.Filled.BarChart),
+    MORE(R.string.nav_more, Icons.Filled.MoreHoriz)
 }
 
 @Composable
 private fun MizanFlowApp() {
+    var selectedDestination by rememberSaveable { mutableStateOf(AppDestination.HOME) }
+
     MaterialTheme {
         Surface(
             modifier = Modifier.fillMaxSize(),
             color = MaterialTheme.colorScheme.background
         ) {
-            Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(24.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.Center
-            ) {
-                Text(
-                    text = "MizanFlow",
-                    style = MaterialTheme.typography.headlineLarge
-                )
-                Text(
-                    text = "Your finances, clearly balanced.",
-                    modifier = Modifier.padding(top = 8.dp),
-                    style = MaterialTheme.typography.bodyLarge
-                )
-                Text(
-                    text = "Foundation build · Version 0.1.0",
-                    modifier = Modifier.padding(top = 24.dp),
-                    style = MaterialTheme.typography.labelMedium
-                )
+            Scaffold(
+                bottomBar = {
+                    NavigationBar {
+                        AppDestination.entries.forEach { destination ->
+                            NavigationBarItem(
+                                selected = selectedDestination == destination,
+                                onClick = { selectedDestination = destination },
+                                icon = { androidx.compose.material3.Icon(destination.icon, contentDescription = null) },
+                                label = { Text(stringResource(destination.labelRes)) }
+                            )
+                        }
+                    }
+                }
+            ) { innerPadding ->
+                when (selectedDestination) {
+                    AppDestination.HOME -> HomeScreen(
+                        contentPadding = innerPadding,
+                        onViewAccounts = { selectedDestination = AppDestination.ACCOUNTS }
+                    )
+                    AppDestination.ACCOUNTS -> EmptySectionScreen(
+                        title = stringResource(R.string.accounts_empty_title),
+                        description = stringResource(R.string.accounts_empty_body),
+                        contentPadding = innerPadding
+                    )
+                    AppDestination.ACTIVITY -> EmptySectionScreen(
+                        title = stringResource(R.string.activity_empty_title),
+                        description = stringResource(R.string.activity_empty_body),
+                        contentPadding = innerPadding
+                    )
+                    AppDestination.REPORTS -> EmptySectionScreen(
+                        title = stringResource(R.string.reports_empty_title),
+                        description = stringResource(R.string.reports_empty_body),
+                        contentPadding = innerPadding
+                    )
+                    AppDestination.MORE -> EmptySectionScreen(
+                        title = stringResource(R.string.nav_more),
+                        description = stringResource(R.string.more_placeholder),
+                        contentPadding = innerPadding
+                    )
+                }
             }
         }
+    }
+}
+
+@Composable
+private fun HomeScreen(
+    contentPadding: PaddingValues,
+    onViewAccounts: () -> Unit
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(contentPadding)
+            .padding(24.dp),
+        verticalArrangement = Arrangement.spacedBy(20.dp)
+    ) {
+        Text(
+            text = stringResource(R.string.dashboard_title),
+            style = MaterialTheme.typography.headlineMedium
+        )
+        Card {
+            Column(
+                modifier = Modifier.padding(20.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                Text(
+                    text = stringResource(R.string.dashboard_empty_title),
+                    style = MaterialTheme.typography.titleLarge
+                )
+                Text(
+                    text = stringResource(R.string.dashboard_empty_body),
+                    style = MaterialTheme.typography.bodyMedium
+                )
+                Button(onClick = onViewAccounts) {
+                    Text(stringResource(R.string.view_accounts))
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun EmptySectionScreen(
+    title: String,
+    description: String,
+    contentPadding: PaddingValues
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(contentPadding)
+            .padding(24.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center
+    ) {
+        Text(title, style = MaterialTheme.typography.titleLarge)
+        Text(
+            text = description,
+            modifier = Modifier.padding(top = 8.dp),
+            style = MaterialTheme.typography.bodyMedium
+        )
     }
 }
