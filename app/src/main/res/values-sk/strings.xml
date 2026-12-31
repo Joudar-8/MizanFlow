@@ -30,4 +30,5 @@
     <string name="reports_empty_title">Prehľady</string>
     <string name="reports_empty_body">Finančné prehľady sa zobrazia po zaznamenaní transakcií.</string>
     <string name="more_placeholder">Nastavenia, rozpočty, ciele sporenia a ďalšie nástroje pribudnú v ďalších etapách.</string>
+    <string name="no_archived_accounts">Žiadne archivované účty.</string>
 </resources>
