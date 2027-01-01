@@ -8,6 +8,7 @@ import com.mizanflow.domain.statementimport.StatementImportPreview
 import com.mizanflow.domain.statementimport.StatementPreviewRow
 import com.mizanflow.domain.statementimport.StatementRowStatus
 import com.mizanflow.domain.statementimport.StatementTransactionType
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -70,7 +71,7 @@ class StatementImportRepositoryTest {
         val reversedBatch = database.statementImportBatchDao().findById(second.batch.id)!!
         assertEquals("REVERSED", reversedBatch.status)
         assertEquals("Imported the wrong statement", reversedBatch.reversalReason)
-        assertFalse(repository.reverse(first.batch.id, "duplicate reversal"))
+        assertTrue(runCatching { repository.reverse(second.batch.id, "duplicate reversal") }.isFailure)
     }
 
     @Test
