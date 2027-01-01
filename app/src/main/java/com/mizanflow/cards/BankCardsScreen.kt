@@ -30,7 +30,6 @@ import com.mizanflow.data.local.BankCardEntity
 private val cardForms = listOf("PHYSICAL", "VIRTUAL")
 private val usageTypes = listOf("DEBIT", "CREDIT", "PREPAID")
 private val networks = listOf("VISA", "MASTERCARD", "OTHER")
-private val cardCurrencies = listOf("EUR", "USD", "IQD", "GBP", "CZK", "HUF", "PLN", "SAR", "AED")
 
 @Composable
 fun BankCardsScreen(viewModel: BankCardsViewModel, modifier: Modifier = Modifier) {
@@ -89,7 +88,7 @@ fun BankCardsScreen(viewModel: BankCardsViewModel, modifier: Modifier = Modifier
     if (showForm) {
         CardFormDialog(
             initial = editing,
-            accounts = accounts,
+            accounts = allAccounts.filter { !it.isArchived || it.id == editing?.accountId },
             error = error,
             onDismiss = { showForm = false },
             onSave = { accountId, name, bank, form, usage, network, currency, lastFour, month, year ->
