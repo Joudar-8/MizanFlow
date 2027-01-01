@@ -94,4 +94,48 @@
 
     <string name="edit_transaction">Edit transaction</string>
     <string name="saving">Saving…</string>
+
+
+    <string name="category_management">Manage categories</string>
+    <string name="manage_categories">Manage categories</string>
+    <string name="merchant_name_optional">Merchant (optional)</string>
+    <string name="category_optional">Category (optional)</string>
+    <string name="income_categories">Income categories</string>
+    <string name="expense_categories">Expense categories</string>
+    <string name="add_category">Add category</string>
+    <string name="category_name">Category name</string>
+    <string name="show_archived_categories">Show archived</string>
+    <string name="hide_archived_categories">Hide archived</string>
+    <string name="rename">Rename</string>
+    <string name="category_salary">Salary</string>
+    <string name="category_business_income">Business income</string>
+    <string name="category_freelance">Freelance</string>
+    <string name="category_investment_income">Investment income</string>
+    <string name="category_rental_income">Rental income</string>
+    <string name="category_gifts">Gifts</string>
+    <string name="category_other_income">Other income</string>
+    <string name="category_housing">Housing</string>
+    <string name="category_utilities">Utilities</string>
+    <string name="category_groceries">Groceries</string>
+    <string name="category_dining">Dining</string>
+    <string name="category_transport">Transport</string>
+    <string name="category_fuel">Fuel</string>
+    <string name="category_healthcare">Healthcare</string>
+    <string name="category_education">Education</string>
+    <string name="category_shopping">Shopping</string>
+    <string name="category_entertainment">Entertainment</string>
+    <string name="category_subscriptions">Subscriptions</string>
+    <string name="category_travel">Travel</string>
+    <string name="category_insurance">Insurance</string>
+    <string name="category_personal_care">Personal care</string>
+    <string name="category_gifts_donations">Gifts &amp; donations</string>
+    <string name="category_fees_charges">Fees &amp; charges</string>
+    <string name="category_other_expenses">Other expenses</string>
+
+    <string name="apply_to_all_merchant_transactions">Apply to all transactions from this merchant</string>
+    <string name="preview_changes">Preview changes</string>
+    <string name="merchant_transactions_count">This will update %1$d transactions.</string>
+    <string name="no_merchant_transactions">No transactions found for this merchant.</string>
+    <string name="bulk_category_update">Change merchant category</string>
+    <string name="category_update_complete">Updated %1$d transactions.</string>
 </resources>

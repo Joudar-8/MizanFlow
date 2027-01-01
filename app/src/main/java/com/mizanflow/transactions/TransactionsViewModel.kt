@@ -6,6 +6,9 @@ import com.mizanflow.data.AccountRepository
 import com.mizanflow.data.TransactionRepository
 import com.mizanflow.data.TransferRepository
 import com.mizanflow.data.local.AccountEntity
+import com.mizanflow.data.local.CategoryEntity
+import com.mizanflow.data.local.CategoryRepository
+import com.mizanflow.data.local.CategoryType
 import com.mizanflow.data.local.TransactionEntity
 import com.mizanflow.data.local.TransactionType
 import com.mizanflow.data.local.TransferEntity
@@ -19,7 +22,8 @@ import java.util.UUID
 class TransactionsViewModel(
     private val transactions: TransactionRepository,
     private val transfers: TransferRepository,
-    accounts: AccountRepository
+    accounts: AccountRepository,
+    private val categoriesRepository: CategoryRepository
 ) : ViewModel() {
     val items: StateFlow<List<TransactionEntity>> =
         transactions.observe().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
@@ -29,11 +33,73 @@ class TransactionsViewModel(
         transfers.observe().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
     val activeAccounts: StateFlow<List<AccountEntity>> =
         accounts.observeActive().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
-    /** Active accounts plus the original archived account, so historical rows remain editable. */
     val allAccountsForEditing: StateFlow<List<AccountEntity>> =
         combine(accounts.observeActive(), accounts.observeArchived()) { active, archived ->
             (active + archived).distinctBy { it.id }
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+    val allCategories: StateFlow<List<CategoryEntity>> =
+        categoriesRepository.observeAll().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
+    init {
+        viewModelScope.launch { categoriesRepository.ensureDefaultCategories() }
+    }
+
+    fun addCategory(type: CategoryType, name: String, onError: (String) -> Unit, onSuccess: () -> Unit = {}) {
+        viewModelScope.launch {
+            runCatching { categoriesRepository.add(type, name) }
+                .onSuccess { onSuccess() }
+                .onFailure { onError(it.message ?: "Could not add category.") }
+        }
+    }
+
+    fun renameCategory(id: String, name: String, onError: (String) -> Unit = {}) {
+        viewModelScope.launch {
+            runCatching { categoriesRepository.rename(id, name) }
+                .onFailure { onError(it.message ?: "Could not rename category.") }
+        }
+    }
+
+    fun archiveCategory(id: String, onError: (String) -> Unit = {}) {
+        viewModelScope.launch {
+            runCatching { categoriesRepository.archive(id) }
+                .onFailure { onError(it.message ?: "Could not archive category.") }
+        }
+    }
+
+    fun restoreCategory(id: String, onError: (String) -> Unit = {}) {
+        viewModelScope.launch {
+            runCatching { categoriesRepository.restore(id) }
+                .onFailure { onError(it.message ?: "Could not restore category.") }
+        }
+    }
+
+    fun assignCategory(transactionId: String, categoryId: String, onError: (String) -> Unit = {}) {
+        viewModelScope.launch {
+            runCatching { categoriesRepository.assignToTransaction(transactionId, categoryId) }
+                .onFailure { onError(it.message ?: "Could not assign category.") }
+        }
+    }
+
+    suspend fun previewMerchantRecategorization(
+        merchantName: String,
+        transactionType: TransactionType,
+        categoryId: String
+    ): Int = categoriesRepository.previewMerchantRecategorization(merchantName, transactionType, categoryId)
+
+    fun recategorizeMerchant(
+        merchantName: String,
+        transactionType: TransactionType,
+        categoryId: String,
+        onError: (String) -> Unit = {},
+        onSuccess: (Int) -> Unit
+    ) {
+        viewModelScope.launch {
+            runCatching {
+                categoriesRepository.recategorizeMerchant(merchantName, transactionType, categoryId)
+            }.onSuccess(onSuccess)
+                .onFailure { onError(it.message ?: "Could not update merchant transactions.") }
+        }
+    }
 
     fun hideTransaction(id: String) = viewModelScope.launch { transactions.setHidden(id, true) }
     fun restoreTransaction(id: String) = viewModelScope.launch { transactions.setHidden(id, false) }
@@ -41,10 +107,6 @@ class TransactionsViewModel(
         transactions.setExcluded(id, excluded)
     }
 
-    /**
-     * Transfer fees are represented by deterministic IDs and are owned by their
-     * parent transfer. They must not be deleted independently.
-     */
     fun deleteTransaction(id: String, onError: (String) -> Unit = {}) {
         viewModelScope.launch {
             runCatching { transactions.delete(id) }
@@ -60,6 +122,8 @@ class TransactionsViewModel(
         account: AccountEntity,
         amount: String,
         description: String?,
+        merchantName: String?,
+        categoryId: String?,
         onError: (String) -> Unit,
         onSuccess: () -> Unit
     ) {
@@ -79,31 +143,37 @@ class TransactionsViewModel(
             selectedAccountId = account.id,
             selectedCurrencyCode = account.currencyCode,
             selectedAccountIsArchived = account.isArchived
-        )?.let {
-            onError(it)
-            return
-        }
-        TransactionInputValidator.validateAmount(amount, account.currencyCode)?.let {
-            onError(it)
-            return
-        }
+        )?.let { onError(it); return }
+        TransactionInputValidator.validateAmount(amount, account.currencyCode)?.let { onError(it); return }
         viewModelScope.launch {
             runCatching {
+                categoriesRepository.validateCategoryForEdit(
+                    transactionType = original.transactionType,
+                    categoryId = categoryId,
+                    originalCategoryId = original.categoryId
+                )
                 transactions.edit(
                     original.copy(
                         accountId = account.id,
                         amount = amount.trim().toBigDecimal().stripTrailingZeros().toPlainString(),
                         currencyCode = account.currencyCode,
-                        description = description?.trim()?.takeIf(String::isNotEmpty)
+                        description = description?.trim()?.takeIf(String::isNotEmpty),
+                        merchantName = merchantName?.trim()?.takeIf(String::isNotEmpty),
+                        categoryId = categoryId
                     )
                 )
             }.onSuccess { onSuccess() }
-                .onFailure { onError("Could not update the transaction.") }
+                .onFailure { onError(it.message ?: "Could not update the transaction.") }
         }
     }
 
     fun addIncomeOrExpense(
-        account: AccountEntity, type: TransactionType, amount: String, description: String?,
+        account: AccountEntity,
+        type: TransactionType,
+        amount: String,
+        description: String?,
+        merchantName: String?,
+        categoryId: String?,
         onError: (String) -> Unit,
         onSuccess: () -> Unit = {}
     ) {
@@ -114,6 +184,7 @@ class TransactionsViewModel(
         TransactionInputValidator.validateAmount(amount, account.currencyCode)?.let { onError(it); return }
         viewModelScope.launch {
             runCatching {
+                categoriesRepository.validateCategory(type, categoryId)
                 transactions.add(
                     TransactionEntity(
                         id = UUID.randomUUID().toString(),
@@ -122,11 +193,13 @@ class TransactionsViewModel(
                         amount = amount.trim().toBigDecimal().stripTrailingZeros().toPlainString(),
                         currencyCode = account.currencyCode,
                         occurredAtEpochMillis = System.currentTimeMillis(),
-                        description = description?.trim()?.takeIf(String::isNotEmpty)
+                        description = description?.trim()?.takeIf(String::isNotEmpty),
+                        merchantName = merchantName?.trim()?.takeIf(String::isNotEmpty),
+                        categoryId = categoryId
                     )
                 )
             }.onSuccess { onSuccess() }
-                .onFailure { onError("Could not save the transaction.") }
+                .onFailure { onError(it.message ?: "Could not save the transaction.") }
         }
     }
 

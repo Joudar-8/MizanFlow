@@ -9,4 +9,11 @@ class FinanceTypeConverters {
     @TypeConverter
     fun toTransactionType(value: String): TransactionType =
         TransactionType.valueOf(value)
+
+    @TypeConverter
+    fun fromCategoryType(value: CategoryType): String = value.name
+
+    @TypeConverter
+    fun toCategoryType(value: String): CategoryType =
+        CategoryType.valueOf(value)
 }

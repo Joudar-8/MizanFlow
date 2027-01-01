@@ -94,4 +94,48 @@
 
     <string name="edit_transaction">تعديل المعاملة</string>
     <string name="saving">جارٍ الحفظ…</string>
+
+
+    <string name="category_management">إدارة التصنيفات</string>
+    <string name="manage_categories">إدارة التصنيفات</string>
+    <string name="merchant_name_optional">التاجر (اختياري)</string>
+    <string name="category_optional">التصنيف (اختياري)</string>
+    <string name="income_categories">تصنيفات الدخل</string>
+    <string name="expense_categories">تصنيفات المصروفات</string>
+    <string name="add_category">إضافة تصنيف</string>
+    <string name="category_name">اسم التصنيف</string>
+    <string name="show_archived_categories">عرض المؤرشفة</string>
+    <string name="hide_archived_categories">إخفاء المؤرشفة</string>
+    <string name="rename">إعادة تسمية</string>
+    <string name="category_salary">الراتب</string>
+    <string name="category_business_income">دخل الأعمال</string>
+    <string name="category_freelance">العمل الحر</string>
+    <string name="category_investment_income">دخل الاستثمارات</string>
+    <string name="category_rental_income">دخل الإيجار</string>
+    <string name="category_gifts">الهدايا</string>
+    <string name="category_other_income">دخل آخر</string>
+    <string name="category_housing">السكن</string>
+    <string name="category_utilities">الخدمات والفواتير</string>
+    <string name="category_groceries">البقالة</string>
+    <string name="category_dining">المطاعم والطعام</string>
+    <string name="category_transport">المواصلات</string>
+    <string name="category_fuel">الوقود</string>
+    <string name="category_healthcare">الرعاية الصحية</string>
+    <string name="category_education">التعليم</string>
+    <string name="category_shopping">التسوق</string>
+    <string name="category_entertainment">الترفيه</string>
+    <string name="category_subscriptions">الاشتراكات</string>
+    <string name="category_travel">السفر</string>
+    <string name="category_insurance">التأمين</string>
+    <string name="category_personal_care">العناية الشخصية</string>
+    <string name="category_gifts_donations">الهدايا والتبرعات</string>
+    <string name="category_fees_charges">الرسوم والعمولات</string>
+    <string name="category_other_expenses">مصروفات أخرى</string>
+
+    <string name="apply_to_all_merchant_transactions">تطبيق على جميع معاملات هذا التاجر</string>
+    <string name="preview_changes">معاينة التغييرات</string>
+    <string name="merchant_transactions_count">سيتم تحديث %1$d معاملة.</string>
+    <string name="no_merchant_transactions">لم يتم العثور على معاملات لهذا التاجر.</string>
+    <string name="bulk_category_update">تغيير تصنيف التاجر</string>
+    <string name="category_update_complete">تم تحديث %1$d معاملة.</string>
 </resources>

@@ -94,4 +94,48 @@
 
     <string name="edit_transaction">Upraviť transakciu</string>
     <string name="saving">Ukladá sa…</string>
+
+
+    <string name="category_management">Správa kategórií</string>
+    <string name="manage_categories">Správa kategórií</string>
+    <string name="merchant_name_optional">Obchodník (voliteľné)</string>
+    <string name="category_optional">Kategória (voliteľné)</string>
+    <string name="income_categories">Kategórie príjmov</string>
+    <string name="expense_categories">Kategórie výdavkov</string>
+    <string name="add_category">Pridať kategóriu</string>
+    <string name="category_name">Názov kategórie</string>
+    <string name="show_archived_categories">Zobraziť archivované</string>
+    <string name="hide_archived_categories">Skryť archivované</string>
+    <string name="rename">Premenovať</string>
+    <string name="category_salary">Mzda</string>
+    <string name="category_business_income">Príjem z podnikania</string>
+    <string name="category_freelance">Práca na voľnej nohe</string>
+    <string name="category_investment_income">Príjem z investícií</string>
+    <string name="category_rental_income">Príjem z prenájmu</string>
+    <string name="category_gifts">Dary</string>
+    <string name="category_other_income">Ostatné príjmy</string>
+    <string name="category_housing">Bývanie</string>
+    <string name="category_utilities">Energie a služby</string>
+    <string name="category_groceries">Potraviny</string>
+    <string name="category_dining">Reštaurácie a stravovanie</string>
+    <string name="category_transport">Doprava</string>
+    <string name="category_fuel">Palivo</string>
+    <string name="category_healthcare">Zdravotná starostlivosť</string>
+    <string name="category_education">Vzdelávanie</string>
+    <string name="category_shopping">Nakupovanie</string>
+    <string name="category_entertainment">Zábava</string>
+    <string name="category_subscriptions">Predplatné</string>
+    <string name="category_travel">Cestovanie</string>
+    <string name="category_insurance">Poistenie</string>
+    <string name="category_personal_care">Osobná starostlivosť</string>
+    <string name="category_gifts_donations">Dary a príspevky</string>
+    <string name="category_fees_charges">Poplatky a provízie</string>
+    <string name="category_other_expenses">Ostatné výdavky</string>
+
+    <string name="apply_to_all_merchant_transactions">Použiť na všetky transakcie tohto obchodníka</string>
+    <string name="preview_changes">Zobraziť náhľad zmien</string>
+    <string name="merchant_transactions_count">Aktualizuje sa %1$d transakcií.</string>
+    <string name="no_merchant_transactions">Pre tohto obchodníka sa nenašli žiadne transakcie.</string>
+    <string name="bulk_category_update">Zmeniť kategóriu obchodníka</string>
+    <string name="category_update_complete">Aktualizovaných transakcií: %1$d.</string>
 </resources>
