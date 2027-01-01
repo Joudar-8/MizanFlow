@@ -78,6 +78,69 @@ class TransferRepositoryTest {
         assertNull(database.transactionDao().findById("transfer-fee-transfer-1"))
     }
 
+    @Test
+    fun rejectsTransferWhenPersistedAccountCurrencyDoesNotMatch() = runBlocking {
+        seedAccounts()
+        val repository = TransferRepository(database)
+        val invalid = transfer().copy(sourceCurrencyCode = "USD")
+
+        val result = runCatching { repository.create(invalid) }
+
+        assertTrue(result.isFailure)
+        assertTrue(repository.observe().first().isEmpty())
+        assertNull(database.transactionDao().findById("transfer-fee-transfer-1"))
+    }
+
+    @Test
+    fun rejectsCrossCurrencyTransferWhenRateDoesNotProduceDestinationAmount() = runBlocking {
+        database.accountDao().insert(AccountEntity("source", "Source", "Bank", "EUR", "100"))
+        database.accountDao().insert(AccountEntity("destination", "Destination", "Savings", "USD", "0"))
+        val repository = TransferRepository(database)
+        val invalid = transfer().copy(
+            destinationCurrencyCode = "USD",
+            destinationAmount = "110",
+            exchangeRate = "1.08"
+        )
+
+        val result = runCatching { repository.create(invalid) }
+
+        assertTrue(result.isFailure)
+        assertTrue(repository.observe().first().isEmpty())
+    }
+
+    @Test
+    fun rejectsTransfersUsingArchivedAccounts() = runBlocking {
+        seedAccounts()
+        database.accountDao().archive("source")
+        val repository = TransferRepository(database)
+
+        val result = runCatching { repository.create(transfer()) }
+
+        assertTrue(result.isFailure)
+        assertTrue(repository.observe().first().isEmpty())
+    }
+
+    @Test
+    fun acceptsValidCrossCurrencyTransferWithRoundedDestinationAmount() = runBlocking {
+        database.accountDao().insert(AccountEntity("source", "Source", "Bank", "EUR", "100"))
+        database.accountDao().insert(AccountEntity("destination", "Destination", "Savings", "USD", "0"))
+        val repository = TransferRepository(database)
+        val valid = transfer().copy(
+            destinationCurrencyCode = "USD",
+            destinationAmount = "27.00",
+            exchangeRate = "1.08",
+            feeAmount = "0.50"
+        )
+
+        repository.create(valid)
+
+        assertEquals(1, repository.observe().first().size)
+        val fee = database.transactionDao().findById("transfer-fee-transfer-1")
+        assertNotNull(fee)
+        assertEquals("0.5", fee!!.amount)
+        assertEquals("EUR", fee.currencyCode)
+    }
+
     private suspend fun seedAccounts() {
         database.accountDao().insert(AccountEntity("source", "Source", "Bank", "EUR", "100"))
         database.accountDao().insert(AccountEntity("destination", "Destination", "Savings", "EUR", "0"))
