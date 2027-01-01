@@ -77,6 +77,29 @@ class LedgerDataMapperTest {
         }
     }
 
+
+    @Test
+    fun hiddenTransactionStillAffectsLedgerAndTotals() {
+        val result = LedgerDataMapper.calculate(
+            accounts = listOf(AccountEntity("a", "Main", "Bank", "EUR", "100")),
+            transactions = listOf(
+                TransactionEntity(
+                    id = "hidden-expense",
+                    accountId = "a",
+                    transactionType = TransactionType.EXPENSE,
+                    amount = "12.50",
+                    currencyCode = "EUR",
+                    occurredAtEpochMillis = 1L,
+                    isHidden = true
+                )
+            ),
+            transfers = emptyList()
+        )
+
+        assertDecimal("87.50", result.balancesByAccountId.getValue("a"))
+        assertDecimal("12.50", result.totalsByCurrency.getValue("EUR").expenses)
+    }
+
     private fun assertDecimal(expected: String, actual: BigDecimal) {
         assertEquals(0, BigDecimal(expected).compareTo(actual))
     }
