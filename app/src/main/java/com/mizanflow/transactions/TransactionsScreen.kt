@@ -53,6 +53,7 @@ fun TransactionsScreen(viewModel: TransactionsViewModel, modifier: Modifier = Mo
     var bulkTarget by remember { mutableStateOf<TransactionEntity?>(null) }
     var voidTarget by remember { mutableStateOf<TransferEntity?>(null) }
     var voidError by remember { mutableStateOf<String?>(null) }
+    var voiding by remember { mutableStateOf(false) }
 
     LazyColumn(
         modifier = modifier.fillMaxSize().padding(horizontal = 18.dp),
@@ -198,7 +199,7 @@ fun TransactionsScreen(viewModel: TransactionsViewModel, modifier: Modifier = Mo
 
     voidTarget?.let { target ->
         AlertDialog(
-            onDismissRequest = { voidTarget = null; voidError = null },
+            onDismissRequest = { if (!voiding) { voidTarget = null; voidError = null } },
             title = { Text(stringResource(R.string.cancel_transfer_title)) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -207,18 +208,24 @@ fun TransactionsScreen(viewModel: TransactionsViewModel, modifier: Modifier = Mo
                 }
             },
             confirmButton = {
-                TextButton(onClick = {
-                    viewModel.voidTransfer(
-                        target.id,
-                        onError = { voidError = it },
-                        onSuccess = { voidTarget = null; voidError = null }
-                    )
-                }) { Text(stringResource(R.string.cancel_transfer)) }
+                TextButton(
+                    enabled = !voiding,
+                    onClick = {
+                        if (voiding) return@TextButton
+                        voiding = true
+                        viewModel.voidTransfer(
+                            target.id,
+                            onError = { voidError = it; voiding = false },
+                            onSuccess = { voidTarget = null; voidError = null; voiding = false }
+                        )
+                    }
+                ) { Text(stringResource(if (voiding) R.string.saving else R.string.cancel_transfer)) }
             },
             dismissButton = {
-                TextButton(onClick = { voidTarget = null; voidError = null }) {
-                    Text(stringResource(R.string.keep_transfer))
-                }
+                TextButton(
+                    enabled = !voiding,
+                    onClick = { voidTarget = null; voidError = null }
+                ) { Text(stringResource(R.string.keep_transfer)) }
             }
         )
     }
