@@ -6,14 +6,10 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.weight
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
@@ -38,6 +34,9 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import com.mizanflow.R
 import com.mizanflow.data.local.AccountEntity
 import com.mizanflow.domain.statementimport.CsvStatementTable
@@ -76,9 +75,11 @@ fun StatementImportDialog(
     var error by remember { mutableStateOf<String?>(null) }
     var busy by remember { mutableStateOf(false) }
     var completedMessage by remember { mutableStateOf<String?>(null) }
+    var previewPage by remember { mutableStateOf(0) }
 
     fun resetPreview() {
         preview = null
+        previewPage = 0
         selectedRows = emptySet()
         allowedDuplicates = emptySet()
         error = null
@@ -134,15 +135,15 @@ fun StatementImportDialog(
         )
     }
 
-    Dialog(onDismissRequest = onDismiss) {
+    Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         Surface(
             shape = MaterialTheme.shapes.extraLarge,
             color = MaterialTheme.colorScheme.surface,
             tonalElevation = 6.dp,
-            modifier = Modifier.fillMaxWidth()
+            modifier = Modifier.fillMaxWidth().heightIn(max = 900.dp)
         ) {
             Column(
-                modifier = Modifier.fillMaxWidth().padding(20.dp),
+                modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(20.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 Text(stringResource(R.string.statement_import_title), style = MaterialTheme.typography.titleLarge)
@@ -173,9 +174,9 @@ fun StatementImportDialog(
                                 ColumnPicker(headers, dateColumn, false) { dateColumn = it ?: 0; resetPreview() }
                             }
                             Row(verticalAlignment = Alignment.CenterVertically) {
-                                RadioButton(selected = mappingMode == "SIGNED", onClick = { mappingMode = "SIGNED"; resetPreview() })
+                                RadioButton(selected = mappingMode == "SIGNED", onClick = { mappingMode = "SIGNED"; if (descriptionColumn == amountColumn || descriptionColumn == dateColumn) descriptionColumn = null; resetPreview() })
                                 Text(stringResource(R.string.statement_signed_amount))
-                                RadioButton(selected = mappingMode == "DEBIT_CREDIT", onClick = { mappingMode = "DEBIT_CREDIT"; resetPreview() })
+                                RadioButton(selected = mappingMode == "DEBIT_CREDIT", onClick = { mappingMode = "DEBIT_CREDIT"; if (descriptionColumn == debitColumn || descriptionColumn == creditColumn) descriptionColumn = null; resetPreview() })
                                 Text(stringResource(R.string.statement_debit_credit))
                             }
                             if (mappingMode == "SIGNED") {
@@ -226,6 +227,7 @@ fun StatementImportDialog(
                                         onError = { error = it; busy = false },
                                         onSuccess = { result ->
                                             preview = result
+                                            previewPage = 0
                                             selectedRows = result.rows.filter { it.status == StatementRowStatus.READY }.map { it.rowNumber }.toSet()
                                             allowedDuplicates = emptySet()
                                             busy = false
@@ -249,11 +251,20 @@ fun StatementImportDialog(
                             style = MaterialTheme.typography.titleSmall
                         )
                         Text(stringResource(R.string.statement_duplicate_warning), style = MaterialTheme.typography.bodySmall)
-                        LazyColumn(
-                            modifier = Modifier.fillMaxWidth().weight(1f, fill = false).heightIn(max = 260.dp),
-                            verticalArrangement = Arrangement.spacedBy(4.dp)
-                        ) {
-                            items(result.rows, key = { it.rowNumber }) { row ->
+                        val pageSize = 30
+                        val pageCount = (result.rows.size + pageSize - 1) / pageSize
+                        val pageRows = result.rows.drop(previewPage * pageSize).take(pageSize)
+                        Text(
+                            stringResource(
+                                R.string.statement_preview_page,
+                                previewPage * pageSize + 1,
+                                (previewPage * pageSize + pageRows.size),
+                                result.rows.size
+                            ),
+                            style = MaterialTheme.typography.bodySmall
+                        )
+                        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                            pageRows.forEach { row ->
                                 StatementPreviewRowItem(
                                     row = row,
                                     selected = row.rowNumber in selectedRows,
@@ -267,6 +278,21 @@ fun StatementImportDialog(
                                         if (checked) selectedRows = selectedRows + row.rowNumber
                                     }
                                 )
+                            }
+                        }
+                        if (pageCount > 1) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                TextButton(onClick = { previewPage = (previewPage - 1).coerceAtLeast(0) }, enabled = previewPage > 0) {
+                                    Text(stringResource(R.string.previous))
+                                }
+                                Text("${previewPage + 1} / $pageCount")
+                                TextButton(onClick = { previewPage = (previewPage + 1).coerceAtMost(pageCount - 1) }, enabled = previewPage < pageCount - 1) {
+                                    Text(stringResource(R.string.next))
+                                }
                             }
                         }
                         Button(
