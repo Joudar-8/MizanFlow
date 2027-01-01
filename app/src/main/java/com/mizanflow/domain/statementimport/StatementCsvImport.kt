@@ -219,7 +219,7 @@ object StatementImportPreviewEngine {
                 val fingerprint = fingerprint(
                     accountId = accountId,
                     currencyCode = currencyCode,
-                    occurredAtEpochMillis = occurredAt,
+                    transactionDate = date,
                     type = type,
                     amount = amount,
                     reference = reference,
@@ -319,7 +319,7 @@ object StatementImportPreviewEngine {
     private fun fingerprint(
         accountId: String,
         currencyCode: String,
-        occurredAtEpochMillis: Long,
+        transactionDate: LocalDate,
         type: StatementTransactionType,
         amount: BigDecimal,
         reference: String?,
@@ -330,7 +330,7 @@ object StatementImportPreviewEngine {
         val canonical = listOf(
             accountId,
             currencyCode,
-            occurredAtEpochMillis.toString(),
+            transactionDate.toString(),
             type.name,
             amount.stripTrailingZeros().toPlainString(),
             identity
