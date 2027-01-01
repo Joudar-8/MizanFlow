@@ -128,8 +128,8 @@
     <string name="category_travel">Travel</string>
     <string name="category_insurance">Insurance</string>
     <string name="category_personal_care">Personal care</string>
-    <string name="category_gifts_donations">Gifts & donations</string>
-    <string name="category_fees_charges">Fees & charges</string>
+    <string name="category_gifts_donations">Gifts &amp; donations</string>
+    <string name="category_fees_charges">Fees &amp; charges</string>
     <string name="category_other_expenses">Other expenses</string>
 
     <string name="apply_to_all_merchant_transactions">Apply to all transactions from this merchant</string>
