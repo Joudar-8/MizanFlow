@@ -41,6 +41,9 @@ import com.mizanflow.dashboard.HomeViewModel
 import com.mizanflow.dashboard.HomeViewModelFactory
 import com.mizanflow.data.BankCardRepository
 import com.mizanflow.data.AccountRepository
+import com.mizanflow.reports.ReportsScreen
+import com.mizanflow.reports.ReportsViewModel
+import com.mizanflow.reports.ReportsViewModelFactory
 import com.mizanflow.transactions.TransactionsScreen
 import com.mizanflow.transactions.TransactionsViewModel
 import com.mizanflow.transactions.TransactionsViewModelFactory
@@ -61,6 +64,11 @@ class MainActivity : ComponentActivity() {
         AccountsViewModelFactory(AccountRepository(database.accountDao()))
     }
 
+    private val reportsViewModel: ReportsViewModel by viewModels {
+        val database = (application as FinanceApplication).database
+        ReportsViewModelFactory(database)
+    }
+
     private val homeViewModel: HomeViewModel by viewModels {
         val database = (application as FinanceApplication).database
         HomeViewModelFactory(database)
@@ -68,7 +76,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContent { MizanFlowApp(accountsViewModel, bankCardsViewModel, transactionsViewModel, homeViewModel) }
+        setContent { MizanFlowApp(accountsViewModel, bankCardsViewModel, transactionsViewModel, homeViewModel, reportsViewModel) }
     }
 }
 
@@ -89,7 +97,8 @@ private fun MizanFlowApp(
     accountsViewModel: AccountsViewModel,
     bankCardsViewModel: BankCardsViewModel,
     transactionsViewModel: TransactionsViewModel,
-    homeViewModel: HomeViewModel
+    homeViewModel: HomeViewModel,
+    reportsViewModel: ReportsViewModel
 ) {
     var selectedDestination by rememberSaveable { mutableStateOf(AppDestination.HOME) }
 
@@ -125,11 +134,7 @@ private fun MizanFlowApp(
                     )
                     AppDestination.CARDS -> BankCardsScreen(bankCardsViewModel, Modifier.padding(innerPadding))
                     AppDestination.ACTIVITY -> TransactionsScreen(transactionsViewModel, Modifier.padding(innerPadding))
-                    AppDestination.REPORTS -> EmptySectionScreen(
-                        title = stringResource(R.string.reports_empty_title),
-                        description = stringResource(R.string.reports_empty_body),
-                        contentPadding = innerPadding
-                    )
+                    AppDestination.REPORTS -> ReportsScreen(reportsViewModel, Modifier.padding(innerPadding))
                     AppDestination.MORE -> EmptySectionScreen(
                         title = stringResource(R.string.nav_more),
                         description = stringResource(R.string.more_placeholder),
