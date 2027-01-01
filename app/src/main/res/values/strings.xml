@@ -185,4 +185,17 @@
     <string name="report_by_category">Spending by category</string>
     <string name="report_category_detail">Expenses: %1$s · Refunds: %2$s</string>
     <string name="uncategorised">Uncategorised</string>
+    <string name="add_monthly_budget">Add monthly budget</string>
+    <string name="monthly_budgets">Monthly budgets</string>
+    <string name="budget_spent_of_limit">Spent %1$s of %2$s</string>
+    <string name="budget_remaining">Remaining: %1$s</string>
+    <string name="budget_over_by">Over budget by %1$s</string>
+    <string name="edit_monthly_budget">Edit monthly budget</string>
+    <string name="choose_expense_category">Choose expense category</string>
+    <string name="choose_budget_currency">Choose currency</string>
+    <string name="budget_limit_amount">Monthly limit</string>
+    <string name="no_expense_categories_for_budget">Create an expense category before adding a budget.</string>
+    <string name="no_accounts_for_budget_currency">Add an active account to choose a budget currency.</string>
+    <string name="delete_budget_title">Delete this budget?</string>
+    <string name="delete_budget_confirmation">This removes only the budget limit. Your transactions and account balances will not change.</string>
 </resources>

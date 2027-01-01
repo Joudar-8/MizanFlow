@@ -47,6 +47,26 @@ class MonthlyReportEngineTest {
     }
 
     @Test
+    fun budgetProgressUsesNetCategorySpendAfterRefunds() {
+        val report = MonthlyReportEngine.calculate(
+            month,
+            zone,
+            listOf(
+                tx("food", ReportTransactionType.EXPENSE, "120", 4, category = "groceries"),
+                tx("refund", ReportTransactionType.REFUND, "20", 20, original = "food")
+            ),
+            listOf(ReportCategory("groceries", "Groceries", ReportCategoryType.EXPENSE)),
+            budgets = listOf(ReportBudget("budget-1", "groceries", "EUR", BigDecimal("90"))),
+            availableCurrencies = listOf("EUR", "USD", "EUR")
+        )
+        val budget = report.budgets.single()
+        assertDecimal("100", budget.spentAmount)
+        assertDecimal("-10", budget.remainingAmount)
+        assertEquals(listOf("EUR", "USD"), report.availableCurrencies)
+        assertEquals(listOf("groceries"), report.availableExpenseCategories.map { it.id })
+    }
+
+    @Test
     fun excludedAndVoidedRowsAreIgnoredButHiddenRowsRemainEligible() {
         val report = MonthlyReportEngine.calculate(
             month, zone,
