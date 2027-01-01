@@ -29,8 +29,15 @@ object TransactionInputValidator {
         if (fee < BigDecimal.ZERO || fee.scale() > 4) return "Fee cannot be negative or exceed 4 decimal places."
         if (feeCurrency !in currencies) return "Choose a supported fee currency."
         if (fee.signum() > 0 && feeCurrency != sourceCurrency) return "Transfer fee must use the source account currency for now."
-        if (sourceCurrency == destinationCurrency && sourceAmount.toBigDecimal() != destinationAmount.toBigDecimal()) {
-            return "For same-currency transfers, sent and received amounts must match."
+        val source = sourceAmount.toBigDecimal()
+        val destination = destinationAmount.toBigDecimal()
+        if (sourceCurrency == destinationCurrency) {
+            if (source.compareTo(destination) != 0) return "For same-currency transfers, sent and received amounts must match."
+            if (rate.compareTo(BigDecimal.ONE) != 0) return "Same-currency transfers must use an exchange rate of 1."
+        } else {
+            val scale = if (destinationCurrency == "IQD") 3 else if (destinationCurrency == "HUF") 0 else 2
+            val expected = source.multiply(rate).setScale(scale, java.math.RoundingMode.HALF_UP)
+            if (expected.compareTo(destination) != 0) return "Received amount does not match the entered exchange rate."
         }
         return null
     }
