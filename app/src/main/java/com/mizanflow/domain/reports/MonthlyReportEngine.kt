@@ -20,7 +20,7 @@ data class ReportTransaction(
     val isVoided: Boolean = false
 )
 
-data class ReportCategory(val id: String, val name: String, val type: ReportCategoryType)
+data class ReportCategory(val id: String, val name: String, val type: ReportCategoryType, val nameKey: String? = null)
 
 data class MonthlyCurrencyTotals(
     val income: BigDecimal = BigDecimal.ZERO,
@@ -33,6 +33,7 @@ data class MonthlyCurrencyTotals(
 data class MonthlyCategorySpend(
     val categoryId: String?,
     val categoryName: String,
+    val categoryNameKey: String?,
     val currencyCode: String,
     val expenses: BigDecimal,
     val refunds: BigDecimal
@@ -102,6 +103,7 @@ object MonthlyReportEngine {
             MonthlyCategorySpend(
                 categoryId = key.id,
                 categoryName = category?.name ?: "Uncategorised",
+                categoryNameKey = category?.nameKey,
                 currencyCode = key.currency,
                 expenses = value.expenses,
                 refunds = value.refunds
