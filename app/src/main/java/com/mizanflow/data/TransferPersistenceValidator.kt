@@ -20,8 +20,8 @@ internal object TransferPersistenceValidator {
         require(source.id != destination.id) { "A transfer must use two different accounts." }
         require(!source.isArchived && !destination.isArchived) { "Archived accounts cannot be used for new transfers." }
         if (transfer.purpose == TransferPurpose.CASH_WITHDRAWAL) {
-            require(source.accountType != "Cash") { "Choose a non-cash source account for a cash withdrawal." }
-            require(destination.accountType == "Cash") { "Cash withdrawals must go into a Cash account." }
+            require(!source.accountType.equals("Cash", ignoreCase = true)) { "Choose a non-cash source account for a cash withdrawal." }
+            require(destination.accountType.equals("Cash", ignoreCase = true)) { "Cash withdrawals must go into a Cash account." }
             require(source.currencyCode == destination.currencyCode) {
                 "Cash withdrawals must use accounts with the same currency."
             }
