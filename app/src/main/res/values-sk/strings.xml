@@ -169,4 +169,5 @@
     <string name="adjustment_reversal_reason">Dôvod storna úpravy</string>
     <string name="adjustment_reverse_confirmation">Týmto sa zruší vplyv úpravy na zostatok účtu. Pôvodný záznam zostane v histórii.</string>
     <string name="adjustment_reversed">Úprava bola stornovaná</string>
+    <string name="reversal_reason_display">Dôvod storna: %1$s</string>
 </resources>
