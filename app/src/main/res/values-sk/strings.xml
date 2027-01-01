@@ -260,4 +260,6 @@
     <string name="statement_date_unsupported">Tieto dátumy sa nepodarilo rozpoznať. Vyberte formát uvedený vo výpise z banky.</string>
     <string name="dashboard_total_balance">Celkový zostatok</string>
     <string name="dashboard_no_balances">Pridajte účet a zobrazí sa tu jeho zostatok.</string>
+    <string name="current_balance">Aktuálny zostatok: %1$s %2$s</string>
+    <string name="balance_unavailable">Aktuálny zostatok nie je dostupný</string>
 </resources>
