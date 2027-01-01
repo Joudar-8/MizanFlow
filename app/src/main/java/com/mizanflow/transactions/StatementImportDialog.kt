@@ -1,6 +1,7 @@
 package com.mizanflow.transactions
 
 import android.net.Uri
+import android.provider.OpenableColumns
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
@@ -104,12 +105,14 @@ fun StatementImportDialog(
                 }
                 val parsed = StatementCsvParser.parse(String(bytes, StandardCharsets.UTF_8))
                 table = parsed
-                fileLabel = uri.lastPathSegment?.substringAfterLast('/')?.take(100) ?: "CSV statement"
+                fileLabel = context.contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { cursor ->
+                    if (cursor.moveToFirst()) cursor.getString(0)?.take(100) else null
+                } ?: "CSV statement"
                 dateColumn = 0
                 amountColumn = if (parsed.headers.size > 1) 1 else 0
                 debitColumn = if (parsed.headers.size > 1) 1 else 0
                 creditColumn = if (parsed.headers.size > 2) 2 else 0
-                descriptionColumn = parsed.headers.indices.firstOrNull { it == 2 && it != dateColumn && it != amountColumn }
+                descriptionColumn = null
                 referenceColumn = null
                 resetPreview()
             }.onFailure { error = it.message ?: "Could not read the selected CSV file." }
