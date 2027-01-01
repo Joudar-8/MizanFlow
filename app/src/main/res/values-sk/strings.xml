@@ -198,4 +198,5 @@
     <string name="no_accounts_for_budget_currency">Pridajte aktívny účet a vyberte menu rozpočtu.</string>
     <string name="delete_budget_title">Odstrániť tento rozpočet?</string>
     <string name="delete_budget_confirmation">Odstráni sa iba limit rozpočtu. Transakcie ani zostatky účtov sa nezmenia.</string>
+    <string name="back_to_accounts">Späť na účty</string>
 </resources>
