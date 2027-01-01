@@ -37,7 +37,6 @@ import androidx.compose.ui.unit.dp
 import com.mizanflow.R
 import com.mizanflow.domain.reports.MonthlyBudgetProgress
 import com.mizanflow.domain.reports.MonthlyReport
-import com.mizanflow.domain.reports.ReportCategory
 import java.math.BigDecimal
 import java.math.RoundingMode
 import java.time.format.DateTimeFormatter
