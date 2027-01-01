@@ -132,11 +132,16 @@ class TransactionsViewModel(
             .onFailure { onError(it.message ?: "Could not update transaction totals status.") }
     }
 
-    fun deleteTransaction(id: String, onError: (String) -> Unit = {}) {
+    fun deleteTransaction(
+        id: String,
+        onError: (String) -> Unit = {},
+        onSuccess: () -> Unit = {}
+    ) {
         viewModelScope.launch {
             runCatching { transactions.delete(id) }
                 .onSuccess { deleted ->
-                    if (!deleted) onError("This record is protected by a linked transfer or refund and cannot be deleted independently.")
+                    if (deleted) onSuccess()
+                    else onError("This record is protected by a linked transfer or refund and cannot be deleted independently.")
                 }
                 .onFailure { onError("Could not delete the transaction.") }
         }
