@@ -6,6 +6,16 @@ import java.time.ZoneId
 
 enum class ReportTransactionType { INCOME, EXPENSE, REFUND, ADJUSTMENT, INTERNAL_TRANSFER }
 enum class ReportCategoryType { INCOME, EXPENSE }
+enum class ReportTransferPurpose { INTERNAL_TRANSFER, CASH_WITHDRAWAL }
+
+data class ReportTransfer(
+    val id: String,
+    val purpose: ReportTransferPurpose,
+    val sourceAmount: BigDecimal,
+    val sourceCurrencyCode: String,
+    val occurredAtEpochMillis: Long,
+    val isVoided: Boolean = false
+)
 
 data class ReportTransaction(
     val id: String,
@@ -59,7 +69,9 @@ data class MonthlyReport(
     val categorySpend: List<MonthlyCategorySpend>,
     val budgets: List<MonthlyBudgetProgress> = emptyList(),
     val availableExpenseCategories: List<ReportCategory> = emptyList(),
-    val availableCurrencies: List<String> = emptyList()
+    val availableCurrencies: List<String> = emptyList(),
+    /** Cash movements are reported separately and never added to expenses. */
+    val cashWithdrawalsByCurrency: Map<String, BigDecimal> = emptyMap()
 )
 
 object MonthlyReportEngine {
@@ -69,7 +81,8 @@ object MonthlyReportEngine {
         transactions: List<ReportTransaction>,
         categories: List<ReportCategory>,
         budgets: List<ReportBudget> = emptyList(),
-        availableCurrencies: List<String> = emptyList()
+        availableCurrencies: List<String> = emptyList(),
+        transfers: List<ReportTransfer> = emptyList()
     ): MonthlyReport {
         val start = month.atDay(1).atStartOfDay(zoneId).toInstant().toEpochMilli()
         val end = month.plusMonths(1).atDay(1).atStartOfDay(zoneId).toInstant().toEpochMilli()
@@ -115,6 +128,20 @@ object MonthlyReportEngine {
             }
         }
 
+        val cashWithdrawals = mutableMapOf<String, BigDecimal>()
+        transfers.forEach { transfer ->
+            require(transfer.id.isNotBlank()) { "Transfer ID cannot be blank." }
+            require(transfer.sourceAmount.signum() > 0) { "Transfer amounts must be positive." }
+            require(transfer.sourceCurrencyCode.length == 3 && transfer.sourceCurrencyCode.all { it in 'A'..'Z' }) {
+                "Invalid transfer currency: " + transfer.sourceCurrencyCode
+            }
+            if (transfer.isVoided || transfer.purpose != ReportTransferPurpose.CASH_WITHDRAWAL ||
+                transfer.occurredAtEpochMillis < start || transfer.occurredAtEpochMillis >= end
+            ) return@forEach
+            cashWithdrawals[transfer.sourceCurrencyCode] =
+                (cashWithdrawals[transfer.sourceCurrencyCode] ?: BigDecimal.ZERO).add(transfer.sourceAmount)
+        }
+
         val categorySpend = spend.map { (key, value) ->
             val category = key.id?.let(categoryById::get)
             MonthlyCategorySpend(
@@ -156,7 +183,8 @@ object MonthlyReportEngine {
             budgets = budgetProgress,
             availableExpenseCategories = categories.filter { it.type == ReportCategoryType.EXPENSE && !it.isArchived }
                 .sortedBy { it.name },
-            availableCurrencies = availableCurrencies.distinct().sorted()
+            availableCurrencies = availableCurrencies.distinct().sorted(),
+            cashWithdrawalsByCurrency = cashWithdrawals.toSortedMap()
         )
     }
 }
