@@ -178,6 +178,8 @@
     <string name="previous_month">Previous month</string>
     <string name="next_month">Next month</string>
     <string name="month_report_empty">No income or expenses were recorded in this month.</string>
+    <string name="report_cash_withdrawals">Cash withdrawals</string>
+    <string name="report_cash_withdrawal_total">Moved to cash account</string>
     <string name="report_income">Income</string>
     <string name="report_expenses">Expenses</string>
     <string name="report_refunds">Refunds</string>
