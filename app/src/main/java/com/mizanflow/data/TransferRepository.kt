@@ -33,7 +33,8 @@ class TransferRepository(private val database: FinanceDatabase) {
                         currencyCode = transfer.feeCurrencyCode,
                         occurredAtEpochMillis = transfer.occurredAtEpochMillis,
                         description = transfer.description?.let { "Transfer fee: $it" } ?: "Transfer fee",
-                        transferId = transfer.id
+                        transferId = transfer.id,
+                        categoryId = "default-expense-fees"
                     )
                 )
             }
