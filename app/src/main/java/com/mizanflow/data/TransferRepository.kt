@@ -32,5 +32,10 @@ class TransferRepository(private val database: FinanceDatabase) {
     }
 
     suspend fun setHidden(id: String, hidden: Boolean) = database.transferDao().setHidden(id, hidden)
-    suspend fun void(id: String) = database.transferDao().void(id)
+    suspend fun void(id: String) {
+        database.withTransaction {
+            database.transferDao().void(id)
+            database.transactionDao().setExcluded("transfer-fee-$id", true)
+        }
+    }
 }
