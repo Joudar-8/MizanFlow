@@ -24,6 +24,7 @@ object StatementCsvParser {
     fun parse(source: String, delimiterOverride: Char? = null): CsvStatementTable {
         val text = source.removePrefix("\uFEFF")
         require(text.isNotBlank()) { "The selected statement file is empty." }
+        require(text.length <= 10_000_000) { "The statement file is too large to preview safely (10 MB maximum)." }
         val delimiter = delimiterOverride ?: detectDelimiter(text)
         require(delimiter in listOf(',', ';', '\t', '|')) { "Unsupported CSV delimiter." }
 
@@ -79,6 +80,7 @@ object StatementCsvParser {
         }
         require(!inQuotes) { "The CSV file contains an unclosed quoted field." }
         if (field.isNotEmpty() || record.isNotEmpty() || quoteClosed) finishRecord()
+        require(records.size <= 50_001) { "The statement contains too many rows to preview at once (50,000 maximum)." }
         require(records.size >= 2) { "The CSV file must contain a header and at least one data row." }
 
         val headers = records.first().map(String::trim)
@@ -172,6 +174,8 @@ data class StatementImportPreview(
  * Debit/credit exports use their explicit columns instead.
  */
 object StatementImportPreviewEngine {
+    private val supportedCurrencies = setOf("EUR", "USD", "IQD", "GBP", "CZK", "HUF", "PLN", "SAR", "AED")
+
     fun preview(
         table: CsvStatementTable,
         mapping: StatementColumnMapping,
@@ -182,7 +186,7 @@ object StatementImportPreviewEngine {
         existingFingerprints: Set<String> = emptySet()
     ): StatementImportPreview {
         require(accountId.isNotBlank()) { "Choose an account for this statement." }
-        require(currencyCode.matches(Regex("[A-Z]{3}"))) { "The account currency is invalid." }
+        require(currencyCode in supportedCurrencies) { "The account currency is not supported for statement import." }
         mapping.validate(table.headers.size)
         val formatter = try {
             DateTimeFormatter.ofPattern(options.datePattern, Locale.ROOT)
