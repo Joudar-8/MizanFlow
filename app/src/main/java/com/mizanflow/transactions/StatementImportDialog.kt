@@ -48,6 +48,8 @@ import com.mizanflow.domain.statementimport.StatementImportPreview
 import com.mizanflow.domain.statementimport.StatementPreviewRow
 import com.mizanflow.domain.statementimport.StatementRowStatus
 import java.nio.charset.StandardCharsets
+import java.text.DateFormat
+import java.util.Date
 import java.io.ByteArrayOutputStream
 
 @Composable
@@ -269,6 +271,7 @@ fun StatementImportDialog(
                             pageRows.forEach { row ->
                                 StatementPreviewRowItem(
                                     row = row,
+                                    currencyCode = result.currencyCode,
                                     selected = row.rowNumber in selectedRows,
                                     duplicateAllowed = row.rowNumber in allowedDuplicates,
                                     onSelected = { checked ->
@@ -390,6 +393,7 @@ private fun ColumnPicker(
 @Composable
 private fun StatementPreviewRowItem(
     row: StatementPreviewRow,
+    currencyCode: String,
     selected: Boolean,
     duplicateAllowed: Boolean,
     onSelected: (Boolean) -> Unit,
@@ -409,9 +413,20 @@ private fun StatementPreviewRowItem(
                     StatementRowStatus.INVALID -> stringResource(R.string.statement_status_invalid)
                 }
                 Text("${row.rowNumber} · $status", style = MaterialTheme.typography.labelMedium)
+                val typeLabel = when (row.transactionType) {
+                    com.mizanflow.domain.statementimport.StatementTransactionType.INCOME ->
+                        stringResource(R.string.statement_type_income)
+                    com.mizanflow.domain.statementimport.StatementTransactionType.EXPENSE ->
+                        stringResource(R.string.statement_type_expense)
+                    null -> null
+                }
                 Text(
-                    text = listOfNotNull(row.description, row.amount?.toPlainString(), row.transactionType?.name).joinToString(" · ")
-                        .ifBlank { row.error.orEmpty() },
+                    text = listOfNotNull(
+                        row.occurredAtEpochMillis?.let { DateFormat.getDateInstance().format(Date(it)) },
+                        row.description,
+                        row.amount?.let { "${it.toPlainString()} $currencyCode" },
+                        typeLabel
+                    ).joinToString(" · ").ifBlank { row.error.orEmpty() },
                     style = MaterialTheme.typography.bodySmall
                 )
             }
