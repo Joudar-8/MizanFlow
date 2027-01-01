@@ -30,6 +30,7 @@ import com.mizanflow.data.local.AccountEntity
 import com.mizanflow.data.local.CategoryEntity
 import com.mizanflow.data.local.CategoryType
 import com.mizanflow.data.local.TransactionEntity
+import com.mizanflow.data.local.StatementImportBatchEntity
 import com.mizanflow.data.local.TransactionType
 import com.mizanflow.data.local.TransferEntity
 import com.mizanflow.data.local.TransferPurpose
@@ -46,6 +47,7 @@ fun TransactionsScreen(viewModel: TransactionsViewModel, modifier: Modifier = Mo
     val accounts by viewModel.activeAccounts.collectAsState()
     val allAccountsForEditing by viewModel.allAccountsForEditing.collectAsState()
     val categories by viewModel.allCategories.collectAsState()
+    val statementBatches by viewModel.statementImportBatches.collectAsState()
     var dialogKind by remember { mutableStateOf<String?>(null) }
     var showCashWithdrawalDialog by remember { mutableStateOf(false) }
     var showArchive by remember { mutableStateOf(false) }
@@ -54,6 +56,11 @@ fun TransactionsScreen(viewModel: TransactionsViewModel, modifier: Modifier = Mo
     var editTarget by remember { mutableStateOf<TransactionEntity?>(null) }
     var showCategoryManager by remember { mutableStateOf(false) }
     var showStatementImport by remember { mutableStateOf(false) }
+    var showStatementHistory by remember { mutableStateOf(false) }
+    var reverseStatementTarget by remember { mutableStateOf<StatementImportBatchEntity?>(null) }
+    var reverseStatementReason by remember { mutableStateOf("") }
+    var reverseStatementError by remember { mutableStateOf<String?>(null) }
+    var reversingStatement by remember { mutableStateOf(false) }
     var bulkTarget by remember { mutableStateOf<TransactionEntity?>(null) }
     var voidTarget by remember { mutableStateOf<TransferEntity?>(null) }
     var voidError by remember { mutableStateOf<String?>(null) }
@@ -95,6 +102,27 @@ fun TransactionsScreen(viewModel: TransactionsViewModel, modifier: Modifier = Mo
                 }
                 OutlinedButton(onClick = { showStatementImport = true }, enabled = accounts.isNotEmpty()) {
                     Text(stringResource(R.string.statement_import_title))
+                }
+                OutlinedButton(onClick = { showStatementHistory = !showStatementHistory }) {
+                    Text(stringResource(if (showStatementHistory) R.string.statement_hide_history else R.string.statement_import_history))
+                }
+                if (showStatementHistory) {
+                    Text(stringResource(R.string.statement_import_history), style = MaterialTheme.typography.titleMedium)
+                    if (statementBatches.isEmpty()) {
+                        Text(stringResource(R.string.statement_no_import_batches), style = MaterialTheme.typography.bodySmall)
+                    }
+                    statementBatches.forEach { batch ->
+                        StatementImportBatchCard(
+                            batch = batch,
+                            accountName = allAccountsForEditing.firstOrNull { it.id == batch.accountId }?.name
+                                ?: stringResource(R.string.unknown_account),
+                            onReverse = {
+                                reverseStatementTarget = batch
+                                reverseStatementReason = ""
+                                reverseStatementError = null
+                            }
+                        )
+                    }
                 }
                 OutlinedButton(onClick = { showArchive = !showArchive }) {
                     Text(stringResource(if (showArchive) R.string.hide_hidden_activity else R.string.show_hidden_activity))
@@ -172,6 +200,52 @@ fun TransactionsScreen(viewModel: TransactionsViewModel, modifier: Modifier = Mo
 
     if (showStatementImport) {
         StatementImportDialog(viewModel, accounts) { showStatementImport = false }
+    }
+
+
+    reverseStatementTarget?.let { batch ->
+        AlertDialog(
+            onDismissRequest = { if (!reversingStatement) reverseStatementTarget = null },
+            title = { Text(stringResource(R.string.statement_reverse_title)) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(stringResource(R.string.statement_reverse_warning))
+                    OutlinedTextField(
+                        value = reverseStatementReason,
+                        onValueChange = { reverseStatementReason = it },
+                        label = { Text(stringResource(R.string.statement_reverse_reason)) },
+                        minLines = 2,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    if (reverseStatementError != null) {
+                        Text(reverseStatementError!!, color = MaterialTheme.colorScheme.error)
+                    }
+                }
+            },
+            confirmButton = {
+                Button(
+                    enabled = !reversingStatement && reverseStatementReason.trim().length >= 3,
+                    onClick = {
+                        reversingStatement = true
+                        reverseStatementError = null
+                        viewModel.reverseStatementImport(
+                            batchId = batch.id,
+                            reason = reverseStatementReason,
+                            onError = { reverseStatementError = it; reversingStatement = false },
+                            onSuccess = {
+                                reversingStatement = false
+                                reverseStatementTarget = null
+                            }
+                        )
+                    }
+                ) { Text(stringResource(if (reversingStatement) R.string.saving else R.string.statement_reverse_confirm)) }
+            },
+            dismissButton = {
+                TextButton(onClick = { reverseStatementTarget = null }, enabled = !reversingStatement) {
+                    Text(stringResource(R.string.cancel))
+                }
+            }
+        )
     }
 
     dialogKind?.let { kind ->
@@ -982,6 +1056,42 @@ private fun AccountPicker(label: String, selectedId: String, accounts: List<Acco
                     text = { Text("${account.name} · ${account.currencyCode}") },
                     onClick = { onSelected(account.id); expanded = false }
                 )
+            }
+        }
+    }
+}
+
+
+@Composable
+private fun StatementImportBatchCard(
+    batch: StatementImportBatchEntity,
+    accountName: String,
+    onReverse: () -> Unit
+) {
+    Card(modifier = Modifier.fillMaxWidth()) {
+        Column(
+            modifier = Modifier.fillMaxWidth().padding(12.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp)
+        ) {
+            Text(batch.sourceLabel ?: stringResource(R.string.statement_unknown_source), style = MaterialTheme.typography.titleSmall)
+            Text(accountName, style = MaterialTheme.typography.bodyMedium)
+            Text(DateFormat.getDateTimeInstance().format(Date(batch.createdAtEpochMillis)), style = MaterialTheme.typography.bodySmall)
+            Text(
+                stringResource(if (batch.status == "REVERSED") R.string.statement_status_reversed else R.string.statement_status_active),
+                color = if (batch.status == "REVERSED") MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.primary,
+                style = MaterialTheme.typography.labelMedium
+            )
+            if (batch.status == "REVERSED") {
+                batch.reversalReason?.takeIf { it.isNotBlank() }?.let {
+                    Text(stringResource(R.string.statement_reversal_reason_saved, it), style = MaterialTheme.typography.bodySmall)
+                }
+                batch.reversedAtEpochMillis?.let {
+                    Text(DateFormat.getDateTimeInstance().format(Date(it)), style = MaterialTheme.typography.bodySmall)
+                }
+            } else {
+                OutlinedButton(onClick = onReverse) {
+                    Text(stringResource(R.string.statement_reverse_batch))
+                }
             }
         }
     }
