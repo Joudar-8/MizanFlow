@@ -78,13 +78,23 @@ class StatementImportDaoProtectionTest {
         )
         val imported = database.transactionDao().observeTransactions().first().single()
 
+        val originalAmount = imported.amount
+        val originalDescription = imported.description
+        val originalAccountId = imported.accountId
+        val originalCurrencyCode = imported.currencyCode
+        val originalOccurredAt = imported.occurredAtEpochMillis
+
         database.transactionDao().setHidden(imported.id, true)
 
         val hidden = database.transactionDao().findById(imported.id)!!
         assertTrue(hidden.isHidden)
         assertFalse(hidden.isVoided)
         assertEquals(TransactionType.EXPENSE, hidden.transactionType)
-        assertEquals("12.50", hidden.amount)
+        assertEquals(originalAmount, hidden.amount)
+        assertEquals(originalDescription, hidden.description)
+        assertEquals(originalAccountId, hidden.accountId)
+        assertEquals(originalCurrencyCode, hidden.currencyCode)
+        assertEquals(originalOccurredAt, hidden.occurredAtEpochMillis)
     }
 
     private fun preview() = StatementImportPreview(
