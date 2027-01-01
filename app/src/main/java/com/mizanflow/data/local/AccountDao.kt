@@ -15,6 +15,10 @@ interface AccountDao {
     @Query("SELECT * FROM accounts WHERE isArchived = 1 ORDER BY name COLLATE NOCASE")
     fun observeArchivedAccounts(): Flow<List<AccountEntity>>
 
+    /** Includes archived accounts so historical transactions retain their ledger balance. */
+    @Query("SELECT * FROM accounts ORDER BY name COLLATE NOCASE")
+    fun observeAllAccountsForLedger(): Flow<List<AccountEntity>>
+
     @Insert(onConflict = OnConflictStrategy.ABORT)
     suspend fun insert(account: AccountEntity)
 
