@@ -32,6 +32,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.mizanflow.R
@@ -39,6 +41,7 @@ import com.mizanflow.domain.reports.MonthlyBudgetProgress
 import com.mizanflow.domain.reports.MonthlyReport
 import java.math.BigDecimal
 import java.math.RoundingMode
+import androidx.compose.ui.platform.LocalConfiguration
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 
@@ -57,6 +60,8 @@ fun ReportsScreen(viewModel: ReportsViewModel, modifier: Modifier = Modifier) {
         }
         is ReportsUiState.Ready -> {
             val report = current.report
+            val reportLocale = LocalConfiguration.current.locales[0] ?: Locale.getDefault()
+            val isRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
             LazyColumn(
                 modifier = modifier.fillMaxSize(),
                 contentPadding = androidx.compose.foundation.layout.PaddingValues(16.dp),
@@ -68,15 +73,15 @@ fun ReportsScreen(viewModel: ReportsViewModel, modifier: Modifier = Modifier) {
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
                         IconButton(onClick = viewModel::previousMonth) {
-                            Icon(Icons.Filled.ChevronLeft, contentDescription = stringResource(R.string.previous_month))
+                            Icon(if (isRtl) Icons.Filled.ChevronRight else Icons.Filled.ChevronLeft, contentDescription = stringResource(R.string.previous_month))
                         }
                         Text(
-                            report.month.format(DateTimeFormatter.ofPattern("MMMM yyyy", Locale.getDefault())),
+                            report.month.format(DateTimeFormatter.ofPattern("MMMM yyyy", reportLocale)),
                             style = MaterialTheme.typography.titleLarge,
                             modifier = Modifier.padding(top = 12.dp)
                         )
                         IconButton(onClick = viewModel::nextMonth) {
-                            Icon(Icons.Filled.ChevronRight, contentDescription = stringResource(R.string.next_month))
+                            Icon(if (isRtl) Icons.Filled.ChevronLeft else Icons.Filled.ChevronRight, contentDescription = stringResource(R.string.next_month))
                         }
                     }
                 }
@@ -372,5 +377,8 @@ private fun categoryDisplayName(name: String, nameKey: String?): String = when (
     else -> name
 }
 
-private fun formatAmount(amount: BigDecimal, currency: String): String =
-    "${amount.stripTrailingZeros().toPlainString()} $currency"
+@Composable
+private fun formatAmount(amount: BigDecimal, currency: String): String {
+    val locale = LocalConfiguration.current.locales[0] ?: Locale.getDefault()
+    return formatReportAmount(amount, currency, locale)
+}
