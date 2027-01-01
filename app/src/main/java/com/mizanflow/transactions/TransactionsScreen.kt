@@ -127,7 +127,7 @@ fun TransactionsScreen(viewModel: TransactionsViewModel, modifier: Modifier = Mo
                     accounts = accounts,
                     hidden = false,
                     onHide = { viewModel.hideTransaction(item.id) },
-                    onExclude = { viewModel.setExcluded(item.id, !item.isExcludedFromTotals) },
+                    onExclude = { viewModel.setExcluded(item.id, !item.isExcludedFromTotals) { refundError = it } },
                     onDelete = { deleteTarget = item },
                     onEdit = { editTarget = item },
                     categories = categories,
