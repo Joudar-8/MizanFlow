@@ -19,6 +19,7 @@ import com.mizanflow.data.local.CategoryEntity
 import com.mizanflow.data.local.CategoryRepository
 import com.mizanflow.data.local.CategoryType
 import com.mizanflow.data.local.TransactionEntity
+import com.mizanflow.data.local.StatementImportBatchEntity
 import com.mizanflow.data.local.TransactionType
 import com.mizanflow.data.local.TransferEntity
 import com.mizanflow.data.local.TransferPurpose
@@ -54,6 +55,8 @@ class TransactionsViewModel(
         combine(accounts.observeActive(), accounts.observeArchived()) { active, archived ->
             (active + archived).distinctBy { it.id }
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+    val statementImportBatches: StateFlow<List<StatementImportBatchEntity>> =
+        statementImports.observeBatches().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
     val allCategories: StateFlow<List<CategoryEntity>> =
         categoriesRepository.observeAll().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
@@ -97,6 +100,20 @@ class TransactionsViewModel(
                 )
             }.onSuccess(onSuccess)
                 .onFailure { onError(it.message ?: "Could not import this statement.") }
+        }
+    }
+
+
+    fun reverseStatementImport(
+        batchId: String,
+        reason: String,
+        onError: (String) -> Unit,
+        onSuccess: () -> Unit
+    ) {
+        viewModelScope.launch {
+            runCatching { statementImports.reverse(batchId, reason) }
+                .onSuccess { onSuccess() }
+                .onFailure { onError(it.message ?: "Could not reverse this statement import.") }
         }
     }
 
