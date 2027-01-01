@@ -185,4 +185,15 @@
     <string name="report_by_category">المصروفات حسب التصنيف</string>
     <string name="report_category_detail">المصروفات: %1$s · المستردات: %2$s</string>
     <string name="uncategorised">غير مصنف</string>
+    <string name="add_monthly_budget">إضافة ميزانية شهرية</string>
+    <string name="monthly_budgets">الميزانيات الشهرية</string>
+    <string name="budget_spent_of_limit">تم إنفاق %1$s من %2$s</string>
+    <string name="budget_remaining">المتبقي: %1$s</string>
+    <string name="budget_over_by">تجاوزت الميزانية بمقدار %1$s</string>
+    <string name="edit_monthly_budget">تعديل الميزانية الشهرية</string>
+    <string name="choose_expense_category">اختر تصنيف المصروف</string>
+    <string name="choose_budget_currency">اختر العملة</string>
+    <string name="budget_limit_amount">الحد الشهري</string>
+    <string name="no_expense_categories_for_budget">أضف تصنيفاً للمصروفات قبل إنشاء ميزانية.</string>
+    <string name="no_accounts_for_budget_currency">أضف حساباً نشطاً لاختيار عملة الميزانية.</string>
 </resources>
