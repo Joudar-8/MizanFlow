@@ -143,14 +143,14 @@ data class StatementImportOptions(
     val decimalConvention: StatementDecimalConvention
 )
 
-enum class StatementStatementTransactionType { INCOME, EXPENSE }
+enum class StatementTransactionType { INCOME, EXPENSE }
 
 enum class StatementRowStatus { READY, DUPLICATE, INVALID }
 
 data class StatementPreviewRow(
     val rowNumber: Int,
     val status: StatementRowStatus,
-    val transactionType: StatementStatementTransactionType? = null,
+    val transactionType: StatementTransactionType? = null,
     val amount: BigDecimal? = null,
     val occurredAtEpochMillis: Long? = null,
     val description: String? = null,
@@ -247,14 +247,14 @@ object StatementImportPreviewEngine {
         mapping: StatementColumnMapping,
         convention: StatementDecimalConvention,
         currencyCode: String
-    ): Pair<StatementStatementTransactionType, BigDecimal> {
+    ): Pair<StatementTransactionType, BigDecimal> {
         val amountColumn = mapping.amountColumn
         val type: StatementTransactionType
         val amount: BigDecimal
         if (amountColumn != null) {
             val parsed = parseDecimal(cell(row, amountColumn), convention)
             require(parsed.signum() != 0) { "Amount must not be zero." }
-            type = if (parsed.signum() > 0) StatementStatementTransactionType.INCOME else StatementStatementTransactionType.EXPENSE
+            type = if (parsed.signum() > 0) StatementTransactionType.INCOME else StatementTransactionType.EXPENSE
             amount = parsed.abs()
         } else {
             val debit = mapping.debitColumn?.let { parseOptionalDecimal(cell(row, it), convention) } ?: BigDecimal.ZERO
