@@ -110,6 +110,50 @@ class StatementImportRepositoryTest {
         assertEquals(TransactionType.EXPENSE, imported.transactionType)
     }
 
+
+    @Test
+    fun commitRollsBackTheEntireBatchWhenASelectedRowFailsCurrencyPrecision() = runBlocking {
+        database.accountDao().insert(account())
+        val repository = StatementImportRepository(database)
+        val valid = row(2, "valid")
+        val invalidPrecision = row(3, "too-precise", amount = "1.001")
+
+        val result = runCatching {
+            repository.commit("bank", preview(valid, invalidPrecision), setOf(2, 3))
+        }
+
+        assertTrue(result.isFailure)
+        assertTrue(database.transactionDao().observeTransactions().first().isEmpty())
+        assertTrue(database.statementImportBatchDao().observeAll().first().isEmpty())
+    }
+
+    @Test
+    fun importedTransactionsCannotBeEditedThroughTheGeneralRepository() = runBlocking {
+        database.accountDao().insert(account())
+        StatementImportRepository(database).commit("bank", preview(row(2, "immutable")), setOf(2))
+        val imported = database.transactionDao().observeTransactions().first().single()
+
+        val result = runCatching {
+            TransactionRepository(database.transactionDao()).edit(imported.copy(description = "Changed"))
+        }
+
+        assertTrue(result.isFailure)
+        assertEquals("Statement row 2", database.transactionDao().findById(imported.id)!!.description)
+    }
+
+    @Test
+    fun commitRejectsPreviewBuiltForAnotherAccount() = runBlocking {
+        database.accountDao().insert(account())
+        val wrongScope = preview(row(2, "wrong-scope")).copy(accountId = "another-account")
+
+        val result = runCatching {
+            StatementImportRepository(database).commit("bank", wrongScope, setOf(2))
+        }
+
+        assertTrue(result.isFailure)
+        assertTrue(database.statementImportBatchDao().observeAll().first().isEmpty())
+    }
+
     private fun account() = AccountEntity(
         id = "bank",
         name = "Main account",
