@@ -48,6 +48,8 @@ fun ReportsScreen(viewModel: ReportsViewModel, modifier: Modifier = Modifier) {
     val state by viewModel.uiState.collectAsState()
     var showBudgetDialog by remember { mutableStateOf(false) }
     var editingBudget by remember { mutableStateOf<MonthlyBudgetProgress?>(null) }
+    var deleteTargetBudget by remember { mutableStateOf<MonthlyBudgetProgress?>(null) }
+    var deleteBudgetError by remember { mutableStateOf<String?>(null) }
 
     when (val current = state) {
         ReportsUiState.Loading -> Column(modifier.fillMaxSize().padding(24.dp)) { CircularProgressIndicator() }
@@ -114,7 +116,7 @@ fun ReportsScreen(viewModel: ReportsViewModel, modifier: Modifier = Modifier) {
                                 editingBudget = budget
                                 showBudgetDialog = true
                             },
-                            onDelete = { viewModel.deleteBudget(budget.budgetId) }
+                            onDelete = { deleteTargetBudget = budget; deleteBudgetError = null }
                         )
                     }
                 }
@@ -144,6 +146,28 @@ fun ReportsScreen(viewModel: ReportsViewModel, modifier: Modifier = Modifier) {
                         }
                     }
                 }
+            }
+
+            deleteTargetBudget?.let { target ->
+                AlertDialog(
+                    onDismissRequest = { deleteTargetBudget = null },
+                    title = { Text(stringResource(R.string.delete_budget_title)) },
+                    text = {
+                        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                            Text(stringResource(R.string.delete_budget_confirmation))
+                            if (deleteBudgetError != null) Text(deleteBudgetError!!, color = MaterialTheme.colorScheme.error)
+                        }
+                    },
+                    confirmButton = {
+                        Button(onClick = {
+                            viewModel.deleteBudget(target.budgetId) { deleteBudgetError = it }
+                            deleteTargetBudget = null
+                        }) { Text(stringResource(R.string.delete)) }
+                    },
+                    dismissButton = {
+                        TextButton(onClick = { deleteTargetBudget = null }) { Text(stringResource(R.string.cancel)) }
+                    }
+                )
             }
 
             if (showBudgetDialog) {
