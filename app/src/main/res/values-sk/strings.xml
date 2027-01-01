@@ -199,4 +199,58 @@
     <string name="delete_budget_title">Odstrániť tento rozpočet?</string>
     <string name="delete_budget_confirmation">Odstráni sa iba limit rozpočtu. Transakcie ani zostatky účtov sa nezmenia.</string>
     <string name="back_to_accounts">Späť na účty</string>
+
+    <string name="statement_import_title">Importovať bankový výpis</string>
+    <string name="statement_import_safety">Zostatky sa nezmenia, kým neskontrolujete náhľad a nepotvrdíte import.</string>
+    <string name="statement_choose_file">Vybrať súbor CSV</string>
+    <string name="statement_rows_loaded">Načítaných riadkov: %1$d</string>
+    <string name="statement_column_mapping">Priradiť stĺpce výpisu</string>
+    <string name="statement_date_column">Stĺpec dátumu</string>
+    <string name="statement_signed_amount">Suma so znamienkom</string>
+    <string name="statement_debit_credit">Debet a kredit</string>
+    <string name="statement_amount_column">Stĺpec sumy</string>
+    <string name="statement_debit_column">Stĺpec debetu</string>
+    <string name="statement_credit_column">Stĺpec kreditu</string>
+    <string name="statement_description_column">Stĺpec popisu (voliteľné)</string>
+    <string name="statement_reference_column">Stĺpec referencie (voliteľné)</string>
+    <string name="statement_date_format">Formát dátumu</string>
+    <string name="statement_date_format_hint">Príklad: dd.MM.uuuu alebo uuuu-MM-dd</string>
+    <string name="statement_decimal_format">Formát čísel</string>
+    <string name="statement_comma_decimal">Desatinná čiarka (1.234,56)</string>
+    <string name="statement_dot_decimal">Desatinná bodka (1,234.56)</string>
+    <string name="statement_preview_button">Vytvoriť náhľad</string>
+    <string name="statement_preview_summary">Pripravené: %1$d · Duplikáty: %2$d · Neplatné: %3$d</string>
+    <string name="statement_duplicate_warning">Duplikáty sa neimportujú, pokiaľ nevyberiete riadok a výslovne ich nepovolíte.</string>
+    <string name="statement_status_ready">Pripravené</string>
+    <string name="statement_status_duplicate">Možný duplikát</string>
+    <string name="statement_status_invalid">Neplatné</string>
+    <string name="statement_allow_duplicate">Napriek tomu importovať tento duplikát</string>
+    <string name="statement_confirm_import">Potvrdiť import</string>
+    <string name="statement_import_complete">Importované: %1$d · Duplikáty: %2$d · Neplatné: %3$d · Preskočené: %4$d</string>
+    <string name="statement_target_account">Importovať do účtu</string>
+    <string name="statement_select_account">Vyberte účet</string>
+    <string name="statement_not_mapped">Nepriradené</string>
+    <string name="done">Hotovo</string>
+    <string name="loading">Načítava sa…</string>
+
+    <string name="previous">Predchádzajúce</string>
+    <string name="next">Ďalej</string>
+    <string name="statement_preview_page">Riadky %1$d–%2$d z %3$d</string>
+
+    <string name="statement_import_history">História importovaných výpisov</string>
+    <string name="statement_hide_history">Skryť históriu importov</string>
+    <string name="statement_no_import_batches">Zatiaľ nebol importovaný žiadny výpis.</string>
+    <string name="statement_unknown_source">Bankový výpis</string>
+    <string name="unknown_account">Neznámy účet</string>
+    <string name="statement_status_active">Aktívny import</string>
+    <string name="statement_status_reversed">Vrátené späť</string>
+    <string name="statement_reverse_batch">Vrátiť túto dávku</string>
+    <string name="statement_reverse_title">Vrátiť import výpisu</string>
+    <string name="statement_reverse_warning">Týmto sa zvráti účinok všetkých transakcií importovaných v tejto dávke. História auditu zostane zachovaná. Najprv treba vyriešiť výdavky s aktívnou refundáciou.</string>
+    <string name="statement_reverse_reason">Dôvod vrátenia (povinné)</string>
+    <string name="statement_reverse_confirm">Potvrdiť vrátenie</string>
+    <string name="statement_reversal_reason_saved">Dôvod: %1$s</string>
+
+    <string name="statement_type_income">Príjem</string>
+    <string name="statement_type_expense">Výdavok</string>
 </resources>

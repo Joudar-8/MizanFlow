@@ -6,12 +6,18 @@ import com.mizanflow.data.local.StatementImportBatchEntity
 import com.mizanflow.data.local.StatementImportEntryEntity
 import com.mizanflow.data.local.TransactionEntity
 import com.mizanflow.data.local.TransactionType
+import com.mizanflow.domain.statementimport.CsvStatementTable
+import com.mizanflow.domain.statementimport.StatementColumnMapping
+import com.mizanflow.domain.statementimport.StatementImportOptions
 import com.mizanflow.domain.statementimport.StatementImportPreview
+import com.mizanflow.domain.statementimport.StatementImportPreviewEngine
 import com.mizanflow.domain.statementimport.StatementPreviewRow
 import com.mizanflow.domain.statementimport.StatementRowStatus
 import com.mizanflow.domain.statementimport.StatementTransactionType
 import java.math.BigDecimal
 import java.util.UUID
+import java.time.ZoneId
+import kotlinx.coroutines.flow.Flow
 
 data class StatementImportCommitResult(
     val batch: StatementImportBatchEntity,
@@ -27,6 +33,33 @@ data class StatementImportCommitResult(
  * reversed through this repository. Raw statement cell contents are not retained.
  */
 class StatementImportRepository(private val database: FinanceDatabase) {
+    fun observeBatches(): Flow<List<StatementImportBatchEntity>> =
+        database.statementImportBatchDao().observeAll()
+
+    suspend fun preview(
+        accountId: String,
+        table: CsvStatementTable,
+        mapping: StatementColumnMapping,
+        options: StatementImportOptions,
+        zoneId: ZoneId = ZoneId.systemDefault()
+    ): StatementImportPreview {
+        val account = requireNotNull(database.accountDao().findById(accountId)) {
+            "The selected account was not found."
+        }
+        require(!account.isArchived) { "Restore the account before importing a statement." }
+        val existing = database.statementImportEntryDao()
+            .findImportedFingerprints(accountId).toSet()
+        return StatementImportPreviewEngine.preview(
+            table = table,
+            mapping = mapping,
+            options = options,
+            accountId = account.id,
+            currencyCode = account.currencyCode,
+            zoneId = zoneId,
+            existingFingerprints = existing
+        )
+    }
+
     suspend fun commit(
         accountId: String,
         preview: StatementImportPreview,
@@ -65,6 +98,11 @@ class StatementImportRepository(private val database: FinanceDatabase) {
 
         val knownFingerprints = database.statementImportEntryDao()
             .findImportedFingerprints(accountId).toMutableSet()
+        require(allowDuplicateRowNumbers.all { rowNumber ->
+            preview.rows.firstOrNull { it.rowNumber == rowNumber }?.let { row ->
+                row.status == StatementRowStatus.DUPLICATE || row.fingerprint in knownFingerprints
+            } == true
+        }) { "Only possible duplicates can be explicitly approved." }
         var imported = 0
         var duplicates = 0
         var invalid = 0
@@ -155,6 +193,9 @@ class StatementImportRepository(private val database: FinanceDatabase) {
             }
         }
 
+        require(imported > 0) {
+            "No new transactions were imported. Review the selected rows; possible duplicates need explicit approval."
+        }
         StatementImportCommitResult(batch, imported, duplicates, invalid, skipped)
     }
 

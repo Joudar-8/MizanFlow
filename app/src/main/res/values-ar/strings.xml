@@ -199,4 +199,58 @@
     <string name="delete_budget_title">حذف هذه الميزانية؟</string>
     <string name="delete_budget_confirmation">سيؤدي ذلك إلى حذف حد الميزانية فقط، ولن تتغير معاملاتك أو أرصدة حساباتك.</string>
     <string name="back_to_accounts">العودة إلى الحسابات</string>
+
+    <string name="statement_import_title">استيراد كشف حساب بنكي</string>
+    <string name="statement_import_safety">لن تتغير حساباتك حتى تراجع المعاينة وتؤكد الاستيراد.</string>
+    <string name="statement_choose_file">اختيار ملف CSV</string>
+    <string name="statement_rows_loaded">تم تحميل %1$d صفاً</string>
+    <string name="statement_column_mapping">مطابقة أعمدة الكشف</string>
+    <string name="statement_date_column">عمود التاريخ</string>
+    <string name="statement_signed_amount">مبلغ بإشارة موجبة أو سالبة</string>
+    <string name="statement_debit_credit">مدين ودائن</string>
+    <string name="statement_amount_column">عمود المبلغ</string>
+    <string name="statement_debit_column">عمود المدين</string>
+    <string name="statement_credit_column">عمود الدائن</string>
+    <string name="statement_description_column">عمود الوصف (اختياري)</string>
+    <string name="statement_reference_column">عمود المرجع (اختياري)</string>
+    <string name="statement_date_format">تنسيق التاريخ</string>
+    <string name="statement_date_format_hint">مثال: dd.MM.uuuu أو uuuu-MM-dd</string>
+    <string name="statement_decimal_format">تنسيق الأرقام</string>
+    <string name="statement_comma_decimal">الفاصلة العشرية (1.234,56)</string>
+    <string name="statement_dot_decimal">النقطة العشرية (1,234.56)</string>
+    <string name="statement_preview_button">إنشاء المعاينة</string>
+    <string name="statement_preview_summary">جاهز: %1$d · مكرر: %2$d · غير صالح: %3$d</string>
+    <string name="statement_duplicate_warning">لن تُستورد الصفوف المكررة إلا بعد تحديد الصف والموافقة الصريحة على استيراده.</string>
+    <string name="statement_status_ready">جاهز</string>
+    <string name="statement_status_duplicate">مكرر محتمل</string>
+    <string name="statement_status_invalid">غير صالح</string>
+    <string name="statement_allow_duplicate">استيراد هذا الصف المكرر على أي حال</string>
+    <string name="statement_confirm_import">تأكيد الاستيراد</string>
+    <string name="statement_import_complete">تم الاستيراد: %1$d · المكرر: %2$d · غير الصالح: %3$d · المتروك: %4$d</string>
+    <string name="statement_target_account">الاستيراد إلى الحساب</string>
+    <string name="statement_select_account">اختر حساباً</string>
+    <string name="statement_not_mapped">غير محدد</string>
+    <string name="done">تم</string>
+    <string name="loading">جارٍ التحميل…</string>
+
+    <string name="previous">السابق</string>
+    <string name="next">التالي</string>
+    <string name="statement_preview_page">الصفوف %1$d–%2$d من %3$d</string>
+
+    <string name="statement_import_history">سجل كشوف الحساب المستوردة</string>
+    <string name="statement_hide_history">إخفاء سجل الاستيراد</string>
+    <string name="statement_no_import_batches">لا توجد عمليات استيراد حتى الآن.</string>
+    <string name="statement_unknown_source">كشف حساب بنكي</string>
+    <string name="unknown_account">حساب غير معروف</string>
+    <string name="statement_status_active">استيراد نشط</string>
+    <string name="statement_status_reversed">تم التراجع عنه</string>
+    <string name="statement_reverse_batch">التراجع عن هذه الدفعة</string>
+    <string name="statement_reverse_title">التراجع عن استيراد الكشف</string>
+    <string name="statement_reverse_warning">سيتم عكس أثر جميع المعاملات المستوردة ضمن هذه الدفعة، مع الاحتفاظ بسجل التدقيق. يجب معالجة أي مصروف له استرداد نشط أولاً.</string>
+    <string name="statement_reverse_reason">سبب التراجع (إلزامي)</string>
+    <string name="statement_reverse_confirm">تأكيد التراجع</string>
+    <string name="statement_reversal_reason_saved">السبب: %1$s</string>
+
+    <string name="statement_type_income">دخل</string>
+    <string name="statement_type_expense">مصروف</string>
 </resources>

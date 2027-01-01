@@ -5,6 +5,12 @@ import androidx.lifecycle.viewModelScope
 import com.mizanflow.data.AccountRepository
 import com.mizanflow.data.AdjustmentRepository
 import com.mizanflow.data.RefundRepository
+import com.mizanflow.data.StatementImportRepository
+import com.mizanflow.data.StatementImportCommitResult
+import com.mizanflow.domain.statementimport.CsvStatementTable
+import com.mizanflow.domain.statementimport.StatementColumnMapping
+import com.mizanflow.domain.statementimport.StatementImportOptions
+import com.mizanflow.domain.statementimport.StatementImportPreview
 import com.mizanflow.data.TransactionRepository
 import com.mizanflow.data.TransferRepository
 import com.mizanflow.data.local.AccountEntity
@@ -13,6 +19,7 @@ import com.mizanflow.data.local.CategoryEntity
 import com.mizanflow.data.local.CategoryRepository
 import com.mizanflow.data.local.CategoryType
 import com.mizanflow.data.local.TransactionEntity
+import com.mizanflow.data.local.StatementImportBatchEntity
 import com.mizanflow.data.local.TransactionType
 import com.mizanflow.data.local.TransferEntity
 import com.mizanflow.data.local.TransferPurpose
@@ -29,7 +36,8 @@ class TransactionsViewModel(
     accounts: AccountRepository,
     private val categoriesRepository: CategoryRepository,
     private val refunds: RefundRepository,
-    private val adjustments: AdjustmentRepository
+    private val adjustments: AdjustmentRepository,
+    private val statementImports: StatementImportRepository
 ) : ViewModel() {
     val items: StateFlow<List<TransactionEntity>> =
         transactions.observe().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
@@ -47,11 +55,66 @@ class TransactionsViewModel(
         combine(accounts.observeActive(), accounts.observeArchived()) { active, archived ->
             (active + archived).distinctBy { it.id }
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+    val statementImportBatches: StateFlow<List<StatementImportBatchEntity>> =
+        statementImports.observeBatches().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
     val allCategories: StateFlow<List<CategoryEntity>> =
         categoriesRepository.observeAll().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
     init {
         viewModelScope.launch { categoriesRepository.ensureDefaultCategories() }
+    }
+
+
+    fun previewStatementImport(
+        accountId: String,
+        table: CsvStatementTable,
+        mapping: StatementColumnMapping,
+        options: StatementImportOptions,
+        onError: (String) -> Unit,
+        onSuccess: (StatementImportPreview) -> Unit
+    ) {
+        viewModelScope.launch {
+            runCatching { statementImports.preview(accountId, table, mapping, options) }
+                .onSuccess(onSuccess)
+                .onFailure { onError(it.message ?: "Could not preview this statement.") }
+        }
+    }
+
+    fun commitStatementImport(
+        accountId: String,
+        preview: StatementImportPreview,
+        selectedRowNumbers: Set<Int>,
+        allowDuplicateRowNumbers: Set<Int>,
+        sourceLabel: String?,
+        onError: (String) -> Unit,
+        onSuccess: (StatementImportCommitResult) -> Unit
+    ) {
+        viewModelScope.launch {
+            runCatching {
+                statementImports.commit(
+                    accountId = accountId,
+                    preview = preview,
+                    selectedRowNumbers = selectedRowNumbers,
+                    allowDuplicateRowNumbers = allowDuplicateRowNumbers,
+                    sourceLabel = sourceLabel
+                )
+            }.onSuccess(onSuccess)
+                .onFailure { onError(it.message ?: "Could not import this statement.") }
+        }
+    }
+
+
+    fun reverseStatementImport(
+        batchId: String,
+        reason: String,
+        onError: (String) -> Unit,
+        onSuccess: () -> Unit
+    ) {
+        viewModelScope.launch {
+            runCatching { statementImports.reverse(batchId, reason) }
+                .onSuccess { onSuccess() }
+                .onFailure { onError(it.message ?: "Could not reverse this statement import.") }
+        }
     }
 
     fun addCategory(type: CategoryType, name: String, onError: (String) -> Unit, onSuccess: () -> Unit = {}) {

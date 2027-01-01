@@ -199,4 +199,58 @@
     <string name="delete_budget_title">Delete this budget?</string>
     <string name="delete_budget_confirmation">This removes only the budget limit. Your transactions and account balances will not change.</string>
     <string name="back_to_accounts">Back to accounts</string>
+
+    <string name="statement_import_title">Import bank statement</string>
+    <string name="statement_import_safety">Nothing changes in your accounts until you review the preview and confirm the import.</string>
+    <string name="statement_choose_file">Choose CSV file</string>
+    <string name="statement_rows_loaded">%1$d data rows loaded</string>
+    <string name="statement_column_mapping">Match statement columns</string>
+    <string name="statement_date_column">Date column</string>
+    <string name="statement_signed_amount">Signed amount</string>
+    <string name="statement_debit_credit">Debit and credit</string>
+    <string name="statement_amount_column">Amount column</string>
+    <string name="statement_debit_column">Debit column</string>
+    <string name="statement_credit_column">Credit column</string>
+    <string name="statement_description_column">Description column (optional)</string>
+    <string name="statement_reference_column">Reference column (optional)</string>
+    <string name="statement_date_format">Date format</string>
+    <string name="statement_date_format_hint">Example: dd.MM.uuuu or uuuu-MM-dd</string>
+    <string name="statement_decimal_format">Number format</string>
+    <string name="statement_comma_decimal">Comma decimal (1.234,56)</string>
+    <string name="statement_dot_decimal">Dot decimal (1,234.56)</string>
+    <string name="statement_preview_button">Build preview</string>
+    <string name="statement_preview_summary">Ready: %1$d · Duplicates: %2$d · Invalid: %3$d</string>
+    <string name="statement_duplicate_warning">Duplicates are not imported unless you select the row and explicitly allow it.</string>
+    <string name="statement_status_ready">Ready</string>
+    <string name="statement_status_duplicate">Possible duplicate</string>
+    <string name="statement_status_invalid">Invalid</string>
+    <string name="statement_allow_duplicate">Import this duplicate anyway</string>
+    <string name="statement_confirm_import">Confirm import</string>
+    <string name="statement_import_complete">Imported: %1$d · Duplicates: %2$d · Invalid: %3$d · Skipped: %4$d</string>
+    <string name="statement_target_account">Import into account</string>
+    <string name="statement_select_account">Select an account</string>
+    <string name="statement_not_mapped">Not mapped</string>
+    <string name="done">Done</string>
+    <string name="loading">Loading…</string>
+
+    <string name="previous">Previous</string>
+    <string name="next">Next</string>
+    <string name="statement_preview_page">Rows %1$d–%2$d of %3$d</string>
+
+    <string name="statement_import_history">Imported statement history</string>
+    <string name="statement_hide_history">Hide import history</string>
+    <string name="statement_no_import_batches">No statement imports yet.</string>
+    <string name="statement_unknown_source">Bank statement</string>
+    <string name="unknown_account">Unknown account</string>
+    <string name="statement_status_active">Active import</string>
+    <string name="statement_status_reversed">Reversed</string>
+    <string name="statement_reverse_batch">Reverse this batch</string>
+    <string name="statement_reverse_title">Reverse statement import</string>
+    <string name="statement_reverse_warning">This will reverse every transaction imported in this batch. The audit history will remain. Expenses with active refunds must be handled first.</string>
+    <string name="statement_reverse_reason">Reason for reversal (required)</string>
+    <string name="statement_reverse_confirm">Reverse import</string>
+    <string name="statement_reversal_reason_saved">Reason: %1$s</string>
+
+    <string name="statement_type_income">Income</string>
+    <string name="statement_type_expense">Expense</string>
 </resources>
