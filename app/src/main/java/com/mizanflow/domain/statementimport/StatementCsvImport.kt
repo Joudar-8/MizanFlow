@@ -168,7 +168,10 @@ data class StatementImportPreview(
     val rows: List<StatementPreviewRow>,
     val readyCount: Int,
     val duplicateCount: Int,
-    val invalidCount: Int
+    val invalidCount: Int,
+    /** Scope used to calculate fingerprints; persistence must use the same account and currency. */
+    val accountId: String,
+    val currencyCode: String
 )
 
 /**
@@ -246,6 +249,8 @@ object StatementImportPreviewEngine {
         }
         return StatementImportPreview(
             rows = previews,
+            accountId = accountId,
+            currencyCode = currencyCode,
             readyCount = previews.count { it.status == StatementRowStatus.READY },
             duplicateCount = previews.count { it.status == StatementRowStatus.DUPLICATE },
             invalidCount = previews.count { it.status == StatementRowStatus.INVALID }

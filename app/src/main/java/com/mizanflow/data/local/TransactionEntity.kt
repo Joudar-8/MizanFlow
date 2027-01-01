@@ -13,7 +13,8 @@ import androidx.room.PrimaryKey
         Index("transferId"),
         Index("categoryId"),
         Index("merchantName"),
-        Index("originalTransactionId")
+        Index("originalTransactionId"),
+        Index("statementImportEntryId")
     ]
 )
 data class TransactionEntity(
@@ -47,5 +48,7 @@ data class TransactionEntity(
     /** Required for ADJUSTMENT rows; determines the balance direction. */
     val adjustmentDirection: AdjustmentDirection? = null,
     /** Required audit explanation for every balance adjustment. */
-    val adjustmentReason: String? = null
+    val adjustmentReason: String? = null,
+    /** Links an imported transaction to its immutable statement-import audit entry. */
+    val statementImportEntryId: String? = null
 )
