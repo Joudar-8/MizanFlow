@@ -1,6 +1,5 @@
 package com.mizanflow.domain.statementimport
 
-import com.mizanflow.data.local.TransactionType
 import java.math.BigDecimal
 import java.nio.charset.StandardCharsets
 import java.security.MessageDigest
@@ -144,12 +143,14 @@ data class StatementImportOptions(
     val decimalConvention: StatementDecimalConvention
 )
 
+enum class StatementTransactionType { INCOME, EXPENSE }
+
 enum class StatementRowStatus { READY, DUPLICATE, INVALID }
 
 data class StatementPreviewRow(
     val rowNumber: Int,
     val status: StatementRowStatus,
-    val transactionType: TransactionType? = null,
+    val transactionType: StatementTransactionType? = null,
     val amount: BigDecimal? = null,
     val occurredAtEpochMillis: Long? = null,
     val description: String? = null,
@@ -246,14 +247,14 @@ object StatementImportPreviewEngine {
         mapping: StatementColumnMapping,
         convention: StatementDecimalConvention,
         currencyCode: String
-    ): Pair<TransactionType, BigDecimal> {
+    ): Pair<StatementTransactionType, BigDecimal> {
         val amountColumn = mapping.amountColumn
         val type: TransactionType
         val amount: BigDecimal
         if (amountColumn != null) {
             val parsed = parseDecimal(cell(row, amountColumn), convention)
             require(parsed.signum() != 0) { "Amount must not be zero." }
-            type = if (parsed.signum() > 0) TransactionType.INCOME else TransactionType.EXPENSE
+            type = if (parsed.signum() > 0) StatementTransactionType.INCOME else StatementTransactionType.EXPENSE
             amount = parsed.abs()
         } else {
             val debit = mapping.debitColumn?.let { parseOptionalDecimal(cell(row, it), convention) } ?: BigDecimal.ZERO
@@ -270,8 +271,12 @@ object StatementImportPreviewEngine {
         return type to amount.stripTrailingZeros()
     }
 
-    private fun parseOptionalDecimal(value: String, convention: StatementDecimalConvention): BigDecimal =
-        if (value.isBlank()) BigDecimal.ZERO else parseDecimal(value, convention).abs()
+    private fun parseOptionalDecimal(value: String, convention: StatementDecimalConvention): BigDecimal {
+        if (value.isBlank()) return BigDecimal.ZERO
+        val parsed = parseDecimal(value, convention)
+        require(parsed.signum() >= 0) { "Debit and credit values must not be negative." }
+        return parsed
+    }
 
     private fun parseDecimal(raw: String, convention: StatementDecimalConvention): BigDecimal {
         var value = raw.trim()
