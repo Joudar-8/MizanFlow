@@ -49,7 +49,8 @@ class MonthlyReportRepository(private val database: FinanceDatabase) {
                 ReportCategory(
                     category.id,
                     category.name,
-                    if (category.type == CategoryType.INCOME) ReportCategoryType.INCOME else ReportCategoryType.EXPENSE
+                    if (category.type == CategoryType.INCOME) ReportCategoryType.INCOME else ReportCategoryType.EXPENSE,
+                    category.nameKey
                 )
             }
             MonthlyReportEngine.calculate(month, zoneId, reportTransactions, reportCategories)
