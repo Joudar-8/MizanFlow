@@ -72,7 +72,7 @@
     <string name="transfer_fee">Fee: %1$s %2$s</string>
     <string name="internal_transfer">Internal transfer</string>
     <string name="dashboard_accounts_heading">Account balances</string>
-    <string name="dashboard_period_summary">Income and expenses by currency</string>
+    <string name="dashboard_all_time_summary">All-time income and expenses by currency</string>
     <string name="dashboard_income">Income</string>
     <string name="dashboard_expenses">Expenses</string>
     <string name="dashboard_refunds">Refunds</string>
