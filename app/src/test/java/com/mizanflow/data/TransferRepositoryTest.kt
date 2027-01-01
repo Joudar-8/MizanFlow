@@ -4,6 +4,7 @@ import androidx.room.Room
 import com.mizanflow.data.local.AccountEntity
 import com.mizanflow.data.local.FinanceDatabase
 import com.mizanflow.data.local.TransferEntity
+import java.math.BigDecimal
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.After
@@ -137,7 +138,7 @@ class TransferRepositoryTest {
         assertEquals(1, repository.observe().first().size)
         val fee = database.transactionDao().findById("transfer-fee-transfer-1")
         assertNotNull(fee)
-        assertEquals("0.5", fee!!.amount)
+        assertEquals(0, fee!!.amount.toBigDecimal().compareTo(BigDecimal("0.50")) )
         assertEquals("EUR", fee.currencyCode)
     }
 
