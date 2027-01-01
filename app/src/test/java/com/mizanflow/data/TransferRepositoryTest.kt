@@ -110,7 +110,7 @@ class TransferRepositoryTest {
     }
 
     @Test
-    fun rejectsHufTransferAmountsRoundedToWholeUnits() = runBlocking {
+    fun acceptsHufTransferAmountsWithTwoDecimalMinorUnits() = runBlocking {
         database.accountDao().insert(AccountEntity("source", "Source", "Bank", "EUR", "100"))
         database.accountDao().insert(AccountEntity("destination", "Destination", "Savings", "HUF", "0"))
         val repository = TransferRepository(database)
@@ -122,6 +122,19 @@ class TransferRepositoryTest {
 
         repository.create(validPrecision)
         assertEquals(1, repository.observe().first().size)
+    }
+
+    @Test
+    fun rejectsTransferAmountsWithMoreDecimalsThanTheCurrencyAllows() = runBlocking {
+        seedAccounts()
+        val repository = TransferRepository(database)
+        val invalid = transfer().copy(sourceAmount = "25.001")
+
+        val result = runCatching { repository.create(invalid) }
+
+        assertTrue(result.isFailure)
+        assertTrue(repository.observe().first().isEmpty())
+        assertNull(database.transactionDao().findById("transfer-fee-transfer-1"))
     }
 
     @Test
