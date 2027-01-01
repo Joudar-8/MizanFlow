@@ -22,10 +22,33 @@ class TransactionsViewModel(
 ) : ViewModel() {
     val items: StateFlow<List<TransactionEntity>> =
         transactions.observe().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+    val hiddenItems: StateFlow<List<TransactionEntity>> =
+        transactions.observeHidden().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
     val transferItems: StateFlow<List<TransferEntity>> =
         transfers.observe().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
     val activeAccounts: StateFlow<List<AccountEntity>> =
         accounts.observeActive().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
+    fun hideTransaction(id: String) = viewModelScope.launch { transactions.setHidden(id, true) }
+    fun restoreTransaction(id: String) = viewModelScope.launch { transactions.setHidden(id, false) }
+    fun setExcluded(id: String, excluded: Boolean) = viewModelScope.launch {
+        transactions.setExcluded(id, excluded)
+    }
+
+    /**
+     * Transfer fees are represented by deterministic IDs and are owned by their
+     * parent transfer. They must not be deleted independently.
+     */
+    fun deleteTransaction(id: String, onError: (String) -> Unit = {}) {
+        if (id.startsWith("transfer-fee-")) {
+            onError("Transfer fees are linked to their transfer and cannot be deleted separately.")
+            return
+        }
+        viewModelScope.launch {
+            runCatching { transactions.delete(id) }
+                .onFailure { onError("Could not delete the transaction.") }
+        }
+    }
 
     fun addIncomeOrExpense(
         account: AccountEntity, type: TransactionType, amount: String, description: String?,
