@@ -292,15 +292,23 @@ fun TransactionsScreen(viewModel: TransactionsViewModel, modifier: Modifier = Mo
             onDismissRequest = { deleteTarget = null; deleteError = null },
             title = { Text(stringResource(R.string.delete_transaction_title)) },
             text = {
-                Text(stringResource(if (isTransferFee) R.string.transfer_fee_delete_blocked else R.string.delete_transaction_confirmation))
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(stringResource(if (isTransferFee) R.string.transfer_fee_delete_blocked else R.string.delete_transaction_confirmation))
+                    if (deleteError != null) Text(deleteError!!, color = MaterialTheme.colorScheme.error)
+                }
             },
             confirmButton = {
                 TextButton(
                     onClick = {
-                        if (!isTransferFee) viewModel.deleteTransaction(target.id)
-                        deleteTarget = null
+                        if (!isTransferFee) {
+                            viewModel.deleteTransaction(
+                                target.id,
+                                onError = { deleteError = it },
+                                onSuccess = { deleteTarget = null; deleteError = null }
+                            )
+                        }
                     },
-                    enabled = !isTransferFee
+                    enabled = !isTransferFee && target.transactionType != TransactionType.REFUND
                 ) { Text(stringResource(R.string.delete)) }
             },
             dismissButton = {
