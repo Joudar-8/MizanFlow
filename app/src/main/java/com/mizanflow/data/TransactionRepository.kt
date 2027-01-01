@@ -8,12 +8,14 @@ import kotlinx.coroutines.flow.Flow
 class TransactionRepository(private val dao: TransactionDao) {
     fun observe(): Flow<List<TransactionEntity>> = dao.observeVisibleTransactions()
     fun observeHidden(): Flow<List<TransactionEntity>> = dao.observeHiddenTransactions()
-     suspend fun add(transaction: TransactionEntity) {
+
+    suspend fun add(transaction: TransactionEntity) {
         require(transaction.transactionType == TransactionType.INCOME || transaction.transactionType == TransactionType.EXPENSE) {
             "Refunds must be created through the linked refund workflow."
         }
-        require(transaction.transferId == null && transaction.originalTransactionId == null && !transaction.isVoided) {
-            "Linked, transfer-owned, or voided financial events must use their dedicated workflow."
+        require(transaction.transferId == null && transaction.originalTransactionId == null &&
+            transaction.statementImportEntryId == null && !transaction.isVoided) {
+            "Linked, imported, transfer-owned, or voided financial events must use their dedicated workflow."
         }
         dao.insert(transaction)
     }
@@ -25,6 +27,12 @@ class TransactionRepository(private val dao: TransactionDao) {
         }
         val original = requireNotNull(dao.findById(transaction.id)) { "Transaction not found." }
         require(original.transferId == null) { "Transfer-owned fees cannot be edited independently." }
+        require(original.statementImportEntryId == null) {
+            "Imported transactions are protected by their statement batch audit record."
+        }
+        require(transaction.statementImportEntryId == null) {
+            "Statement import ownership cannot be assigned through transaction editing."
+        }
         require(transaction.transactionType == original.transactionType) {
             "A transaction's financial type cannot be changed after creation."
         }
