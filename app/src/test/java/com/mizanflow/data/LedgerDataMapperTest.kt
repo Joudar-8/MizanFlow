@@ -49,16 +49,20 @@ class LedgerDataMapperTest {
     @Test
     fun mapsExcludedTransferFeeAsExcludedTransactionAndDoesNotChargeItAgain() {
         val result = LedgerDataMapper.calculate(
-            accounts = listOf(AccountEntity("a", "A", "Bank", "EUR", "100")),
+            accounts = listOf(
+                AccountEntity("a", "A", "Bank", "EUR", "100"),
+                AccountEntity("b", "B", "Savings", "EUR", "0")
+            ),
             transactions = listOf(
                 TransactionEntity("transfer-fee-t", "a", TransactionType.EXPENSE, "3", "EUR", 1L, isExcludedFromTotals = true)
             ),
             transfers = listOf(
                 TransferEntity("t", "a", "b", "10", "10", "EUR", "EUR", "1", "3", "EUR", 1L, isVoided = true)
-            ).let { listOf(it.single().copy(destinationAccountId = "a")) }
+            )
         )
 
         assertDecimal("100", result.balancesByAccountId.getValue("a"))
+        assertDecimal("0", result.balancesByAccountId.getValue("b"))
         assertEquals(emptyMap<String, com.mizanflow.domain.ledger.CurrencyTotals>(), result.totalsByCurrency)
     }
 
