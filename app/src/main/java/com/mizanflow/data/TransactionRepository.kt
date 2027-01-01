@@ -1,11 +1,16 @@
 package com.mizanflow.data
 
+import com.mizanflow.data.local.AccountDao
 import com.mizanflow.data.local.TransactionDao
 import com.mizanflow.data.local.TransactionEntity
 import com.mizanflow.data.local.TransactionType
 import kotlinx.coroutines.flow.Flow
+import java.math.BigDecimal
 
-class TransactionRepository(private val dao: TransactionDao) {
+class TransactionRepository(
+    private val dao: TransactionDao,
+    private val accountDao: AccountDao
+) {
     fun observe(): Flow<List<TransactionEntity>> = dao.observeVisibleTransactions()
     fun observeHidden(): Flow<List<TransactionEntity>> = dao.observeHiddenTransactions()
 
@@ -17,6 +22,14 @@ class TransactionRepository(private val dao: TransactionDao) {
             transaction.statementImportEntryId == null && !transaction.isVoided) {
             "Linked, imported, transfer-owned, or voided financial events must use their dedicated workflow."
         }
+        val account = requireNotNull(accountDao.findById(transaction.accountId)) {
+            "Choose an existing account."
+        }
+        require(!account.isArchived) { "Choose an active account for a new transaction." }
+        require(transaction.currencyCode == account.currencyCode) {
+            "Transaction currency must match the selected account."
+        }
+        validateAmount(transaction.amount, transaction.currencyCode)
         dao.insert(transaction)
     }
 
@@ -40,6 +53,20 @@ class TransactionRepository(private val dao: TransactionDao) {
             transaction.isVoided == original.isVoided) {
             "Refund linkage and reversal state cannot be edited directly."
         }
+        require(transaction.currencyCode == original.currencyCode) {
+            "A transaction's currency cannot be changed after creation."
+        }
+        val account = requireNotNull(accountDao.findById(transaction.accountId)) {
+            "Choose an existing account."
+        }
+        require(account.currencyCode == original.currencyCode && transaction.currencyCode == account.currencyCode) {
+            "Transaction currency must match the selected account and original transaction."
+        }
+        require(!account.isArchived || account.id == original.accountId) {
+            "An archived account can only remain assigned to its existing transactions."
+        }
+        validateAmount(transaction.amount, transaction.currencyCode)
+
         val refunds = dao.findAllRefundsForOriginal(original.id)
         if (refunds.isNotEmpty()) {
             require(transaction.amount.toBigDecimal().compareTo(original.amount.toBigDecimal()) == 0 &&
@@ -88,4 +115,19 @@ class TransactionRepository(private val dao: TransactionDao) {
     }
 
     suspend fun delete(id: String): Boolean = dao.deleteIndependent(id) > 0
+
+    private fun validateAmount(rawAmount: String, currencyCode: String) {
+        val amount = rawAmount.trim().toBigDecimalOrNull()
+            ?: throw IllegalArgumentException("Enter a valid transaction amount.")
+        require(amount.signum() > 0) { "Transaction amount must be greater than zero." }
+        require(currencyCode in supportedCurrencies) { "Choose a supported currency." }
+        val scale = if (currencyCode == "IQD") 3 else 2
+        require(amount.stripTrailingZeros().scale() <= scale) {
+            "Transaction amount exceeds the currency decimal precision."
+        }
+    }
+
+    private companion object {
+        val supportedCurrencies = setOf("EUR", "USD", "IQD", "GBP", "CZK", "HUF", "PLN", "SAR", "AED")
+    }
 }
