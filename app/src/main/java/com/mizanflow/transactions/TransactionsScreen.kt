@@ -91,7 +91,7 @@ fun TransactionsScreen(viewModel: TransactionsViewModel, modifier: Modifier = Mo
                 OutlinedButton(onClick = { dialogKind = "TRANSFER" }, enabled = accounts.size >= 2) {
                     Text(stringResource(R.string.add_internal_transfer))
                 }
-                Row {
+                androidx.compose.foundation.layout.Box {
                     androidx.compose.material3.TextButton(onClick = { showMoreActions = !showMoreActions }) {
                         Text(stringResource(R.string.nav_more))
                     }
