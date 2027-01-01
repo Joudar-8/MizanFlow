@@ -24,11 +24,14 @@ import java.math.BigDecimal
 import java.text.NumberFormat
 import java.util.Currency
 import java.util.Locale
+import java.text.DateFormat
+import java.util.Date
 
 @Composable
 fun HomeScreen(
     viewModel: HomeViewModel,
     onViewAccounts: () -> Unit,
+    onViewActivity: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val state by viewModel.uiState.collectAsState()
@@ -146,6 +149,78 @@ fun HomeScreen(
                             Text(
                                 text = formatMoney(account.balance, account.currencyCode),
                                 style = MaterialTheme.typography.titleMedium
+                            )
+                        }
+                    }
+                }
+            }
+
+            item {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Text(
+                        text = stringResource(R.string.recent_transactions),
+                        style = MaterialTheme.typography.titleLarge
+                    )
+                    androidx.compose.material3.TextButton(onClick = onViewActivity) {
+                        Text(stringResource(R.string.view_all_activity))
+                    }
+                }
+            }
+
+            if (current.recentActivity.isEmpty()) {
+                item {
+                    Text(
+                        text = stringResource(R.string.no_transactions),
+                        style = MaterialTheme.typography.bodyMedium
+                    )
+                }
+            } else {
+                items(current.recentActivity, key = { it.id }) { activity ->
+                    Card(modifier = Modifier.fillMaxWidth()) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth().padding(16.dp),
+                            horizontalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            Column(
+                                modifier = Modifier.weight(1f),
+                                verticalArrangement = Arrangement.spacedBy(4.dp)
+                            ) {
+                                val typeLabel = when {
+                                    activity.isTransferFee -> stringResource(R.string.transfer_fee_label)
+                                    activity.type == com.mizanflow.data.local.TransactionType.INCOME -> stringResource(R.string.transaction_type_income)
+                                    activity.type == com.mizanflow.data.local.TransactionType.EXPENSE -> stringResource(R.string.transaction_type_expense)
+                                    activity.type == com.mizanflow.data.local.TransactionType.INTERNAL_TRANSFER -> stringResource(R.string.internal_transfer)
+                                    activity.type == com.mizanflow.data.local.TransactionType.REFUND -> stringResource(R.string.transaction_type_refund)
+                                    else -> stringResource(R.string.transaction_type_adjustment)
+                                }
+                                Text(
+                                    text = activity.title.ifBlank { typeLabel },
+                                    style = MaterialTheme.typography.titleSmall
+                                )
+                                Text(
+                                    text = listOf(
+                                        activity.accountName.ifBlank { stringResource(R.string.account_unavailable) },
+                                        typeLabel,
+                                        DateFormat.getDateInstance(DateFormat.MEDIUM, Locale.getDefault())
+                                            .format(Date(activity.occurredAtEpochMillis))
+                                    ).joinToString(" · "),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                                if (activity.isExcludedFromTotals) {
+                                    Text(
+                                        text = stringResource(R.string.excluded_from_totals),
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = MaterialTheme.colorScheme.tertiary
+                                    )
+                                }
+                            }
+                            Text(
+                                text = formatMoney(activity.amount, activity.currencyCode),
+                                style = MaterialTheme.typography.titleSmall
                             )
                         }
                     }
