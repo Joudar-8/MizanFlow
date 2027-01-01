@@ -48,6 +48,7 @@ fun TransactionsScreen(viewModel: TransactionsViewModel, modifier: Modifier = Mo
     var dialogKind by remember { mutableStateOf<String?>(null) }
     var showArchive by remember { mutableStateOf(false) }
     var deleteTarget by remember { mutableStateOf<TransactionEntity?>(null) }
+    var deleteError by remember { mutableStateOf<String?>(null) }
     var editTarget by remember { mutableStateOf<TransactionEntity?>(null) }
     var showCategoryManager by remember { mutableStateOf(false) }
     var bulkTarget by remember { mutableStateOf<TransactionEntity?>(null) }
@@ -66,6 +67,7 @@ fun TransactionsScreen(viewModel: TransactionsViewModel, modifier: Modifier = Mo
         item {
             Column(Modifier.fillMaxWidth().padding(top = 18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text(stringResource(R.string.activity_title), style = MaterialTheme.typography.headlineSmall)
+                if (refundError != null && reverseRefundTarget == null) Text(refundError!!, color = MaterialTheme.colorScheme.error)
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     Button(onClick = { dialogKind = "INCOME" }, enabled = accounts.isNotEmpty()) { Text(stringResource(R.string.add_income)) }
                     Button(onClick = { dialogKind = "EXPENSE" }, enabled = accounts.isNotEmpty()) { Text(stringResource(R.string.add_expense)) }
@@ -91,8 +93,8 @@ fun TransactionsScreen(viewModel: TransactionsViewModel, modifier: Modifier = Mo
                     accounts = allAccountsForEditing,
                     hidden = true,
                     onHide = { viewModel.restoreTransaction(item.id) },
-                    onExclude = { viewModel.setExcluded(item.id, !item.isExcludedFromTotals) },
-                    onDelete = { deleteTarget = item },
+                    onExclude = { viewModel.setExcluded(item.id, !item.isExcludedFromTotals) { refundError = it } },
+                    onDelete = { deleteError = null; deleteTarget = item },
                     onEdit = { editTarget = item },
                     categories = categories,
                     onBulkCategory = { bulkTarget = item },
@@ -287,7 +289,7 @@ fun TransactionsScreen(viewModel: TransactionsViewModel, modifier: Modifier = Mo
     deleteTarget?.let { target ->
         val isTransferFee = target.transferId != null
         AlertDialog(
-            onDismissRequest = { deleteTarget = null },
+            onDismissRequest = { deleteTarget = null; deleteError = null },
             title = { Text(stringResource(R.string.delete_transaction_title)) },
             text = {
                 Text(stringResource(if (isTransferFee) R.string.transfer_fee_delete_blocked else R.string.delete_transaction_confirmation))
@@ -302,7 +304,7 @@ fun TransactionsScreen(viewModel: TransactionsViewModel, modifier: Modifier = Mo
                 ) { Text(stringResource(R.string.delete)) }
             },
             dismissButton = {
-                TextButton(onClick = { deleteTarget = null }) { Text(stringResource(R.string.cancel)) }
+                TextButton(onClick = { deleteTarget = null; deleteError = null }) { Text(stringResource(R.string.cancel)) }
             }
         )
     }
