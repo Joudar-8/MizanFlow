@@ -114,48 +114,6 @@ fun HomeScreen(
             }
 
             item {
-                Text(
-                    text = stringResource(R.string.dashboard_accounts_heading),
-                    style = MaterialTheme.typography.titleLarge
-                )
-            }
-
-            if (current.accounts.isEmpty()) {
-                item {
-                    Card(modifier = Modifier.fillMaxWidth()) {
-                        Column(
-                            modifier = Modifier.padding(18.dp),
-                            verticalArrangement = Arrangement.spacedBy(8.dp)
-                        ) {
-                            Text(stringResource(R.string.dashboard_empty_title), style = MaterialTheme.typography.titleMedium)
-                            Text(stringResource(R.string.dashboard_empty_body), style = MaterialTheme.typography.bodyMedium)
-                            androidx.compose.material3.TextButton(onClick = onViewAccounts) {
-                                Text(stringResource(R.string.view_accounts))
-                            }
-                        }
-                    }
-                }
-            } else {
-                items(current.accounts, key = { it.accountId }) { account ->
-                    Card(modifier = Modifier.fillMaxWidth()) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth().padding(18.dp),
-                            horizontalArrangement = Arrangement.SpaceBetween
-                        ) {
-                            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                                Text(account.name, style = MaterialTheme.typography.titleMedium)
-                                Text(account.currencyCode, style = MaterialTheme.typography.labelMedium)
-                            }
-                            Text(
-                                text = formatMoney(account.balance, account.currencyCode),
-                                style = MaterialTheme.typography.titleMedium
-                            )
-                        }
-                    }
-                }
-            }
-
-            item {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween
@@ -221,6 +179,48 @@ fun HomeScreen(
                             Text(
                                 text = formatMoney(activity.amount, activity.currencyCode),
                                 style = MaterialTheme.typography.titleSmall
+                            )
+                        }
+                    }
+                }
+            }
+
+            item {
+                Text(
+                    text = stringResource(R.string.dashboard_accounts_heading),
+                    style = MaterialTheme.typography.titleLarge
+                )
+            }
+
+            if (current.accounts.isEmpty()) {
+                item {
+                    Card(modifier = Modifier.fillMaxWidth()) {
+                        Column(
+                            modifier = Modifier.padding(18.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            Text(stringResource(R.string.dashboard_empty_title), style = MaterialTheme.typography.titleMedium)
+                            Text(stringResource(R.string.dashboard_empty_body), style = MaterialTheme.typography.bodyMedium)
+                            androidx.compose.material3.TextButton(onClick = onViewAccounts) {
+                                Text(stringResource(R.string.view_accounts))
+                            }
+                        }
+                    }
+                }
+            } else {
+                items(current.accounts, key = { it.accountId }) { account ->
+                    Card(modifier = Modifier.fillMaxWidth()) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth().padding(18.dp),
+                            horizontalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                Text(account.name, style = MaterialTheme.typography.titleMedium)
+                                Text(account.currencyCode, style = MaterialTheme.typography.labelMedium)
+                            }
+                            Text(
+                                text = formatMoney(account.balance, account.currencyCode),
+                                style = MaterialTheme.typography.titleMedium
                             )
                         }
                     }
