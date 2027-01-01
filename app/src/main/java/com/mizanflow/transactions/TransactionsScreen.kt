@@ -38,6 +38,7 @@ fun TransactionsScreen(viewModel: TransactionsViewModel, modifier: Modifier = Mo
     val hiddenTransactions by viewModel.hiddenItems.collectAsState()
     val transfers by viewModel.transferItems.collectAsState()
     val accounts by viewModel.activeAccounts.collectAsState()
+    val allAccountsForEditing by viewModel.allAccountsForEditing.collectAsState()
     var dialogKind by remember { mutableStateOf<String?>(null) }
     var showArchive by remember { mutableStateOf(false) }
     var deleteTarget by remember { mutableStateOf<TransactionEntity?>(null) }
@@ -122,9 +123,13 @@ fun TransactionsScreen(viewModel: TransactionsViewModel, modifier: Modifier = Mo
     }
 
     editTarget?.let { target ->
+        val editableAccounts = allAccountsForEditing.filter {
+            it.currencyCode == target.currencyCode &&
+                (!it.isArchived || it.id == target.accountId)
+        }
         TransactionEditDialog(
             transaction = target,
-            accounts = accounts,
+            accounts = editableAccounts,
             onDismiss = { editTarget = null },
             onSave = { account, amount, description, onError, onSuccess ->
                 if (account == null) onError("Choose an account.")
