@@ -236,4 +236,19 @@
     <string name="previous">Predchádzajúce</string>
     <string name="next">Ďalej</string>
     <string name="statement_preview_page">Riadky %1$d–%2$d z %3$d</string>
+
+    <string name="statement_import_history">História importovaných výpisov</string>
+    <string name="statement_hide_history">Skryť históriu importov</string>
+    <string name="statement_no_import_batches">Zatiaľ nebol importovaný žiadny výpis.</string>
+    <string name="statement_unknown_source">Bankový výpis</string>
+    <string name="unknown_account">Neznámy účet</string>
+    <string name="statement_status_active">Aktívny import</string>
+    <string name="statement_status_reversed">Vrátené späť</string>
+    <string name="statement_reverse_batch">Vrátiť túto dávku</string>
+    <string name="statement_reverse_title">Vrátiť import výpisu</string>
+    <string name="statement_reverse_warning">Týmto sa zvráti účinok všetkých transakcií importovaných v tejto dávke. História auditu zostane zachovaná. Najprv treba vyriešiť výdavky s aktívnou refundáciou.</string>
+    <string name="statement_reverse_reason">Dôvod vrátenia (povinné)</string>
+    <string name="statement_reverse_confirm">Potvrdiť vrátenie</string>
+    <string name="statement_reversal_reason_saved">Dôvod: %1$s</string>
+
 </resources>
