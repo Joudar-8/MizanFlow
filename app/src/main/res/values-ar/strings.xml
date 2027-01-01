@@ -51,4 +51,23 @@
     <string name="show_archived_cards">عرض البطاقات المؤرشفة</string>
     <string name="hide_archived_cards">إخفاء البطاقات المؤرشفة</string>
     <string name="account_unavailable">حساب غير متاح</string>
+    <string name="activity_title">المعاملات</string>
+    <string name="add_income">إضافة دخل</string>
+    <string name="add_expense">إضافة مصروف</string>
+    <string name="add_internal_transfer">تحويل داخلي</string>
+    <string name="transaction_need_account">أنشئ حساباً قبل تسجيل المعاملات.</string>
+    <string name="recent_transactions">أحدث المعاملات</string>
+    <string name="no_transactions">لا توجد معاملات مسجلة بعد.</string>
+    <string name="internal_transfers">التحويلات الداخلية</string>
+    <string name="no_transfers">لا توجد تحويلات داخلية بعد.</string>
+    <string name="account_label">الحساب</string>
+    <string name="destination_account">الحساب المستلم</string>
+    <string name="amount">المبلغ</string>
+    <string name="amount_sent">المبلغ المرسل</string>
+    <string name="amount_received">المبلغ المستلم</string>
+    <string name="exchange_rate">سعر الصرف (المستلم مقابل المرسل)</string>
+    <string name="transfer_fee_amount">رسوم التحويل (عملة المصدر)</string>
+    <string name="transfer_currency_note">التحويل ليس دخلاً أو مصروفاً. تُسجّل الرسوم فقط كمصروف. عند اختلاف العملتين، أدخل المبلغ المستلم وسعر الصرف المطبق.</string>
+    <string name="description_optional">الوصف (اختياري)</string>
+    <string name="transfer_fee">الرسوم: %1$s %2$s</string>
 </resources>
