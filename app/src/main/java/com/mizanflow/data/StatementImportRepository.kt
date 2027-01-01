@@ -17,6 +17,7 @@ import com.mizanflow.domain.statementimport.StatementTransactionType
 import java.math.BigDecimal
 import java.util.UUID
 import java.time.ZoneId
+import kotlinx.coroutines.flow.Flow
 
 data class StatementImportCommitResult(
     val batch: StatementImportBatchEntity,
@@ -32,6 +33,9 @@ data class StatementImportCommitResult(
  * reversed through this repository. Raw statement cell contents are not retained.
  */
 class StatementImportRepository(private val database: FinanceDatabase) {
+    fun observeBatches(): Flow<List<StatementImportBatchEntity>> =
+        database.statementImportBatchDao().observeAll()
+
     suspend fun preview(
         accountId: String,
         table: CsvStatementTable,
