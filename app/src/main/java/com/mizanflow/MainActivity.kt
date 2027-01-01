@@ -41,11 +41,19 @@ import com.mizanflow.cards.BankCardsViewModel
 import com.mizanflow.cards.BankCardsViewModelFactory
 import com.mizanflow.data.BankCardRepository
 import com.mizanflow.data.AccountRepository
+import com.mizanflow.transactions.TransactionsScreen
+import com.mizanflow.transactions.TransactionsViewModel
+import com.mizanflow.transactions.TransactionsViewModelFactory
 
 class MainActivity : ComponentActivity() {
     private val bankCardsViewModel: BankCardsViewModel by viewModels {
         val database = (application as FinanceApplication).database
         BankCardsViewModelFactory(BankCardRepository(database.bankCardDao()), AccountRepository(database.accountDao()))
+    }
+
+    private val transactionsViewModel: TransactionsViewModel by viewModels {
+        val database = (application as FinanceApplication).database
+        TransactionsViewModelFactory(database, AccountRepository(database.accountDao()))
     }
 
     private val accountsViewModel: AccountsViewModel by viewModels {
@@ -55,7 +63,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContent { MizanFlowApp(accountsViewModel, bankCardsViewModel) }
+        setContent { MizanFlowApp(accountsViewModel, bankCardsViewModel, transactionsViewModel) }
     }
 }
 
@@ -72,7 +80,7 @@ private enum class AppDestination(
 }
 
 @Composable
-private fun MizanFlowApp(accountsViewModel: AccountsViewModel, bankCardsViewModel: BankCardsViewModel) {
+private fun MizanFlowApp(accountsViewModel: AccountsViewModel, bankCardsViewModel: BankCardsViewModel, transactionsViewModel: TransactionsViewModel) {
     var selectedDestination by rememberSaveable { mutableStateOf(AppDestination.HOME) }
 
     MaterialTheme {
@@ -105,11 +113,7 @@ private fun MizanFlowApp(accountsViewModel: AccountsViewModel, bankCardsViewMode
                         onViewCards = { selectedDestination = AppDestination.CARDS }
                     )
                     AppDestination.CARDS -> BankCardsScreen(bankCardsViewModel, Modifier.padding(innerPadding))
-                    AppDestination.ACTIVITY -> EmptySectionScreen(
-                        title = stringResource(R.string.activity_empty_title),
-                        description = stringResource(R.string.activity_empty_body),
-                        contentPadding = innerPadding
-                    )
+                    AppDestination.ACTIVITY -> TransactionsScreen(transactionsViewModel, Modifier.padding(innerPadding))
                     AppDestination.REPORTS -> EmptySectionScreen(
                         title = stringResource(R.string.reports_empty_title),
                         description = stringResource(R.string.reports_empty_body),
