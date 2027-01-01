@@ -84,7 +84,7 @@ fun TransactionsScreen(viewModel: TransactionsViewModel, modifier: Modifier = Mo
                 }
                 OutlinedButton(
                     onClick = { showCashWithdrawalDialog = true },
-                    enabled = accounts.any { !it.accountType.equals("Cash", ignoreCase = true) } && accounts.any { it.accountType.equals("Cash", ignoreCase = true) }
+                    enabled = accounts.any { source -> !source.accountType.equals("Cash", ignoreCase = true) && accounts.any { cash -> cash.accountType.equals("Cash", ignoreCase = true) && cash.currencyCode == source.currencyCode } }
                 ) { Text(stringResource(R.string.cash_withdrawal)) }
                 OutlinedButton(onClick = { adjustmentError = null; showAdjustmentDialog = true }, enabled = accounts.isNotEmpty()) {
                     Text(stringResource(R.string.add_adjustment))
@@ -599,8 +599,8 @@ private fun CashWithdrawalDialog(
     onDismiss: () -> Unit,
     onSave: (AccountEntity?, AccountEntity?, String, String, String?, (String) -> Unit, () -> Unit) -> Unit
 ) {
-    val sourceAccounts = accounts.filter { !it.accountType.equals("Cash", ignoreCase = true) }
     val allCashAccounts = accounts.filter { it.accountType.equals("Cash", ignoreCase = true) }
+    val sourceAccounts = accounts.filter { source -> !source.accountType.equals("Cash", ignoreCase = true) && allCashAccounts.any { it.currencyCode == source.currencyCode } }
     var sourceId by remember(accounts) { mutableStateOf(sourceAccounts.firstOrNull()?.id.orEmpty()) }
     var cashId by remember(accounts) {
         val firstSourceCurrency = sourceAccounts.firstOrNull()?.currencyCode
