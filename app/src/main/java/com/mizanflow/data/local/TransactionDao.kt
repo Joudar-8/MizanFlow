@@ -4,15 +4,32 @@ import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
+import androidx.room.Update
 import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface TransactionDao {
+    /** All records, including hidden ones. The ledger must always observe this query. */
     @Query("SELECT * FROM transactions ORDER BY occurredAtEpochMillis DESC")
     fun observeTransactions(): Flow<List<TransactionEntity>>
 
+    @Query("SELECT * FROM transactions WHERE isHidden = 0 ORDER BY occurredAtEpochMillis DESC")
+    fun observeVisibleTransactions(): Flow<List<TransactionEntity>>
+
+    @Query("SELECT * FROM transactions WHERE isHidden = 1 ORDER BY occurredAtEpochMillis DESC")
+    fun observeHiddenTransactions(): Flow<List<TransactionEntity>>
+
     @Query("UPDATE transactions SET isExcludedFromTotals = :excluded WHERE id = :id")
     suspend fun setExcluded(id: String, excluded: Boolean)
+
+    @Query("UPDATE transactions SET isHidden = :hidden WHERE id = :id")
+    suspend fun setHidden(id: String, hidden: Boolean)
+
+    @Update
+    suspend fun update(transaction: TransactionEntity)
+
+    @Query("DELETE FROM transactions WHERE id = :id")
+    suspend fun delete(id: String)
 
     @Insert(onConflict = OnConflictStrategy.ABORT)
     suspend fun insert(transaction: TransactionEntity)
