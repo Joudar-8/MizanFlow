@@ -122,7 +122,8 @@ private fun MizanFlowApp(
                     AppDestination.HOME -> HomeScreen(
                         viewModel = homeViewModel,
                         modifier = Modifier.padding(innerPadding),
-                        onViewAccounts = { selectedDestination = AppDestination.ACCOUNTS }
+                        onViewAccounts = { selectedDestination = AppDestination.ACCOUNTS },
+                        onViewActivity = { selectedDestination = AppDestination.ACTIVITY }
                     )
                     AppDestination.ACCOUNTS -> AccountsScreen(
                         viewModel = accountsViewModel,
