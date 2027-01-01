@@ -99,10 +99,10 @@ fun TransactionsScreen(viewModel: TransactionsViewModel, modifier: Modifier = Mo
             kind = kind,
             accounts = accounts,
             onDismiss = { dialogKind = null },
-            onSave = { account, destination, amount, destinationAmount, rate, fee, description, onError ->
+            onSave = { account, destination, amount, destinationAmount, rate, fee, description, onError, onSuccess ->
                 if (kind == "TRANSFER") {
                     if (account == null || destination == null) onError("Choose source and destination accounts.")
-                    else viewModel.addTransfer(account, destination, amount, destinationAmount, rate, fee, description, onError)
+                    else viewModel.addTransfer(account, destination, amount, destinationAmount, rate, fee, description, onError, onSuccess)
                 } else {
                     if (account == null) onError("Choose an account.")
                     else viewModel.addIncomeOrExpense(
@@ -110,7 +110,8 @@ fun TransactionsScreen(viewModel: TransactionsViewModel, modifier: Modifier = Mo
                         if (kind == "INCOME") TransactionType.INCOME else TransactionType.EXPENSE,
                         amount,
                         description,
-                        onError
+                        onError,
+                        onSuccess
                     )
                 }
             }
@@ -199,7 +200,7 @@ private fun TransactionEntryDialog(
     kind: String,
     accounts: List<AccountEntity>,
     onDismiss: () -> Unit,
-    onSave: (AccountEntity?, AccountEntity?, String, String, String, String, String?, (String) -> Unit) -> Unit
+    onSave: (AccountEntity?, AccountEntity?, String, String, String, String, String?, (String) -> Unit, () -> Unit) -> Unit
 ) {
     var accountId by remember(kind, accounts) { mutableStateOf(accounts.firstOrNull()?.id.orEmpty()) }
     var destinationId by remember(kind, accounts) { mutableStateOf(accounts.getOrNull(1)?.id.orEmpty()) }
@@ -209,6 +210,7 @@ private fun TransactionEntryDialog(
     var fee by remember(kind) { mutableStateOf("0") }
     var description by remember(kind) { mutableStateOf("") }
     var error by remember(kind) { mutableStateOf<String?>(null) }
+    var saving by remember(kind) { mutableStateOf(false) }
     val source = accounts.firstOrNull { it.id == accountId }
     val destination = accounts.firstOrNull { it.id == destinationId }
 
@@ -238,11 +240,19 @@ private fun TransactionEntryDialog(
         },
         confirmButton = {
             Button(onClick = {
-                onSave(source, destination, amount, destinationAmount, rate, fee, description) { error = it }
-                if (error == null) onDismiss()
-            }, enabled = source != null && (kind != "TRANSFER" || destination != null)) { Text(stringResource(R.string.save)) }
+                if (saving) return@Button
+                error = null
+                saving = true
+                onSave(
+                    source, destination, amount, destinationAmount, rate, fee, description,
+                    { message -> error = message; saving = false },
+                    { saving = false; onDismiss() }
+                )
+            }, enabled = !saving && source != null && (kind != "TRANSFER" || destination != null)) {
+                Text(stringResource(if (saving) R.string.saving else R.string.save))
+            }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } }
+        dismissButton = { TextButton(onClick = onDismiss, enabled = !saving) { Text(stringResource(R.string.cancel)) } }
     )
 }
 
