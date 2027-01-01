@@ -28,8 +28,8 @@ interface TransactionDao {
     @Update
     suspend fun update(transaction: TransactionEntity)
 
-    @Query("DELETE FROM transactions WHERE id = :id")
-    suspend fun delete(id: String)
+    @Query("DELETE FROM transactions WHERE id = :id AND transferId IS NULL")
+    suspend fun deleteIndependent(id: String): Int
 
     @Insert(onConflict = OnConflictStrategy.ABORT)
     suspend fun insert(transaction: TransactionEntity)
