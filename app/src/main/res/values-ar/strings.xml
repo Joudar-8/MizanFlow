@@ -29,7 +29,7 @@
     <string name="activity_empty_body">ستظهر هنا عمليات الدخل والمصروفات والتحويلات.</string>
     <string name="reports_empty_title">التقارير</string>
     <string name="reports_empty_body">ستظهر تقاريرك المالية هنا بعد تسجيل العمليات.</string>
-    <string name="more_placeholder">ستضاف الإعدادات والميزانيات وأهداف الادخار والأدوات الأخرى في مراحل التطوير القادمة.</string>
+    <string name="more_placeholder">ستُضاف أدوات أخرى، مثل الإعدادات وأهداف الادخار، في مراحل التطوير القادمة.</string>
     <string name="no_archived_accounts">لا توجد حسابات مؤرشفة.</string>
     <string name="nav_cards">البطاقات</string>
     <string name="cards_title">بطاقاتك</string>
