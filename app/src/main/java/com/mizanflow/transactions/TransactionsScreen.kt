@@ -26,6 +26,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.mizanflow.R
 import com.mizanflow.data.local.AccountEntity
+import com.mizanflow.data.local.CategoryEntity
+import com.mizanflow.data.local.CategoryType
 import com.mizanflow.data.local.TransactionEntity
 import com.mizanflow.data.local.TransactionType
 import com.mizanflow.data.local.TransferEntity
@@ -39,10 +41,12 @@ fun TransactionsScreen(viewModel: TransactionsViewModel, modifier: Modifier = Mo
     val transfers by viewModel.transferItems.collectAsState()
     val accounts by viewModel.activeAccounts.collectAsState()
     val allAccountsForEditing by viewModel.allAccountsForEditing.collectAsState()
+    val categories by viewModel.allCategories.collectAsState()
     var dialogKind by remember { mutableStateOf<String?>(null) }
     var showArchive by remember { mutableStateOf(false) }
     var deleteTarget by remember { mutableStateOf<TransactionEntity?>(null) }
     var editTarget by remember { mutableStateOf<TransactionEntity?>(null) }
+    var showCategoryManager by remember { mutableStateOf(false) }
 
     LazyColumn(
         modifier = modifier.fillMaxSize().padding(horizontal = 18.dp),
@@ -57,6 +61,9 @@ fun TransactionsScreen(viewModel: TransactionsViewModel, modifier: Modifier = Mo
                 }
                 OutlinedButton(onClick = { dialogKind = "TRANSFER" }, enabled = accounts.size >= 2) {
                     Text(stringResource(R.string.add_internal_transfer))
+                }
+                OutlinedButton(onClick = { showCategoryManager = true }) {
+                    Text(stringResource(R.string.manage_categories))
                 }
                 OutlinedButton(onClick = { showArchive = !showArchive }) {
                     Text(stringResource(if (showArchive) R.string.hide_hidden_transactions else R.string.show_hidden_transactions))
@@ -75,7 +82,8 @@ fun TransactionsScreen(viewModel: TransactionsViewModel, modifier: Modifier = Mo
                     onHide = { viewModel.restoreTransaction(item.id) },
                     onExclude = { viewModel.setExcluded(item.id, !item.isExcludedFromTotals) },
                     onDelete = { deleteTarget = item },
-                    onEdit = { editTarget = item }
+                    onEdit = { editTarget = item },
+                    categories = categories
                 )
             }
         } else {
@@ -102,8 +110,9 @@ fun TransactionsScreen(viewModel: TransactionsViewModel, modifier: Modifier = Mo
         TransactionEntryDialog(
             kind = kind,
             accounts = accounts,
+            categories = categories.filter { !it.isArchived && it.type == (if (kind == "INCOME") CategoryType.INCOME else CategoryType.EXPENSE) },
             onDismiss = { dialogKind = null },
-            onSave = { account, destination, amount, destinationAmount, rate, fee, description, onError, onSuccess ->
+            onSave = { account, destination, amount, destinationAmount, rate, fee, description, merchantName, categoryId, onError, onSuccess ->
                 if (kind == "TRANSFER") {
                     if (account == null || destination == null) onError("Choose source and destination accounts.")
                     else viewModel.addTransfer(account, destination, amount, destinationAmount, rate, fee, description, onError, onSuccess)
@@ -114,6 +123,8 @@ fun TransactionsScreen(viewModel: TransactionsViewModel, modifier: Modifier = Mo
                         if (kind == "INCOME") TransactionType.INCOME else TransactionType.EXPENSE,
                         amount,
                         description,
+                        merchantName,
+                        categoryId,
                         onError,
                         onSuccess
                     )
@@ -130,12 +141,17 @@ fun TransactionsScreen(viewModel: TransactionsViewModel, modifier: Modifier = Mo
         TransactionEditDialog(
             transaction = target,
             accounts = editableAccounts,
+            categories = categories.filter { !it.isArchived && it.type == (if (target.transactionType == TransactionType.INCOME) CategoryType.INCOME else CategoryType.EXPENSE) },
             onDismiss = { editTarget = null },
-            onSave = { account, amount, description, onError, onSuccess ->
+            onSave = { account, amount, description, merchantName, categoryId, onError, onSuccess ->
                 if (account == null) onError("Choose an account.")
-                else viewModel.editTransaction(target, account, amount, description, onError, onSuccess)
+                else viewModel.editTransaction(target, account, amount, description, merchantName, categoryId, onError, onSuccess)
             }
         )
+    }
+
+    if (showCategoryManager) {
+        CategoryManagementDialog(categories, viewModel) { showCategoryManager = false }
     }
 
     deleteTarget?.let { target ->
@@ -170,7 +186,8 @@ private fun TransactionCard(
     onHide: () -> Unit,
     onExclude: () -> Unit,
     onDelete: () -> Unit,
-    onEdit: () -> Unit
+    onEdit: () -> Unit,
+    categories: List<CategoryEntity>
 ) {
     val account = accounts.firstOrNull { it.id == item.accountId }
     val isTransferFee = item.transferId != null
@@ -178,6 +195,8 @@ private fun TransactionCard(
         Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(item.description?.takeIf { it.isNotBlank() } ?: item.transactionType.name.replace('_', ' '), style = MaterialTheme.typography.titleMedium)
             Text("${item.transactionType.name} · ${item.amount} ${item.currencyCode}")
+            item.merchantName?.takeIf { it.isNotBlank() }?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
+            categories.firstOrNull { it.id == item.categoryId }?.let { Text(it.localizedName(), style = MaterialTheme.typography.bodySmall) }
             Text(account?.name ?: stringResource(R.string.account_unavailable), style = MaterialTheme.typography.bodySmall)
             Text(DateFormat.getDateTimeInstance().format(Date(item.occurredAtEpochMillis)), style = MaterialTheme.typography.bodySmall)
             if (item.isExcludedFromTotals) {
@@ -223,8 +242,9 @@ private fun TransferCard(item: TransferEntity, accounts: List<AccountEntity>) {
 private fun TransactionEntryDialog(
     kind: String,
     accounts: List<AccountEntity>,
+    categories: List<CategoryEntity>,
     onDismiss: () -> Unit,
-    onSave: (AccountEntity?, AccountEntity?, String, String, String, String, String?, (String) -> Unit, () -> Unit) -> Unit
+    onSave: (AccountEntity?, AccountEntity?, String, String, String, String, String?, String?, String?, (String) -> Unit, () -> Unit) -> Unit
 ) {
     var accountId by remember(kind, accounts) { mutableStateOf(accounts.firstOrNull()?.id.orEmpty()) }
     var destinationId by remember(kind, accounts) { mutableStateOf(accounts.getOrNull(1)?.id.orEmpty()) }
@@ -233,6 +253,8 @@ private fun TransactionEntryDialog(
     var rate by remember(kind) { mutableStateOf("1") }
     var fee by remember(kind) { mutableStateOf("0") }
     var description by remember(kind) { mutableStateOf("") }
+    var merchantName by remember(kind) { mutableStateOf("") }
+    var categoryId by remember(kind) { mutableStateOf("") }
     var error by remember(kind) { mutableStateOf<String?>(null) }
     var saving by remember(kind) { mutableStateOf(false) }
     val source = accounts.firstOrNull { it.id == accountId }
@@ -259,6 +281,10 @@ private fun TransactionEntryDialog(
                     Text(stringResource(R.string.transfer_currency_note), style = MaterialTheme.typography.bodySmall)
                 }
                 OutlinedTextField(description, { description = it }, label = { Text(stringResource(R.string.description_optional)) }, singleLine = true)
+                if (kind != "TRANSFER") {
+                    OutlinedTextField(merchantName, { merchantName = it }, label = { Text(stringResource(R.string.merchant_name_optional)) }, singleLine = true)
+                    CategoryPicker(categories, categoryId, { categoryId = it }, stringResource(R.string.category_optional))
+                }
                 if (error != null) Text(error!!, color = MaterialTheme.colorScheme.error)
             }
         },
@@ -269,6 +295,7 @@ private fun TransactionEntryDialog(
                 saving = true
                 onSave(
                     source, destination, amount, destinationAmount, rate, fee, description,
+                    merchantName.takeIf { kind != "TRANSFER" }, categoryId.takeIf { kind != "TRANSFER" && it.isNotBlank() },
                     { message -> error = message; saving = false },
                     { saving = false; onDismiss() }
                 )
@@ -284,12 +311,15 @@ private fun TransactionEntryDialog(
 private fun TransactionEditDialog(
     transaction: TransactionEntity,
     accounts: List<AccountEntity>,
+    categories: List<CategoryEntity>,
     onDismiss: () -> Unit,
-    onSave: (AccountEntity?, String, String?, (String) -> Unit, () -> Unit) -> Unit
+    onSave: (AccountEntity?, String, String?, String?, String?, (String) -> Unit, () -> Unit) -> Unit
 ) {
     var accountId by remember(transaction.id) { mutableStateOf(transaction.accountId) }
     var amount by remember(transaction.id) { mutableStateOf(transaction.amount) }
     var description by remember(transaction.id) { mutableStateOf(transaction.description.orEmpty()) }
+    var merchantName by remember(transaction.id) { mutableStateOf(transaction.merchantName.orEmpty()) }
+    var categoryId by remember(transaction.id) { mutableStateOf(transaction.categoryId.orEmpty()) }
     var error by remember(transaction.id) { mutableStateOf<String?>(null) }
     var saving by remember(transaction.id) { mutableStateOf(false) }
     val account = accounts.firstOrNull { it.id == accountId }
@@ -312,6 +342,8 @@ private fun TransactionEditDialog(
                     label = { Text(stringResource(R.string.description_optional)) },
                     singleLine = true
                 )
+                OutlinedTextField(merchantName, { merchantName = it }, label = { Text(stringResource(R.string.merchant_name_optional)) }, singleLine = true)
+                CategoryPicker(categories, categoryId, { categoryId = it }, stringResource(R.string.category_optional))
                 if (error != null) Text(error!!, color = MaterialTheme.colorScheme.error)
             }
         },
@@ -323,7 +355,7 @@ private fun TransactionEditDialog(
                     saving = true
                     error = null
                     onSave(
-                        account, amount, description,
+                        account, amount, description, merchantName, categoryId.takeIf { it.isNotBlank() },
                         { message -> error = message; saving = false },
                         { saving = false; onDismiss() }
                     )
@@ -336,6 +368,37 @@ private fun TransactionEditDialog(
             }
         }
     )
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun CategoryPicker(
+    categories: List<CategoryEntity>,
+    selectedId: String,
+    onSelected: (String) -> Unit,
+    label: String
+) {
+    var expanded by remember { mutableStateOf(false) }
+    val selected = categories.firstOrNull { it.id == selectedId }?.localizedName().orEmpty()
+    ExposedDropdownMenuBox(expanded = expanded, onExpandedChange = { expanded = it }) {
+        OutlinedTextField(
+            value = selected,
+            onValueChange = {},
+            readOnly = true,
+            label = { Text(label) },
+            trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded) },
+            modifier = Modifier.menuAnchor()
+        )
+        ExposedDropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+            DropdownMenuItem(text = { Text("—") }, onClick = { onSelected(""); expanded = false })
+            categories.forEach { category ->
+                DropdownMenuItem(
+                    text = { Text(category.localizedName()) },
+                    onClick = { onSelected(category.id); expanded = false }
+                )
+            }
+        }
+    }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
