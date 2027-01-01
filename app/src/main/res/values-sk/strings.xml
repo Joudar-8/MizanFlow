@@ -196,4 +196,6 @@
     <string name="budget_limit_amount">Mesačný limit</string>
     <string name="no_expense_categories_for_budget">Pred pridaním rozpočtu vytvorte kategóriu výdavkov.</string>
     <string name="no_accounts_for_budget_currency">Pridajte aktívny účet a vyberte menu rozpočtu.</string>
+    <string name="delete_budget_title">Odstrániť tento rozpočet?</string>
+    <string name="delete_budget_confirmation">Odstráni sa iba limit rozpočtu. Transakcie ani zostatky účtov sa nezmenia.</string>
 </resources>
