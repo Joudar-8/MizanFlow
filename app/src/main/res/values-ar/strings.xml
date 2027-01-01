@@ -72,7 +72,7 @@
     <string name="transfer_fee">الرسوم: %1$s %2$s</string>
     <string name="internal_transfer">تحويل داخلي</string>
     <string name="dashboard_accounts_heading">أرصدة الحسابات</string>
-    <string name="dashboard_period_summary">الدخل والمصروفات حسب العملة</string>
+    <string name="dashboard_all_time_summary">إجمالي الدخل والمصروفات حسب العملة</string>
     <string name="dashboard_income">الدخل</string>
     <string name="dashboard_expenses">المصروفات</string>
     <string name="dashboard_refunds">المبالغ المستردة</string>
