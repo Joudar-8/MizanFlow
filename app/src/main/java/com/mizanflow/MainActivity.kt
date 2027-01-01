@@ -43,6 +43,7 @@ import com.mizanflow.reports.ReportsViewModelFactory
 import com.mizanflow.transactions.TransactionsScreen
 import com.mizanflow.transactions.TransactionsViewModel
 import com.mizanflow.transactions.TransactionsViewModelFactory
+import com.mizanflow.ui.theme.MizanFlowTheme
 
 class MainActivity : ComponentActivity() {
     private val bankCardsViewModel: BankCardsViewModel by viewModels {
@@ -97,7 +98,7 @@ private fun MizanFlowApp(
 ) {
     var selectedDestination by rememberSaveable { mutableStateOf(AppDestination.HOME) }
 
-    MaterialTheme {
+    MizanFlowTheme {
         Surface(
             modifier = Modifier.fillMaxSize(),
             color = MaterialTheme.colorScheme.background
