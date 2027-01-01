@@ -36,6 +36,8 @@ class StatementImportRepository(private val database: FinanceDatabase) {
     ): StatementImportCommitResult = database.withTransaction {
         require(preview.rows.isNotEmpty()) { "There are no statement rows to save." }
         val rowNumbers = preview.rows.map { it.rowNumber }.toSet()
+        require(rowNumbers.size == preview.rows.size) { "Preview row numbers must be unique." }
+        require(preview.accountId == accountId) { "The preview was prepared for a different account." }
         require(selectedRowNumbers.all { it in rowNumbers }) { "A selected statement row is not part of this preview." }
         require(allowDuplicateRowNumbers.all { it in selectedRowNumbers }) {
             "Only selected rows can be explicitly approved as duplicates."
@@ -46,6 +48,9 @@ class StatementImportRepository(private val database: FinanceDatabase) {
             "The selected account was not found."
         }
         require(!account.isArchived) { "Restore the account before importing a statement." }
+        require(preview.currencyCode == account.currencyCode) {
+            "The preview currency does not match the selected account."
+        }
 
         val batchId = UUID.randomUUID().toString()
         val now = System.currentTimeMillis()
