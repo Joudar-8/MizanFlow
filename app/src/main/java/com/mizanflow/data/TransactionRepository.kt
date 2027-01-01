@@ -46,18 +46,21 @@ class TransactionRepository(private val dao: TransactionDao) {
     suspend fun setHidden(id: String, hidden: Boolean) = dao.setHidden(id, hidden)
 
     suspend fun setExcluded(id: String, excluded: Boolean) {
-        if (excluded) {
-            val transaction = dao.findById(id)
-            require(transaction?.transactionType != TransactionType.ADJUSTMENT) {
-                "Balance adjustments cannot be excluded from the ledger. Reverse them with an audit reason instead."
-            }
-            if (transaction?.transactionType == TransactionType.EXPENSE &&
-                dao.findActiveRefundsForOriginal(id).isNotEmpty()
-            ) {
-                throw IllegalArgumentException("An expense with recorded refunds cannot be excluded from totals.")
-            }
+        val transaction = requireNotNull(dao.findById(id)) { "Transaction not found." }
+        require(transaction.transferId == null) {
+            "Transfer fees can only be excluded when their transfer is cancelled."
         }
-        dao.setExcluded(id, excluded)
+        require(transaction.transactionType != TransactionType.ADJUSTMENT) {
+            "Balance adjustments cannot be excluded from the ledger. Reverse them with an audit reason instead."
+        }
+        if (excluded && transaction.transactionType == TransactionType.EXPENSE &&
+            dao.findActiveRefundsForOriginal(id).isNotEmpty()
+        ) {
+            throw IllegalArgumentException("An expense with recorded refunds cannot be excluded from totals.")
+        }
+        require(dao.setExcluded(id, excluded) == 1) {
+            "This transaction can no longer be updated."
+        }
     }
 
     suspend fun delete(id: String): Boolean = dao.deleteIndependent(id) > 0
