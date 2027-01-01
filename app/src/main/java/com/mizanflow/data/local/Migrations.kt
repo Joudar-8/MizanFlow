@@ -115,3 +115,24 @@ val MIGRATION_8_9 = object : Migration(8, 9) {
         db.execSQL("ALTER TABLE internal_transfers ADD COLUMN purpose TEXT NOT NULL DEFAULT 'INTERNAL_TRANSFER'")
     }
 }
+
+ 
+/** Adds monthly expense budgets without modifying existing account or transaction records. */
+val MIGRATION_9_10 = object : Migration(9, 10) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("""
+            CREATE TABLE IF NOT EXISTS budgets (
+                id TEXT NOT NULL,
+                monthKey TEXT NOT NULL,
+                categoryId TEXT NOT NULL,
+                currencyCode TEXT NOT NULL,
+                limitAmount TEXT NOT NULL,
+                createdAtEpochMillis INTEGER NOT NULL,
+                updatedAtEpochMillis INTEGER NOT NULL,
+                PRIMARY KEY(id)
+            )
+        """.trimIndent())
+        db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS index_budgets_monthKey_categoryId_currencyCode ON budgets(monthKey, categoryId, currencyCode)")
+        db.execSQL("CREATE INDEX IF NOT EXISTS index_budgets_categoryId ON budgets(categoryId)")
+    }
+}
