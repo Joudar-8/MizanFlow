@@ -101,7 +101,8 @@ fun TransactionsScreen(viewModel: TransactionsViewModel, modifier: Modifier = Mo
                     onExclude = { viewModel.setExcluded(item.id, !item.isExcludedFromTotals) },
                     onDelete = { deleteTarget = item },
                     onEdit = { editTarget = item },
-                    categories = categories
+                    categories = categories,
+                    onBulkCategory = { bulkTarget = item }
                 )
             }
             item { Text(stringResource(R.string.internal_transfers), style = MaterialTheme.typography.titleMedium) }
