@@ -29,7 +29,7 @@
     <string name="activity_empty_body">Income, expenses and transfers will appear here.</string>
     <string name="reports_empty_title">Reports</string>
     <string name="reports_empty_body">Your financial reports will appear here as you record activity.</string>
-    <string name="more_placeholder">Settings, budgets, savings goals and other tools will be added in later milestones.</string>
+    <string name="more_placeholder">Additional tools such as settings and savings goals will be added in later milestones.</string>
     <string name="no_archived_accounts">No archived accounts.</string>
     <string name="nav_cards">Cards</string>
     <string name="cards_title">Your cards</string>
