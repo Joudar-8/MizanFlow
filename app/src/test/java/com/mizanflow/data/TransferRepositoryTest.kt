@@ -169,6 +169,7 @@ class TransferRepositoryTest {
         assertNotNull(fee)
         assertEquals(0, fee!!.amount.toBigDecimal().compareTo(BigDecimal("0.50")) )
         assertEquals("EUR", fee.currencyCode)
+        assertEquals("default-expense-fees", fee.categoryId)
     }
 
     @Test
