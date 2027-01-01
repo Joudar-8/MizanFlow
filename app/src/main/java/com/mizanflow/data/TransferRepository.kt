@@ -50,7 +50,7 @@ class TransferRepository(private val database: FinanceDatabase) {
         if (updated != 1) {
             false
         } else {
-            database.transactionDao().setTransferFeeExcluded(id, true)
+            database.transactionDao().excludeFeeForVoidedTransfer(id)
             true
         }
     }
