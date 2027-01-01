@@ -459,7 +459,7 @@ private fun TransactionCard(
                 TextButton(onClick = onHide) {
                     Text(stringResource(if (hidden) R.string.restore else R.string.hide))
                 }
-                TextButton(onClick = onExclude, enabled = item.transactionType != TransactionType.ADJUSTMENT) {
+                TextButton(onClick = onExclude, enabled = !isTransferFee && item.transactionType != TransactionType.ADJUSTMENT) {
                     Text(stringResource(if (item.isExcludedFromTotals) R.string.include_in_totals else R.string.exclude_from_totals))
                 }
                 TextButton(onClick = onDelete, enabled = !isTransferFee && item.transactionType != TransactionType.REFUND && item.transactionType != TransactionType.ADJUSTMENT) {
