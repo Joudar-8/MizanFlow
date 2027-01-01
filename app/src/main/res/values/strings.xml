@@ -260,4 +260,6 @@
     <string name="statement_date_unsupported">We could not recognise these dates. Choose the date format shown on your bank statement.</string>
     <string name="dashboard_total_balance">Total balance</string>
     <string name="dashboard_no_balances">Add an account to see your balance here.</string>
+    <string name="current_balance">Current balance: %1$s %2$s</string>
+    <string name="balance_unavailable">Current balance unavailable</string>
 </resources>
