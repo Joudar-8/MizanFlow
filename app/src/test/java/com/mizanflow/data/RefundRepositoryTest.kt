@@ -101,6 +101,27 @@ class RefundRepositoryTest {
     }
 
 
+
+    @Test
+    fun enforcesHufAndIqdRefundDecimalPrecision() = runBlocking {
+        seedAccounts()
+        database.accountDao().insert(AccountEntity("huf", "HUF account", "Bank", "HUF", "0"))
+        database.accountDao().insert(AccountEntity("iqd", "IQD account", "Bank", "IQD", "0"))
+        database.transactionDao().insert(
+            TransactionEntity("expense-huf", "huf", TransactionType.EXPENSE, "10.00", "HUF", 2L)
+        )
+        database.transactionDao().insert(
+            TransactionEntity("expense-iqd", "iqd", TransactionType.EXPENSE, "10.000", "IQD", 3L)
+        )
+        val repository = RefundRepository(database)
+
+        repository.createRefund("expense-huf", "huf", "1.01")
+        assertTrue(runCatching { repository.createRefund("expense-huf", "huf", "1.001") }.isFailure)
+
+        repository.createRefund("expense-iqd", "iqd", "1.001")
+        assertTrue(runCatching { repository.createRefund("expense-iqd", "iqd", "1.0001") }.isFailure)
+    }
+
     @Test
     fun protectsOriginalExpenseAndRefundAuditRowsFromUnsafeMutation() = runBlocking {
         seedAccounts()
