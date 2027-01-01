@@ -51,7 +51,7 @@ fun BankCardsScreen(viewModel: BankCardsViewModel, modifier: Modifier = Modifier
                 }
             }
         }
-        if (accounts.isEmpty()) {
+        if (accounts.isEmpty() && cards.isEmpty()) {
             item { Text(stringResource(R.string.cards_need_account)) }
         } else if (cards.isEmpty()) {
             item { Text(stringResource(R.string.cards_empty)) }
