@@ -82,7 +82,7 @@ fun ReportsScreen(viewModel: ReportsViewModel, modifier: Modifier = Modifier) {
                         Card(Modifier.fillMaxWidth()) {
                             Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                                    Text(item.categoryName, style = MaterialTheme.typography.titleSmall)
+                                    Text(categoryDisplayName(item.categoryName, item.categoryNameKey), style = MaterialTheme.typography.titleSmall)
                                     Text(formatAmount(item.netSpend, item.currencyCode), style = MaterialTheme.typography.titleSmall)
                                 }
                                 Text(
@@ -108,6 +108,35 @@ private fun SummaryLine(label: String, amount: BigDecimal, currency: String) {
         Text(label, style = MaterialTheme.typography.bodyMedium)
         Text(formatAmount(amount, currency), style = MaterialTheme.typography.bodyMedium)
     }
+}
+
+@Composable
+private fun categoryDisplayName(name: String, nameKey: String?): String = when (nameKey) {
+        "category_salary" -> stringResource(R.string.category_salary)
+        "category_business_income" -> stringResource(R.string.category_business_income)
+        "category_freelance" -> stringResource(R.string.category_freelance)
+        "category_investment_income" -> stringResource(R.string.category_investment_income)
+        "category_rental_income" -> stringResource(R.string.category_rental_income)
+        "category_gifts" -> stringResource(R.string.category_gifts)
+        "category_other_income" -> stringResource(R.string.category_other_income)
+        "category_housing" -> stringResource(R.string.category_housing)
+        "category_utilities" -> stringResource(R.string.category_utilities)
+        "category_groceries" -> stringResource(R.string.category_groceries)
+        "category_dining" -> stringResource(R.string.category_dining)
+        "category_transport" -> stringResource(R.string.category_transport)
+        "category_fuel" -> stringResource(R.string.category_fuel)
+        "category_healthcare" -> stringResource(R.string.category_healthcare)
+        "category_education" -> stringResource(R.string.category_education)
+        "category_shopping" -> stringResource(R.string.category_shopping)
+        "category_entertainment" -> stringResource(R.string.category_entertainment)
+        "category_subscriptions" -> stringResource(R.string.category_subscriptions)
+        "category_travel" -> stringResource(R.string.category_travel)
+        "category_insurance" -> stringResource(R.string.category_insurance)
+        "category_personal_care" -> stringResource(R.string.category_personal_care)
+        "category_gifts_donations" -> stringResource(R.string.category_gifts_donations)
+        "category_fees_charges" -> stringResource(R.string.category_fees_charges)
+        "category_other_expenses" -> stringResource(R.string.category_other_expenses)
+    else -> name
 }
 
 private fun formatAmount(amount: BigDecimal, currency: String): String =
