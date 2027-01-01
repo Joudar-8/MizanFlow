@@ -94,7 +94,7 @@ fun ReportsScreen(viewModel: ReportsViewModel, modifier: Modifier = Modifier) {
                         enabled = report.availableExpenseCategories.isNotEmpty() && report.availableCurrencies.isNotEmpty()
                     ) { Text(stringResource(R.string.add_monthly_budget)) }
                 }
-                if (report.totalsByCurrency.isEmpty() && report.budgets.isEmpty()) {
+                if (report.totalsByCurrency.isEmpty() && report.budgets.isEmpty() && report.cashWithdrawalsByCurrency.isEmpty()) {
                     item { Text(stringResource(R.string.month_report_empty), style = MaterialTheme.typography.bodyMedium) }
                 }
                 items(report.totalsByCurrency.toList(), key = { it.first }) { (currency, totals) ->
@@ -107,6 +107,17 @@ fun ReportsScreen(viewModel: ReportsViewModel, modifier: Modifier = Modifier) {
                             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                                 Text(stringResource(R.string.report_net_expenses), style = MaterialTheme.typography.titleSmall)
                                 Text(formatAmount(totals.netExpenses, currency), style = MaterialTheme.typography.titleSmall)
+                            }
+                        }
+                    }
+                }
+                if (report.cashWithdrawalsByCurrency.isNotEmpty()) {
+                    item { Text(stringResource(R.string.report_cash_withdrawals), style = MaterialTheme.typography.titleLarge) }
+                    items(report.cashWithdrawalsByCurrency.toList(), key = { "cash-withdrawal-" + it.first }) { (currency, amount) ->
+                        Card(Modifier.fillMaxWidth()) {
+                            Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                Text(currency, style = MaterialTheme.typography.titleSmall)
+                                SummaryLine(stringResource(R.string.report_cash_withdrawal_total), amount, currency)
                             }
                         }
                     }
