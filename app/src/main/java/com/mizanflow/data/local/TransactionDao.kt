@@ -38,8 +38,12 @@ interface TransactionDao {
     @Query("UPDATE transactions SET categoryId = :categoryId WHERE id = :id AND transferId IS NULL")
     suspend fun setCategory(id: String, categoryId: String): Int
 
-    @Query("UPDATE transactions SET isExcludedFromTotals = :excluded WHERE id = :id")
-    suspend fun setExcluded(id: String, excluded: Boolean)
+    @Query("UPDATE transactions SET isExcludedFromTotals = :excluded WHERE id = :id AND transferId IS NULL AND transactionType != 'ADJUSTMENT'")
+    suspend fun setExcluded(id: String, excluded: Boolean): Int
+
+    /** Transfer-owned fee rows can only be excluded by the transfer cancellation workflow. */
+    @Query("UPDATE transactions SET isExcludedFromTotals = :excluded WHERE transferId = :transferId AND transactionType = 'EXPENSE'")
+    suspend fun setTransferFeeExcluded(transferId: String, excluded: Boolean): Int
 
     @Query("UPDATE transactions SET isHidden = :hidden WHERE id = :id")
     suspend fun setHidden(id: String, hidden: Boolean)
