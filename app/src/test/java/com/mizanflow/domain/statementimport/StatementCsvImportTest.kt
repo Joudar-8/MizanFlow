@@ -63,6 +63,22 @@ class StatementCsvImportTest {
     }
 
     @Test
+    @Test
+    fun commonDayMonthYearPatternParsesWithoutRelaxingDateValidation() {
+        val table = StatementCsvParser.parse("Date,Amount\\n31.01.2027,10.00\\n")
+        val preview = StatementImportPreviewEngine.preview(
+            table,
+            StatementColumnMapping(0, amountColumn = 1),
+            StatementImportOptions("dd.MM.yyyy", StatementDecimalConvention.DOT_DECIMAL),
+            "bank",
+            "EUR",
+            ZoneId.of("Europe/Bratislava")
+        )
+
+        assertEquals(1, preview.readyCount)
+        assertEquals(0, preview.invalidCount)
+    }
+
     fun debitCreditColumnsSupportCommaDecimalAndGrouping() {
         val table = StatementCsvParser.parse(
             "Date;Debit;Credit;Details\n" +
