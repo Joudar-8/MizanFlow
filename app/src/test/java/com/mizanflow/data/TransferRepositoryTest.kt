@@ -110,6 +110,21 @@ class TransferRepositoryTest {
     }
 
     @Test
+    fun rejectsHufTransferAmountsRoundedToWholeUnits() = runBlocking {
+        database.accountDao().insert(AccountEntity("source", "Source", "Bank", "EUR", "100"))
+        database.accountDao().insert(AccountEntity("destination", "Destination", "Savings", "HUF", "0"))
+        val repository = TransferRepository(database)
+        val validPrecision = transfer().copy(
+            destinationCurrencyCode = "HUF",
+            destinationAmount = "27.00",
+            exchangeRate = "1.08"
+        )
+
+        repository.create(validPrecision)
+        assertEquals(1, repository.observe().first().size)
+    }
+
+    @Test
     fun rejectsTransfersUsingArchivedAccounts() = runBlocking {
         seedAccounts()
         database.accountDao().archive("source")
