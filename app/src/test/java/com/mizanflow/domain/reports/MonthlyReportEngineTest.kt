@@ -62,6 +62,25 @@ class MonthlyReportEngineTest {
     }
 
     @Test
+    fun refundReceivedThisMonthUsesOriginalExpenseCategoryEvenWhenExpenseWasEarlier() {
+        val original = ReportTransaction(
+            "old-expense", ReportTransactionType.EXPENSE, BigDecimal("80"), "EUR",
+            ZonedDateTime.of(2026, 11, 20, 12, 0, 0, 0, zone).toInstant().toEpochMilli(),
+            categoryId = "housing"
+        )
+        val refund = tx("new-refund", ReportTransactionType.REFUND, "30", 3, original = "old-expense")
+        val report = MonthlyReportEngine.calculate(
+            month, zone,
+            listOf(original, refund),
+            listOf(ReportCategory("housing", "Housing", ReportCategoryType.EXPENSE))
+        )
+        assertDecimal("0", report.totalsByCurrency.getValue("EUR").expenses)
+        assertDecimal("30", report.totalsByCurrency.getValue("EUR").refunds)
+        assertDecimal("-30", report.categorySpend.single().netSpend)
+        assertEquals("housing", report.categorySpend.single().categoryId)
+    }
+
+    @Test
     fun adjustmentsAndTransfersDoNotBecomeIncomeOrExpenses() {
         val report = MonthlyReportEngine.calculate(
             month, zone,
