@@ -158,6 +158,6 @@
     <string name="refund_original_expense">Original expense: %1$s %2$s</string>
     <string name="refund_linked_to_expense">Linked to an original expense</string>
     <string name="refund_reversed">Refund reversed</string>
-    <string name="refund_reverse_confirmation">This reverses the refund's effect on the account balance and refund totals. The record remains in history.</string>
+    <string name="refund_reverse_confirmation">This reverses the effect of the refund on the account balance and refund totals. The record remains in history.</string>
     <string name="refund">Refund</string>
 </resources>
