@@ -147,7 +147,7 @@
     <string name="no_cancelled_transfers">No cancelled transfers.</string>
     <string name="cancel_transfer">Cancel transfer</string>
     <string name="cancel_transfer_title">Cancel this transfer?</string>
-    <string name="cancel_transfer_confirmation">This reverses the transfer's effect on both account balances. Any linked transfer fee will also be excluded from expenses. The transfer will remain in the cancelled history.</string>
+    <string name="cancel_transfer_confirmation">This reverses the effect of the transfer on both account balances. Any linked transfer fee will also be excluded from expenses. The transfer will remain in the cancelled history.</string>
     <string name="transfer_cancelled">Cancelled — excluded from account balances and totals</string>
     <string name="keep_transfer">Keep transfer</string>
 
