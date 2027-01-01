@@ -160,8 +160,11 @@ fun ReportsScreen(viewModel: ReportsViewModel, modifier: Modifier = Modifier) {
                     },
                     confirmButton = {
                         Button(onClick = {
-                            viewModel.deleteBudget(target.budgetId) { deleteBudgetError = it }
-                            deleteTargetBudget = null
+                            viewModel.deleteBudget(
+                                target.budgetId,
+                                onError = { deleteBudgetError = it },
+                                onSuccess = { deleteTargetBudget = null }
+                            )
                         }) { Text(stringResource(R.string.delete)) }
                     },
                     dismissButton = {
