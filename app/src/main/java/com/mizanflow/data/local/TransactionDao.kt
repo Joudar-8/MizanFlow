@@ -22,6 +22,37 @@ interface TransactionDao {
     @Query("SELECT * FROM transactions WHERE id = :id LIMIT 1")
     suspend fun findById(id: String): TransactionEntity?
 
+    @Query("SELECT * FROM transactions WHERE statementImportEntryId = :entryId LIMIT 1")
+    suspend fun findByStatementImportEntryId(entryId: String): TransactionEntity?
+
+    @Query("""
+        SELECT COUNT(*) FROM transactions refunds
+        WHERE refunds.transactionType = 'REFUND' AND refunds.isVoided = 0
+          AND refunds.originalTransactionId IN (
+              SELECT imported.id FROM transactions imported
+              INNER JOIN statement_import_entries entries
+                ON entries.transactionId = imported.id
+              WHERE entries.batchId = :batchId AND entries.rowStatus = 'IMPORTED'
+          )
+    """)
+    suspend fun countActiveRefundsForImportedBatch(batchId: String): Int
+
+    @Query("""
+        SELECT COUNT(*) FROM transactions imported
+        INNER JOIN statement_import_entries entries ON entries.transactionId = imported.id
+        WHERE entries.batchId = :batchId AND entries.rowStatus = 'IMPORTED'
+    """)
+    suspend fun countTransactionsForImportedBatch(batchId: String): Int
+
+    @Query("""
+        UPDATE transactions SET isVoided = 1, voidedAtEpochMillis = :voidedAt, voidReason = :reason
+        WHERE statementImportEntryId IN (
+            SELECT id FROM statement_import_entries
+            WHERE batchId = :batchId AND rowStatus = 'IMPORTED'
+        ) AND transactionType IN ('INCOME', 'EXPENSE') AND isVoided = 0
+    """)
+    suspend fun voidImportedBatchTransactions(batchId: String, voidedAt: Long, reason: String): Int
+
     /** Returns all linked refunds; callers aggregate decimal text in Kotlin/BigDecimal. */
     @Query("SELECT * FROM transactions WHERE originalTransactionId = :originalTransactionId AND transactionType = 'REFUND'")
     suspend fun findAllRefundsForOriginal(originalTransactionId: String): List<TransactionEntity>
@@ -60,7 +91,8 @@ interface TransactionDao {
 
     @Query("""
         DELETE FROM transactions
-        WHERE id = :id AND transferId IS NULL AND transactionType NOT IN ('REFUND', 'ADJUSTMENT')
+        WHERE id = :id AND transferId IS NULL AND statementImportEntryId IS NULL
+          AND transactionType NOT IN ('REFUND', 'ADJUSTMENT')
           AND NOT EXISTS (
               SELECT 1 FROM transactions refunds
               WHERE refunds.originalTransactionId = transactions.id
