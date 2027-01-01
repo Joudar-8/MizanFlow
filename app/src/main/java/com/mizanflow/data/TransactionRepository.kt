@@ -48,7 +48,7 @@ class TransactionRepository(private val dao: TransactionDao) {
     suspend fun setExcluded(id: String, excluded: Boolean) {
         val transaction = requireNotNull(dao.findById(id)) { "Transaction not found." }
         require(transaction.transferId == null) {
-            "Transfer fees can only be excluded when their transfer is cancelled."
+            "Transfer fees are managed by their owning transfer and cannot be changed independently."
         }
         require(transaction.transactionType != TransactionType.ADJUSTMENT) {
             "Balance adjustments cannot be excluded from the ledger. Reverse them with an audit reason instead."
