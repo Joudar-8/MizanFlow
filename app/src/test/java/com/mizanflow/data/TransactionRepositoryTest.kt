@@ -6,6 +6,7 @@ import com.mizanflow.data.local.FinanceDatabase
 import com.mizanflow.data.local.TransactionEntity
 import com.mizanflow.data.local.TransactionType
 import com.mizanflow.data.local.TransferEntity
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -101,7 +102,7 @@ class TransactionRepositoryTest {
                 occurredAtEpochMillis = 1L
             )
         )
-        val repository = TransactionRepository(database.transactionDao())
+        val repository = TransactionRepository(database.transactionDao(), database.accountDao())
 
         repository.setExcluded("expense-1", true)
         assertTrue(database.transactionDao().findById("expense-1")!!.isExcludedFromTotals)
