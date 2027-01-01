@@ -50,6 +50,7 @@ fun TransactionsScreen(viewModel: TransactionsViewModel, modifier: Modifier = Mo
     val statementBatches by viewModel.statementImportBatches.collectAsState()
     var dialogKind by remember { mutableStateOf<String?>(null) }
     var showCashWithdrawalDialog by remember { mutableStateOf(false) }
+    var showMoreActions by remember { mutableStateOf(false) }
     var showArchive by remember { mutableStateOf(false) }
     var deleteTarget by remember { mutableStateOf<TransactionEntity?>(null) }
     var deleteError by remember { mutableStateOf<String?>(null) }
@@ -90,21 +91,42 @@ fun TransactionsScreen(viewModel: TransactionsViewModel, modifier: Modifier = Mo
                 OutlinedButton(onClick = { dialogKind = "TRANSFER" }, enabled = accounts.size >= 2) {
                     Text(stringResource(R.string.add_internal_transfer))
                 }
-                OutlinedButton(
-                    onClick = { showCashWithdrawalDialog = true },
-                    enabled = accounts.any { source -> !source.accountType.equals("Cash", ignoreCase = true) && accounts.any { cash -> cash.accountType.equals("Cash", ignoreCase = true) && cash.currencyCode == source.currencyCode } }
-                ) { Text(stringResource(R.string.cash_withdrawal)) }
-                OutlinedButton(onClick = { adjustmentError = null; showAdjustmentDialog = true }, enabled = accounts.isNotEmpty()) {
-                    Text(stringResource(R.string.add_adjustment))
-                }
-                OutlinedButton(onClick = { showCategoryManager = true }) {
-                    Text(stringResource(R.string.manage_categories))
-                }
-                OutlinedButton(onClick = { showStatementImport = true }, enabled = accounts.isNotEmpty()) {
-                    Text(stringResource(R.string.statement_import_title))
-                }
-                OutlinedButton(onClick = { showStatementHistory = !showStatementHistory }) {
-                    Text(stringResource(if (showStatementHistory) R.string.statement_hide_history else R.string.statement_import_history))
+                Row {
+                    androidx.compose.material3.TextButton(onClick = { showMoreActions = !showMoreActions }) {
+                        Text(stringResource(R.string.nav_more))
+                    }
+                    androidx.compose.material3.DropdownMenu(
+                        expanded = showMoreActions,
+                        onDismissRequest = { showMoreActions = false }
+                    ) {
+                        DropdownMenuItem(
+                            text = { Text(stringResource(R.string.cash_withdrawal)) },
+                            enabled = accounts.any { source -> !source.accountType.equals("Cash", ignoreCase = true) && accounts.any { cash -> cash.accountType.equals("Cash", ignoreCase = true) && cash.currencyCode == source.currencyCode } },
+                            onClick = { showMoreActions = false; showCashWithdrawalDialog = true }
+                        )
+                        DropdownMenuItem(
+                            text = { Text(stringResource(R.string.add_adjustment)) },
+                            enabled = accounts.isNotEmpty(),
+                            onClick = { showMoreActions = false; adjustmentError = null; showAdjustmentDialog = true }
+                        )
+                        DropdownMenuItem(
+                            text = { Text(stringResource(R.string.manage_categories)) },
+                            onClick = { showMoreActions = false; showCategoryManager = true }
+                        )
+                        DropdownMenuItem(
+                            text = { Text(stringResource(R.string.statement_import_title)) },
+                            enabled = accounts.isNotEmpty(),
+                            onClick = { showMoreActions = false; showStatementImport = true }
+                        )
+                        DropdownMenuItem(
+                            text = { Text(stringResource(R.string.statement_import_history)) },
+                            onClick = { showMoreActions = false; showStatementHistory = !showStatementHistory }
+                        )
+                        DropdownMenuItem(
+                            text = { Text(stringResource(if (showArchive) R.string.hide_hidden_activity else R.string.show_hidden_activity)) },
+                            onClick = { showMoreActions = false; showArchive = !showArchive }
+                        )
+                    }
                 }
                 if (showStatementHistory) {
                     Text(stringResource(R.string.statement_import_history), style = MaterialTheme.typography.titleMedium)
@@ -123,9 +145,6 @@ fun TransactionsScreen(viewModel: TransactionsViewModel, modifier: Modifier = Mo
                             }
                         )
                     }
-                }
-                OutlinedButton(onClick = { showArchive = !showArchive }) {
-                    Text(stringResource(if (showArchive) R.string.hide_hidden_activity else R.string.show_hidden_activity))
                 }
                 if (accounts.isEmpty()) Text(stringResource(R.string.transaction_need_account))
             }
