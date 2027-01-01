@@ -429,6 +429,9 @@ private fun TransactionCard(
                 style = MaterialTheme.typography.bodySmall
             )
             if (item.originalTransactionId != null) Text(stringResource(R.string.refund_linked_to_expense), style = MaterialTheme.typography.bodySmall)
+            item.voidReason?.let {
+                Text(stringResource(R.string.reversal_reason_display, it), style = MaterialTheme.typography.bodySmall)
+            }
             if (item.isExcludedFromTotals) {
                 Text(stringResource(R.string.excluded_from_totals), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
             }
