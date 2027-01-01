@@ -108,3 +108,10 @@ val MIGRATION_7_8 = object : Migration(7, 8) {
         db.execSQL("ALTER TABLE transactions ADD COLUMN adjustmentReason TEXT")
     }
 }
+
+/** Adds a purpose discriminator while preserving all existing transfers as ordinary transfers. */
+val MIGRATION_8_9 = object : Migration(8, 9) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("ALTER TABLE internal_transfers ADD COLUMN purpose TEXT NOT NULL DEFAULT 'INTERNAL_TRANSFER'")
+    }
+}
