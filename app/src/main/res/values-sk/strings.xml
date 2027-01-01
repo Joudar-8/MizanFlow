@@ -138,4 +138,17 @@
     <string name="no_merchant_transactions">Pre tohto obchodníka sa nenašli žiadne transakcie.</string>
     <string name="bulk_category_update">Zmeniť kategóriu obchodníka</string>
     <string name="category_update_complete">Aktualizovaných transakcií: %1$d.</string>
+
+    <string name="show_hidden_activity">Zobraziť skrytú aktivitu</string>
+    <string name="hide_hidden_activity">Skryť skrytú aktivitu</string>
+    <string name="hidden_transfers">Skryté prevody</string>
+    <string name="no_hidden_transfers">Žiadne skryté prevody.</string>
+    <string name="cancelled_transfers">Zrušené prevody</string>
+    <string name="no_cancelled_transfers">Žiadne zrušené prevody.</string>
+    <string name="cancel_transfer">Zrušiť prevod</string>
+    <string name="cancel_transfer_title">Zrušiť tento prevod?</string>
+    <string name="cancel_transfer_confirmation">Týmto sa zvráti vplyv prevodu na zostatky oboch účtov. Súvisiaci poplatok za prevod sa tiež vylúči z výdavkov. Prevod zostane uložený v histórii zrušených prevodov.</string>
+    <string name="transfer_cancelled">Zrušené — vylúčené zo zostatkov účtov a súčtov</string>
+    <string name="keep_transfer">Ponechať prevod</string>
+
 </resources>
