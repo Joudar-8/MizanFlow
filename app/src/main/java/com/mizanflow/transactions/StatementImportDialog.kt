@@ -49,6 +49,7 @@ import com.mizanflow.domain.statementimport.StatementImportPreview
 import com.mizanflow.domain.statementimport.StatementPreviewRow
 import com.mizanflow.domain.statementimport.StatementRowStatus
 import java.nio.charset.StandardCharsets
+import java.io.ByteArrayOutputStream
 
 @Composable
 fun StatementImportDialog(
@@ -88,8 +89,19 @@ fun StatementImportDialog(
             runCatching {
                 val bytes = requireNotNull(context.contentResolver.openInputStream(uri)) {
                     "Could not open the selected file."
-                }.use { it.readBytes() }
-                require(bytes.size <= 10_000_000) { "The statement file is larger than 10 MB." }
+                }.use { input ->
+                    val output = ByteArrayOutputStream()
+                    val buffer = ByteArray(8_192)
+                    var total = 0
+                    while (true) {
+                        val count = input.read(buffer)
+                        if (count < 0) break
+                        total += count
+                        require(total <= 10_000_000) { "The statement file is larger than 10 MB." }
+                        output.write(buffer, 0, count)
+                    }
+                    output.toByteArray()
+                }
                 val parsed = StatementCsvParser.parse(String(bytes, StandardCharsets.UTF_8))
                 table = parsed
                 fileLabel = uri.lastPathSegment?.substringAfterLast('/')?.take(100) ?: "CSV statement"
