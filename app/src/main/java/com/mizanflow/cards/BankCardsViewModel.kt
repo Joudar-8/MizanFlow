@@ -69,7 +69,7 @@ class BankCardsViewModel(
         )
         viewModelScope.launch {
             runCatching { if (existing == null) repository.add(card) else repository.edit(card) }
-                .onFailure { onError("Could not save this card. Check that its linked account still exists.") }
+                .onSuccess { onSuccess() }\n                .onFailure { onError("Could not save this card. Check that its linked account still exists.") }
         }
     }
 
