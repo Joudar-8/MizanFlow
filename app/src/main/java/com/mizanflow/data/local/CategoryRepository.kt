@@ -54,11 +54,8 @@ class CategoryRepository(
         val transaction = requireNotNull(transactionDao.findById(transactionId)) { "Transaction not found." }
         require(transaction.transferId == null) { "Transfer fee rows cannot be categorized independently." }
         val category = requireNotNull(categoryDao.findById(categoryId)) { "Category not found." }
-        CategoryRules.validateMerchantRecategorization(
-            merchantName = transaction.merchantName ?: "transaction",
-            transactionType = transaction.transactionType,
-            category = category
-        )?.let { throw IllegalArgumentException(it) }
+        CategoryRules.validateAssignment(transaction.transactionType, category)
+            ?.let { throw IllegalArgumentException(it) }
         transactionDao.setCategory(transactionId, categoryId)
     }
 

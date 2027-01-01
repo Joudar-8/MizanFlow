@@ -16,12 +16,10 @@ object CategoryRules {
         return validateName(newName)
     }
 
-    fun validateMerchantRecategorization(
-        merchantName: String,
+    fun validateAssignment(
         transactionType: TransactionType,
         category: CategoryEntity
     ): String? {
-        if (merchantName.isBlank()) return "Merchant name is required."
         val expected = when (transactionType) {
             TransactionType.INCOME -> CategoryType.INCOME
             TransactionType.EXPENSE -> CategoryType.EXPENSE
@@ -30,5 +28,14 @@ object CategoryRules {
         if (category.type != expected) return "Category type must match the transaction type."
         if (category.isArchived) return "An archived category cannot be assigned."
         return null
+    }
+
+    fun validateMerchantRecategorization(
+        merchantName: String,
+        transactionType: TransactionType,
+        category: CategoryEntity
+    ): String? {
+        if (merchantName.isBlank()) return "Merchant name is required."
+        return validateAssignment(transactionType, category)
     }
 }

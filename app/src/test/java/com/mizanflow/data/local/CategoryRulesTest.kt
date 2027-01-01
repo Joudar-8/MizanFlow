@@ -31,19 +31,30 @@ class CategoryRulesTest {
         assertEquals("System categories cannot be renamed.", CategoryRules.validateRename(category(isSystem = true), "Meals"))
     }
 
-    @Test fun onlyAllowsMatchingActiveIncomeOrExpenseCategory() {
-        assertNull(CategoryRules.validateMerchantRecategorization("Cafe", TransactionType.EXPENSE, category()))
+    @Test fun validatesAssignmentTypeAndArchiveState() {
+        assertNull(CategoryRules.validateAssignment(TransactionType.EXPENSE, category()))
         assertEquals(
             "Category type must match the transaction type.",
-            CategoryRules.validateMerchantRecategorization("Employer", TransactionType.INCOME, category())
+            CategoryRules.validateAssignment(
+                TransactionType.INCOME,
+                category(type = CategoryType.EXPENSE)
+            )
         )
         assertEquals(
             "An archived category cannot be assigned.",
-            CategoryRules.validateMerchantRecategorization("Cafe", TransactionType.EXPENSE, category(isArchived = true))
+            CategoryRules.validateAssignment(TransactionType.EXPENSE, category(isArchived = true))
         )
         assertEquals(
             "Only income and expense transactions can be categorized.",
-            CategoryRules.validateMerchantRecategorization("Transfer", TransactionType.INTERNAL_TRANSFER, category())
+            CategoryRules.validateAssignment(TransactionType.INTERNAL_TRANSFER, category())
         )
+    }
+
+    @Test fun merchantBulkChangeRequiresMerchantAndMatchingCategory() {
+        assertEquals(
+            "Merchant name is required.",
+            CategoryRules.validateMerchantRecategorization(" ", TransactionType.EXPENSE, category())
+        )
+        assertNull(CategoryRules.validateMerchantRecategorization("Cafe", TransactionType.EXPENSE, category()))
     }
 }
