@@ -258,4 +258,6 @@
     <string name="statement_date_auto">التعرّف التلقائي</string>
     <string name="statement_date_ambiguous">قد تشير التواريخ إلى أكثر من تنسيق (%1$s). اختر التنسيق المستخدم في كشف حسابك.</string>
     <string name="statement_date_unsupported">تعذّر التعرّف على هذه التواريخ. اختر التنسيق الظاهر في كشف حساب البنك.</string>
+    <string name="dashboard_total_balance">إجمالي الأرصدة</string>
+    <string name="dashboard_no_balances">أضف حساباً لعرض رصيدك هنا.</string>
 </resources>
