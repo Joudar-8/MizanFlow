@@ -6,6 +6,7 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.fillMaxSize
@@ -223,7 +224,7 @@ fun StatementImportDialog(
                             Text(stringResource(R.string.statement_reference_column))
                             ColumnPicker(headers, referenceColumn, true) { referenceColumn = it; resetPreview() }
                             Text(stringResource(R.string.statement_date_format), style = MaterialTheme.typography.labelLarge)
-                            androidx.compose.material3.Box {
+                            Box {
                                 OutlinedButton(
                                     onClick = { dateFormatExpanded = true },
                                     modifier = Modifier.fillMaxWidth()
