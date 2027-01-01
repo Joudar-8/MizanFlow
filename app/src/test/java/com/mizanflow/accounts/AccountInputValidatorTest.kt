@@ -27,6 +27,19 @@ class AccountInputValidatorTest {
     }
 
     @Test
+    fun rejectsChangingAnExistingAccountsCurrency() {
+        assertEquals(
+            "An account's currency cannot be changed after creation. Add a new account in the other currency instead.",
+            AccountInputValidator.validate("Main account", "Bank", "USD", "120.50", "EUR")
+        )
+    }
+
+    @Test
+    fun allowsKeepingAnExistingAccountsCurrency() {
+        assertNull(AccountInputValidator.validate("Main account", "Bank", "EUR", "120.50", "EUR"))
+    }
+
+    @Test
     fun rejectsMoreThanFourDecimalPlaces() {
         assertEquals(
             "Use no more than 4 decimal places.",

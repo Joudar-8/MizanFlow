@@ -117,12 +117,14 @@ fun AccountsScreen(viewModel: AccountsViewModel, modifier: Modifier = Modifier, 
             error = error,
             onDismiss = { showForm = false },
             onSave = { name, type, currency, balance ->
-                val validationError = AccountInputValidator.validate(name, type, currency, balance)
+                val validationError = AccountInputValidator.validate(name, type, currency, balance, editing?.currencyCode)
                 if (validationError != null) {
                     error = validationError
                 } else {
-                    viewModel.save(editing, name, type, currency, balance) { error = it }
-                    showForm = false
+                    viewModel.save(editing, name, type, currency, balance,
+                        onError = { error = it },
+                        onSuccess = { showForm = false }
+                    )
                 }
             }
         )

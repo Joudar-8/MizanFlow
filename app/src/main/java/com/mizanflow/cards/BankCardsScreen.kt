@@ -30,13 +30,13 @@ import com.mizanflow.data.local.BankCardEntity
 private val cardForms = listOf("PHYSICAL", "VIRTUAL")
 private val usageTypes = listOf("DEBIT", "CREDIT", "PREPAID")
 private val networks = listOf("VISA", "MASTERCARD", "OTHER")
-private val cardCurrencies = listOf("EUR", "USD", "IQD", "GBP", "CZK", "HUF", "PLN", "SAR", "AED")
 
 @Composable
 fun BankCardsScreen(viewModel: BankCardsViewModel, modifier: Modifier = Modifier) {
     val cards by viewModel.activeCards.collectAsState()
     val archived by viewModel.archivedCards.collectAsState()
     val accounts by viewModel.activeAccounts.collectAsState()
+    val allAccounts by viewModel.allAccounts.collectAsState()
     var editing by remember { mutableStateOf<BankCardEntity?>(null) }
     var showForm by remember { mutableStateOf(false) }
     var showArchived by remember { mutableStateOf(false) }
@@ -51,13 +51,13 @@ fun BankCardsScreen(viewModel: BankCardsViewModel, modifier: Modifier = Modifier
                 }
             }
         }
-        if (accounts.isEmpty()) {
+        if (accounts.isEmpty() && cards.isEmpty()) {
             item { Text(stringResource(R.string.cards_need_account)) }
         } else if (cards.isEmpty()) {
             item { Text(stringResource(R.string.cards_empty)) }
         } else {
             items(cards, key = { it.id }) { card ->
-                val accountName = accounts.firstOrNull { it.id == card.accountId }?.name ?: stringResource(R.string.account_unavailable)
+                val accountName = allAccounts.firstOrNull { it.id == card.accountId }?.name ?: stringResource(R.string.account_unavailable)
                 Card(Modifier.fillMaxWidth()) {
                     Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
                         Text(card.displayName, style = MaterialTheme.typography.titleMedium)
@@ -89,13 +89,16 @@ fun BankCardsScreen(viewModel: BankCardsViewModel, modifier: Modifier = Modifier
     if (showForm) {
         CardFormDialog(
             initial = editing,
-            accounts = accounts,
+            accounts = allAccounts.filter { !it.isArchived || it.id == editing?.accountId },
             error = error,
             onDismiss = { showForm = false },
             onSave = { accountId, name, bank, form, usage, network, currency, lastFour, month, year ->
                 val validation = BankCardInputValidator.validate(name, form, usage, network, currency, lastFour, month, year)
                 if (validation != null) error = validation
-                else { viewModel.save(editing, accountId, name, bank, form, usage, network, currency, lastFour, month, year) { error = it }; showForm = false }
+                else { viewModel.save(editing, accountId, name, bank, form, usage, network, currency, lastFour, month, year,
+                        onError = { error = it },
+                        onSuccess = { showForm = false }
+                    ) }
             }
         )
     }
@@ -116,7 +119,7 @@ private fun CardFormDialog(
     var form by remember(initial) { mutableStateOf(initial?.cardForm ?: cardForms.first()) }
     var usage by remember(initial) { mutableStateOf(initial?.usageType ?: usageTypes.first()) }
     var network by remember(initial) { mutableStateOf(initial?.network ?: networks.first()) }
-    var currency by remember(initial) { mutableStateOf(initial?.currencyCode ?: "EUR") }
+    val selectedCurrency = accounts.firstOrNull { it.id == accountId }?.currencyCode ?: initial?.currencyCode ?: "EUR"
     var lastFour by remember(initial) { mutableStateOf(initial?.lastFour.orEmpty()) }
     var month by remember(initial) { mutableStateOf(initial?.expiryMonth?.toString().orEmpty()) }
     var year by remember(initial) { mutableStateOf(initial?.expiryYear?.toString().orEmpty()) }
@@ -132,7 +135,7 @@ private fun CardFormDialog(
                 CardDropdown(stringResource(R.string.card_form), form, cardForms.map { it to it }, { form = it })
                 CardDropdown(stringResource(R.string.card_usage), usage, usageTypes.map { it to it }, { usage = it })
                 CardDropdown(stringResource(R.string.card_network), network, networks.map { it to it }, { network = it })
-                CardDropdown(stringResource(R.string.currency), currency, cardCurrencies.map { it to it }, { currency = it })
+                Text("${stringResource(R.string.currency)}: $selectedCurrency")
                 OutlinedTextField(lastFour, { lastFour = it.filter(Char::isDigit).take(4) }, label = { Text(stringResource(R.string.last_four_digits)) }, singleLine = true)
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlinedTextField(month, { month = it.filter(Char::isDigit).take(2) }, label = { Text(stringResource(R.string.expiry_month)) }, modifier = Modifier.weight(1f), singleLine = true)
@@ -142,7 +145,7 @@ private fun CardFormDialog(
                 if (error != null) Text(error, color = MaterialTheme.colorScheme.error)
             }
         },
-        confirmButton = { Button(onClick = { onSave(accountId, name, bank, form, usage, network, currency, lastFour, month, year) }, enabled = accounts.isNotEmpty()) { Text(stringResource(R.string.save)) } },
+        confirmButton = { Button(onClick = { onSave(accountId, name, bank, form, usage, network, selectedCurrency, lastFour, month, year) }, enabled = accounts.isNotEmpty()) { Text(stringResource(R.string.save)) } },
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } }
     )
 }

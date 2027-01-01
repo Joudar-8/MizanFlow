@@ -12,7 +12,7 @@ class BankCardsViewModelFactory(
     @Suppress("UNCHECKED_CAST")
     override fun <T : ViewModel> create(modelClass: Class<T>): T {
         if (modelClass.isAssignableFrom(BankCardsViewModel::class.java)) {
-            return BankCardsViewModel(cards, accounts.observeActive()) as T
+            return BankCardsViewModel(cards, accounts.observeAll()) as T
         }
         throw IllegalArgumentException("Unknown ViewModel class")
     }

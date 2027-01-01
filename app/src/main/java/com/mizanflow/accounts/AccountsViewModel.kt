@@ -27,9 +27,13 @@ class AccountsViewModel(private val repository: AccountRepository) : ViewModel()
         accountType: String,
         currencyCode: String,
         openingBalance: String,
-        onError: (String) -> Unit
+        onError: (String) -> Unit,
+        onSuccess: () -> Unit = {}
     ) {
-        AccountInputValidator.validate(name, accountType, currencyCode, openingBalance)?.let {
+        AccountInputValidator.validate(
+            name, accountType, currencyCode, openingBalance,
+            originalCurrencyCode = existing?.currencyCode
+        )?.let {
             onError(it)
             return
         }
@@ -47,7 +51,7 @@ class AccountsViewModel(private val repository: AccountRepository) : ViewModel()
             existing.copy(
                 name = name.trim(),
                 accountType = accountType,
-                currencyCode = currencyCode,
+                currencyCode = existing.currencyCode,
                 openingBalance = normalized
             )
         }
@@ -55,7 +59,7 @@ class AccountsViewModel(private val repository: AccountRepository) : ViewModel()
         viewModelScope.launch {
             runCatching {
                 if (existing == null) repository.add(account) else repository.edit(account)
-            }.onFailure { onError("Could not save this account. Please try again.") }
+            }.onSuccess { onSuccess() }.onFailure { onError("Could not save this account. Please try again.") }
         }
     }
 
