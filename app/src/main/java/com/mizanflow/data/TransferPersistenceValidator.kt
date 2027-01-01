@@ -25,15 +25,17 @@ internal object TransferPersistenceValidator {
         require(transfer.destinationCurrencyCode == destination.currencyCode) { "Destination currency does not match the destination account." }
         require(transfer.feeCurrencyCode == source.currencyCode) { "Transfer fee currency must match the source account." }
 
-        val sourceAmount = positiveAmount(transfer.sourceAmount, "Source amount")
-        val destinationAmount = positiveAmount(transfer.destinationAmount, "Destination amount")
+        val sourceAmount = positiveAmount(transfer.sourceAmount, "Source amount", source.currencyCode)
+        val destinationAmount = positiveAmount(transfer.destinationAmount, "Destination amount", destination.currencyCode)
         val rate = transfer.exchangeRate.toBigDecimalOrNull()
             ?: throw IllegalArgumentException("Enter a valid exchange rate.")
         require(rate.signum() > 0 && rate.scale() <= 8) { "Exchange rate must be positive and use no more than eight decimal places." }
 
         val fee = transfer.feeAmount.toBigDecimalOrNull()
             ?: throw IllegalArgumentException("Enter a valid transfer fee.")
-        require(fee.signum() >= 0 && fee.scale() <= 4) { "Transfer fee cannot be negative or use more than four decimal places." }
+        require(fee.signum() >= 0 && fee.scale() <= currencyScale(source.currencyCode)) {
+            "Transfer fee cannot be negative or exceed the source currency decimal precision."
+        }
 
         if (source.currencyCode == destination.currencyCode) {
             require(sourceAmount.compareTo(destinationAmount) == 0) {
@@ -50,15 +52,17 @@ internal object TransferPersistenceValidator {
         }
     }
 
-    private fun positiveAmount(raw: String, label: String): BigDecimal {
+    private fun positiveAmount(raw: String, label: String, currency: String): BigDecimal {
         val value = raw.toBigDecimalOrNull() ?: throw IllegalArgumentException("$label is invalid.")
-        require(value.signum() > 0 && value.scale() <= 4) { "$label must be positive and use no more than four decimal places." }
+        require(value.signum() > 0 && value.scale() <= currencyScale(currency)) {
+            "$label must be positive and respect the currency decimal precision."
+        }
         return value
     }
 
     private fun currencyScale(currency: String): Int = when (currency) {
         "IQD" -> 3
-        "HUF" -> 0
+        "HUF" -> 2
         else -> 2
     }
 }
