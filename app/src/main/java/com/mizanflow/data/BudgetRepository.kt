@@ -24,7 +24,6 @@ class BudgetRepository(private val database: FinanceDatabase) {
             "Budget category was not found."
         }
         require(category.type == CategoryType.EXPENSE) { "Budgets can only be created for expense categories." }
-        require(!category.isArchived) { "Restore the expense category before creating a budget for it." }
 
         require(currencyCode in supportedCurrencies) { "Choose a supported currency." }
         val limit = rawLimit.trim().toBigDecimalOrNull()
@@ -36,6 +35,9 @@ class BudgetRepository(private val database: FinanceDatabase) {
         val canonical = limit.stripTrailingZeros().toPlainString()
         val now = System.currentTimeMillis()
         val existing = database.budgetDao().find(monthKey, categoryId, currencyCode)
+        require(!category.isArchived || existing != null) {
+            "Restore the expense category before creating a new budget for it."
+        }
         if (existing == null) {
             BudgetEntity(
                 id = UUID.randomUUID().toString(),
