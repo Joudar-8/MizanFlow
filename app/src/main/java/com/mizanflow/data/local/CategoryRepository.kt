@@ -114,6 +114,9 @@ class CategoryRepository(
     suspend fun assignToTransaction(transactionId: String, categoryId: String) {
         val transaction = requireNotNull(transactionDao.findById(transactionId)) { "Transaction not found." }
         require(transaction.transferId == null) { "Transfer fee rows cannot be categorized independently." }
+        require(transaction.statementImportEntryId == null) {
+            "Imported transactions keep their original statement details; reverse the batch instead of editing its category."
+        }
         val category = requireNotNull(categoryDao.findById(categoryId)) { "Category not found." }
         CategoryRules.validateAssignment(transaction.transactionType, category)
             ?.let { throw IllegalArgumentException(it) }
