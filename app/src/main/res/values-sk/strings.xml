@@ -184,4 +184,5 @@
     <string name="report_net_expenses">Čisté výdavky</string>
     <string name="report_by_category">Výdavky podľa kategórie</string>
     <string name="report_category_detail">Výdavky: %1$s · Vrátené platby: %2$s</string>
+    <string name="uncategorised">Nezaradené</string>
 </resources>
