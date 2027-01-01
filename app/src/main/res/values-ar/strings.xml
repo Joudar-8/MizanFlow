@@ -255,4 +255,7 @@
 
     <string name="statement_type_income">دخل</string>
     <string name="statement_type_expense">مصروف</string>
+    <string name="statement_date_auto">التعرّف التلقائي</string>
+    <string name="statement_date_ambiguous">قد تشير التواريخ إلى أكثر من تنسيق (%1$s). اختر التنسيق المستخدم في كشف حسابك.</string>
+    <string name="statement_date_unsupported">تعذّر التعرّف على هذه التواريخ. اختر التنسيق الظاهر في كشف حساب البنك.</string>
 </resources>
