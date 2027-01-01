@@ -131,4 +131,11 @@
     <string name="category_gifts_donations">الهدايا والتبرعات</string>
     <string name="category_fees_charges">الرسوم والعمولات</string>
     <string name="category_other_expenses">مصروفات أخرى</string>
+
+    <string name="apply_to_all_merchant_transactions">تطبيق على جميع معاملات هذا التاجر</string>
+    <string name="preview_changes">معاينة التغييرات</string>
+    <string name="merchant_transactions_count">سيتم تحديث %1$d معاملة.</string>
+    <string name="no_merchant_transactions">لم يتم العثور على معاملات لهذا التاجر.</string>
+    <string name="bulk_category_update">تغيير تصنيف التاجر</string>
+    <string name="category_update_complete">تم تحديث %1$d معاملة.</string>
 </resources>

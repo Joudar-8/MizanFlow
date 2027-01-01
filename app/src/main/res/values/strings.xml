@@ -131,4 +131,11 @@
     <string name="category_gifts_donations">Gifts & donations</string>
     <string name="category_fees_charges">Fees & charges</string>
     <string name="category_other_expenses">Other expenses</string>
+
+    <string name="apply_to_all_merchant_transactions">Apply to all transactions from this merchant</string>
+    <string name="preview_changes">Preview changes</string>
+    <string name="merchant_transactions_count">This will update %1$d transactions.</string>
+    <string name="no_merchant_transactions">No transactions found for this merchant.</string>
+    <string name="bulk_category_update">Change merchant category</string>
+    <string name="category_update_complete">Updated %1$d transactions.</string>
 </resources>

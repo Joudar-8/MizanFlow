@@ -21,6 +21,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.*
+import kotlinx.coroutines.launch
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -47,6 +48,7 @@ fun TransactionsScreen(viewModel: TransactionsViewModel, modifier: Modifier = Mo
     var deleteTarget by remember { mutableStateOf<TransactionEntity?>(null) }
     var editTarget by remember { mutableStateOf<TransactionEntity?>(null) }
     var showCategoryManager by remember { mutableStateOf(false) }
+    var bulkTarget by remember { mutableStateOf<TransactionEntity?>(null) }
 
     LazyColumn(
         modifier = modifier.fillMaxSize().padding(horizontal = 18.dp),
@@ -83,7 +85,8 @@ fun TransactionsScreen(viewModel: TransactionsViewModel, modifier: Modifier = Mo
                     onExclude = { viewModel.setExcluded(item.id, !item.isExcludedFromTotals) },
                     onDelete = { deleteTarget = item },
                     onEdit = { editTarget = item },
-                    categories = categories
+                    categories = categories,
+                    onBulkCategory = { bulkTarget = item }
                 )
             }
         } else {
@@ -151,6 +154,15 @@ fun TransactionsScreen(viewModel: TransactionsViewModel, modifier: Modifier = Mo
         )
     }
 
+    bulkTarget?.let { target ->
+        BulkCategoryDialog(
+            transaction = target,
+            categories = categories.filter { !it.isArchived && it.type == (if (target.transactionType == TransactionType.INCOME) CategoryType.INCOME else CategoryType.EXPENSE) },
+            viewModel = viewModel,
+            onDismiss = { bulkTarget = null }
+        )
+    }
+
     if (showCategoryManager) {
         CategoryManagementDialog(categories, viewModel) { showCategoryManager = false }
     }
@@ -188,7 +200,8 @@ private fun TransactionCard(
     onExclude: () -> Unit,
     onDelete: () -> Unit,
     onEdit: () -> Unit,
-    categories: List<CategoryEntity>
+    categories: List<CategoryEntity>,
+    onBulkCategory: () -> Unit
 ) {
     val account = accounts.firstOrNull { it.id == item.accountId }
     val isTransferFee = item.transferId != null
@@ -198,6 +211,9 @@ private fun TransactionCard(
             Text("${item.transactionType.name} · ${item.amount} ${item.currencyCode}")
             item.merchantName?.takeIf { it.isNotBlank() }?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
             categories.firstOrNull { it.id == item.categoryId }?.let { Text(it.localizedName(), style = MaterialTheme.typography.bodySmall) }
+            if (!item.merchantName.isNullOrBlank() && !isTransferFee) {
+                TextButton(onClick = onBulkCategory) { Text(stringResource(R.string.apply_to_all_merchant_transactions)) }
+            }
             Text(account?.name ?: stringResource(R.string.account_unavailable), style = MaterialTheme.typography.bodySmall)
             Text(DateFormat.getDateTimeInstance().format(Date(item.occurredAtEpochMillis)), style = MaterialTheme.typography.bodySmall)
             if (item.isExcludedFromTotals) {
@@ -368,6 +384,67 @@ private fun TransactionEditDialog(
                 Text(stringResource(R.string.cancel))
             }
         }
+    )
+}
+
+@Composable
+private fun BulkCategoryDialog(
+    transaction: TransactionEntity,
+    categories: List<CategoryEntity>,
+    viewModel: TransactionsViewModel,
+    onDismiss: () -> Unit
+) {
+    var categoryId by remember(transaction.id) { mutableStateOf(transaction.categoryId.orEmpty()) }
+    var previewCount by remember(transaction.id) { mutableStateOf<Int?>(null) }
+    var error by remember(transaction.id) { mutableStateOf<String?>(null) }
+    var loading by remember(transaction.id) { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
+    val merchant = transaction.merchantName.orEmpty()
+
+    AlertDialog(
+        onDismissRequest = { if (!loading) onDismiss() },
+        title = { Text(stringResource(R.string.bulk_category_update)) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(merchant, style = MaterialTheme.typography.titleMedium)
+                CategoryPicker(categories, categoryId, { categoryId = it; previewCount = null }, stringResource(R.string.category_optional))
+                if (previewCount != null) {
+                    if (previewCount == 0) Text(stringResource(R.string.no_merchant_transactions))
+                    else Text(stringResource(R.string.merchant_transactions_count, previewCount!!))
+                }
+                if (error != null) Text(error!!, color = MaterialTheme.colorScheme.error)
+            }
+        },
+        confirmButton = {
+            Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                TextButton(
+                    enabled = !loading && categoryId.isNotBlank(),
+                    onClick = {
+                        loading = true
+                        error = null
+                        scope.launch {
+                            runCatching {
+                                viewModel.previewMerchantRecategorization(merchant, transaction.transactionType, categoryId)
+                            }.onSuccess { previewCount = it }
+                                .onFailure { error = it.message ?: "Could not preview changes." }
+                            loading = false
+                        }
+                    }
+                ) { Text(stringResource(R.string.preview_changes)) }
+                Button(
+                    enabled = !loading && previewCount != null && previewCount!! > 0,
+                    onClick = {
+                        loading = true
+                        viewModel.recategorizeMerchant(
+                            merchant, transaction.transactionType, categoryId,
+                            onError = { error = it; loading = false },
+                            onSuccess = { onDismiss() }
+                        )
+                    }
+                ) { Text(stringResource(R.string.save)) }
+            }
+        },
+        dismissButton = { TextButton(onClick = onDismiss, enabled = !loading) { Text(stringResource(R.string.cancel)) } }
     )
 }
 
