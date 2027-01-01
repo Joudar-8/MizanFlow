@@ -197,4 +197,33 @@ class StatementCsvImportTest {
         }
         assertTrue(error.message!!.contains("different CSV column"))
     }
+
+    @Test
+    fun dateDetectorFindsUnambiguousEuropeanAndIsoFormats() {
+        assertEquals(
+            StatementDateDetection.Detected("dd/MM/uuuu"),
+            StatementDateFormatDetector.detect(listOf("31/01/2027", "02/02/2027"))
+        )
+        assertEquals(
+            StatementDateDetection.Detected("uuuu-MM-dd"),
+            StatementDateFormatDetector.detect(listOf("2027-01-31", "2027-02-02"))
+        )
+    }
+
+    @Test
+    fun dateDetectorReportsAmbiguousDayAndMonthInsteadOfGuessing() {
+        val result = StatementDateFormatDetector.detect(listOf("01/02/2027", "03/04/2027"))
+        assertTrue(result is StatementDateDetection.Ambiguous)
+        assertTrue((result as StatementDateDetection.Ambiguous).patterns.contains("dd/MM/uuuu"))
+        assertTrue(result.patterns.contains("MM/dd/uuuu"))
+    }
+
+    @Test
+    fun dateDetectorSupportsIsoTimestamps() {
+        assertEquals(
+            StatementDateDetection.Detected("uuuu-MM-dd'T'HH:mm:ss"),
+            StatementDateFormatDetector.detect(listOf("2027-01-31T14:35:00"))
+        )
+    }
+
 }
