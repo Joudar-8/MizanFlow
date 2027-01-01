@@ -4,7 +4,6 @@ import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
-import androidx.room.Update
 import kotlinx.coroutines.flow.Flow
 
 @Dao
@@ -66,10 +65,12 @@ interface TransactionDao {
     @Query("UPDATE transactions SET isVoided = 1, voidedAtEpochMillis = :voidedAt, voidReason = :reason WHERE id = :id AND transactionType = 'ADJUSTMENT' AND isVoided = 0")
     suspend fun voidAdjustment(id: String, voidedAt: Long, reason: String): Int
 
-    @Query("UPDATE transactions SET categoryId = :categoryId WHERE id = :id AND transferId IS NULL")
+    /** Imported statement rows retain their original category data as part of the import audit. */
+    @Query("UPDATE transactions SET categoryId = :categoryId WHERE id = :id AND transferId IS NULL AND statementImportEntryId IS NULL")
     suspend fun setCategory(id: String, categoryId: String): Int
 
-    @Query("UPDATE transactions SET isExcludedFromTotals = :excluded WHERE id = :id AND transferId IS NULL AND transactionType != 'ADJUSTMENT'")
+    /** Exclusion changes ledger totals, so imported rows must use their batch reversal workflow. */
+    @Query("UPDATE transactions SET isExcludedFromTotals = :excluded WHERE id = :id AND transferId IS NULL AND statementImportEntryId IS NULL AND transactionType != 'ADJUSTMENT'")
     suspend fun setExcluded(id: String, excluded: Boolean): Int
 
     /** A linked fee can be excluded only after its owning transfer has been marked voided. */
@@ -83,11 +84,33 @@ interface TransactionDao {
     """)
     suspend fun excludeFeeForVoidedTransfer(transferId: String): Int
 
+    /** Hiding is presentation-only and remains available for imported rows. */
     @Query("UPDATE transactions SET isHidden = :hidden WHERE id = :id")
     suspend fun setHidden(id: String, hidden: Boolean)
 
-    @Update
-    suspend fun update(transaction: TransactionEntity)
+    /**
+     * General edits are deliberately limited to ordinary, active, non-imported transactions.
+     * Financially linked events are changed only by their owning repositories.
+     */
+    @Query("""
+        UPDATE transactions SET
+            accountId = :accountId,
+            amount = :amount,
+            currencyCode = :currencyCode,
+            occurredAtEpochMillis = :occurredAtEpochMillis,
+            description = :description,
+            isExcludedFromTotals = :isExcludedFromTotals,
+            isHidden = :isHidden,
+            merchantName = :merchantName,
+            categoryId = :categoryId
+        WHERE id = :id
+          AND transferId IS NULL
+          AND statementImportEntryId IS NULL
+          AND originalTransactionId IS NULL
+          AND transactionType IN ('INCOME', 'EXPENSE')
+          AND isVoided = 0
+    """)
+    suspend fun update(transaction: TransactionEntity): Int
 
     @Query("""
         DELETE FROM transactions
@@ -106,6 +129,7 @@ interface TransactionDao {
         WHERE merchantName = :merchantName COLLATE NOCASE
           AND transactionType = :transactionType
           AND transferId IS NULL
+          AND statementImportEntryId IS NULL
     """)
     suspend fun countMerchantTransactions(merchantName: String, transactionType: TransactionType): Int
 
@@ -115,6 +139,7 @@ interface TransactionDao {
         WHERE merchantName = :merchantName COLLATE NOCASE
           AND transactionType = :transactionType
           AND transferId IS NULL
+          AND statementImportEntryId IS NULL
     """)
     suspend fun recategorizeMerchant(
         merchantName: String,
