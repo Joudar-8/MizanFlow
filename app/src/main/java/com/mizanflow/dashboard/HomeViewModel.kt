@@ -4,7 +4,6 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.mizanflow.data.AccountRepository
 import com.mizanflow.data.LedgerRepository
-import com.mizanflow.data.local.AccountEntity
 import com.mizanflow.data.local.TransactionDao
 import com.mizanflow.data.local.TransactionType
 import com.mizanflow.domain.ledger.CurrencyTotals
