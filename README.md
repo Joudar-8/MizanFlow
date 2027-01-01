@@ -82,3 +82,14 @@ Every milestone must report what was actually implemented, which commands/tests 
 - Room schema v2 adds `bank_cards` through a non-destructive migration from v1; existing accounts and transactions are retained.
 - Card metadata is for tracking only. NFC payments, card issuing, live bank feeds, and credit-liability accounting are not implemented yet.
 - This feature has been added to the development branch; CI validation is pending.
+
+
+## Transactions and internal transfers (development)
+
+- Added income and expense entry against an existing account, with decimal validation using `BigDecimal`.
+- Added a dedicated internal-transfer record linking source and destination accounts. Transfers are stored separately from income/expense transactions and therefore are not themselves included as income or expense.
+- Supports cross-currency transfers by recording sent amount, received amount, both currencies, and the applied exchange rate.
+- Transfer and its fee expense are committed atomically in one Room transaction. The current UI requires fees to use the source account currency.
+- Room schema v3 adds `internal_transfers` through a non-destructive migration from v2.
+- Important limitation: this is the initial transaction-entry layer. Running account balances, refunds, adjustments, transaction edit/archive/exclude/delete workflows, and automated transfer matching are not yet implemented.
+- CI validation is pending for this milestone; no device test has been performed.
