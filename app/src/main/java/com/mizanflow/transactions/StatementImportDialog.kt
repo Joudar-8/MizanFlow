@@ -24,6 +24,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -51,6 +52,9 @@ import java.nio.charset.StandardCharsets
 import java.text.DateFormat
 import java.util.Date
 import java.io.ByteArrayOutputStream
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 @Composable
 fun StatementImportDialog(
@@ -59,6 +63,7 @@ fun StatementImportDialog(
     onDismiss: () -> Unit
 ) {
     val context = LocalContext.current
+    val scope = rememberCoroutineScope()
     var selectedAccountId by remember(accounts) { mutableStateOf(accounts.firstOrNull()?.id.orEmpty()) }
     var table by remember { mutableStateOf<CsvStatementTable?>(null) }
     var fileLabel by remember { mutableStateOf("") }
@@ -89,35 +94,51 @@ fun StatementImportDialog(
 
     val filePicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri: Uri? ->
         if (uri != null) {
-            runCatching {
-                val bytes = requireNotNull(context.contentResolver.openInputStream(uri)) {
-                    "Could not open the selected file."
-                }.use { input ->
-                    val output = ByteArrayOutputStream()
-                    val buffer = ByteArray(8_192)
-                    var total = 0
-                    while (true) {
-                        val count = input.read(buffer)
-                        if (count < 0) break
-                        total += count
-                        require(total <= 10_000_000) { "The statement file is larger than 10 MB." }
-                        output.write(buffer, 0, count)
-                    }
-                    output.toByteArray()
-                }
-                val parsed = StatementCsvParser.parse(String(bytes, StandardCharsets.UTF_8))
-                table = parsed
-                fileLabel = context.contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { cursor ->
-                    if (cursor.moveToFirst()) cursor.getString(0)?.take(100) else null
-                } ?: "CSV statement"
-                dateColumn = 0
-                amountColumn = if (parsed.headers.size > 1) 1 else 0
-                debitColumn = if (parsed.headers.size > 1) 1 else 0
-                creditColumn = if (parsed.headers.size > 2) 2 else 0
-                descriptionColumn = null
-                referenceColumn = null
+            scope.launch {
+                busy = true
+                error = null
+                table = null
                 resetPreview()
-            }.onFailure { error = it.message ?: "Could not read the selected CSV file." }
+                val loaded = withContext(Dispatchers.IO) {
+                    runCatching {
+                        val bytes = requireNotNull(context.contentResolver.openInputStream(uri)) {
+                            "Could not open the selected file."
+                        }.use { input ->
+                            val output = ByteArrayOutputStream()
+                            val buffer = ByteArray(8_192)
+                            var total = 0
+                            while (true) {
+                                val count = input.read(buffer)
+                                if (count < 0) break
+                                total += count
+                                require(total <= 10_000_000) { "The statement file is larger than 10 MB." }
+                                output.write(buffer, 0, count)
+                            }
+                            output.toByteArray()
+                        }
+                        val parsed = StatementCsvParser.parse(String(bytes, StandardCharsets.UTF_8))
+                        val label = context.contentResolver.query(
+                            uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null
+                        )?.use { cursor ->
+                            if (cursor.moveToFirst()) cursor.getString(0)?.take(100) else null
+                        } ?: "CSV statement"
+                        parsed to label
+                    }
+                }
+                loaded.onSuccess { (parsed, label) ->
+                    table = parsed
+                    fileLabel = label
+                    dateColumn = 0
+                    amountColumn = if (parsed.headers.size > 1) 1 else 0
+                    debitColumn = if (parsed.headers.size > 1) 1 else 0
+                    creditColumn = if (parsed.headers.size > 2) 2 else 0
+                    descriptionColumn = null
+                    referenceColumn = null
+                }.onFailure {
+                    error = it.message ?: "Could not read the selected CSV file."
+                }
+                busy = false
+            }
         }
     }
 
