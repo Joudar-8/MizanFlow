@@ -13,7 +13,7 @@ internal fun formatReportAmount(
 ): String {
     val fractionDigits = runCatching {
         Currency.getInstance(currencyCode.uppercase(Locale.ROOT)).defaultFractionDigits
-    }.getOrDefault(2).coerceIn(0, 3)
+    }.getOrNull()?.takeIf { it >= 0 }?.coerceIn(0, 3) ?: 2
 
     val numberFormat = NumberFormat.getNumberInstance(locale).apply {
         isGroupingUsed = true
@@ -21,5 +21,5 @@ internal fun formatReportAmount(
         maximumFractionDigits = fractionDigits
         roundingMode = RoundingMode.HALF_UP
     }
-    return "${numberFormat.format(amount)} $currencyCode"
+    return "${numberFormat.format(amount)} ${currencyCode.uppercase(Locale.ROOT)}"
 }
