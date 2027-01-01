@@ -97,7 +97,8 @@ fun TransactionsScreen(viewModel: TransactionsViewModel, modifier: Modifier = Mo
                     onHide = { viewModel.hideTransaction(item.id) },
                     onExclude = { viewModel.setExcluded(item.id, !item.isExcludedFromTotals) },
                     onDelete = { deleteTarget = item },
-                    onEdit = { editTarget = item }
+                    onEdit = { editTarget = item },
+                    categories = categories
                 )
             }
             item { Text(stringResource(R.string.internal_transfers), style = MaterialTheme.typography.titleMedium) }
