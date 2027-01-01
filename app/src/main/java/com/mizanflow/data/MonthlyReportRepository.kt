@@ -26,10 +26,11 @@ class MonthlyReportRepository(private val database: FinanceDatabase) {
             database.transactionDao().observeTransactions(),
             database.categoryDao().observeAll(),
             database.budgetDao().observeAll(),
-            database.accountDao().observeActiveAccounts(),
-            database.transferDao().observeTransfersForLedger()
-        ) { month, transactions, categories, budgets, accounts, transfers ->
-            ReportInputs(month, transactions, categories, budgets, accounts, transfers)
+            database.accountDao().observeActiveAccounts()
+        ) { month, transactions, categories, budgets, accounts ->
+            ReportInputs(month, transactions, categories, budgets, accounts, emptyList())
+        }.combine(database.transferDao().observeTransfersForLedger()) { inputs, transfers ->
+            inputs.copy(transfers = transfers)
         }.map { inputs ->
             val reportTransactions = inputs.transactions.map { item ->
                 ReportTransaction(
