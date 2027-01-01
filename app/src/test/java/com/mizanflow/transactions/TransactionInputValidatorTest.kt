@@ -30,4 +30,10 @@ class TransactionInputValidatorTest {
     @Test fun sameCurrencyTransferCannotChangeAmount() {
         assertNotNull(TransactionInputValidator.validateTransfer("a", "b", "100", "99", "EUR", "EUR", "1", "0", "EUR"))
     }
+    @Test fun hufUsesTwoDecimalPlacesForConversionRounding() {
+        assertNull(TransactionInputValidator.validateTransfer("a", "b", "25", "27.00", "EUR", "HUF", "1.08", "0", "EUR"))
+    }
+    @Test fun rejectsTransferAmountsWithExcessCurrencyPrecision() {
+        assertNotNull(TransactionInputValidator.validateTransfer("a", "b", "1.001", "1.00", "EUR", "USD", "1", "0", "EUR"))
+    }
 }
