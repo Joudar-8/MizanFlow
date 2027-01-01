@@ -5,8 +5,8 @@ import androidx.room.RoomDatabase
 import androidx.room.TypeConverters
 
 @Database(
-    entities = [AccountEntity::class, TransactionEntity::class, BankCardEntity::class],
-    version = 2,
+    entities = [AccountEntity::class, TransactionEntity::class, BankCardEntity::class, TransferEntity::class],
+    version = 3,
     exportSchema = true
 )
 @TypeConverters(FinanceTypeConverters::class)
@@ -14,4 +14,5 @@ abstract class FinanceDatabase : RoomDatabase() {
     abstract fun accountDao(): AccountDao
     abstract fun transactionDao(): TransactionDao
     abstract fun bankCardDao(): BankCardDao
+    abstract fun transferDao(): TransferDao
 }
