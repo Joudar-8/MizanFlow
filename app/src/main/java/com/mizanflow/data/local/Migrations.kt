@@ -40,15 +40,27 @@ val MIGRATION_2_3 = object : Migration(2, 3) {
     }
 }
 
-
 /**
  * Adds a separate visibility flag. Existing transactions remain visible by default;
  * hiding a transaction must never remove its effect from the ledger.
  */
 val MIGRATION_3_4 = object : Migration(3, 4) {
     override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("ALTER TABLE transactions ADD COLUMN isHidden INTEGER NOT NULL DEFAULT 0")
+    }
+}
+
+/**
+ * Links transfer-generated fee expenses to their owning transfer.
+ * Existing deterministic IDs are backfilled to preserve ownership after upgrade.
+ */
+val MIGRATION_4_5 = object : Migration(4, 5) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("ALTER TABLE transactions ADD COLUMN transferId TEXT")
         db.execSQL(
-            "ALTER TABLE transactions ADD COLUMN isHidden INTEGER NOT NULL DEFAULT 0"
+            "UPDATE transactions SET transferId = substr(id, 14) " +
+                "WHERE id LIKE 'transfer-fee-%'"
         )
+        db.execSQL("CREATE INDEX IF NOT EXISTS index_transactions_transferId ON transactions(transferId)")
     }
 }
