@@ -3,14 +3,24 @@ package com.mizanflow.accounts
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.mizanflow.data.AccountRepository
+import com.mizanflow.data.LedgerRepository
 import com.mizanflow.data.local.AccountEntity
 import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import java.util.UUID
+import java.math.BigDecimal
 
-class AccountsViewModel(private val repository: AccountRepository) : ViewModel() {
+class AccountsViewModel(
+    private val repository: AccountRepository,
+    ledgerRepository: LedgerRepository
+) : ViewModel() {
+    /** Null means the ledger could not be calculated; never substitute the opening balance. */
+    val balancesByAccountId: StateFlow<Map<String, BigDecimal>?> =
+        ledgerRepository.observe().map { result -> result.getOrNull()?.balancesByAccountId }
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
     val activeAccounts: StateFlow<List<AccountEntity>> =
         repository.observeActive().stateIn(
             viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList()
