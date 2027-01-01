@@ -5,6 +5,8 @@ import androidx.lifecycle.viewModelScope
 import com.mizanflow.data.AccountRepository
 import com.mizanflow.data.LedgerRepository
 import com.mizanflow.data.local.AccountEntity
+import com.mizanflow.data.local.TransactionDao
+import com.mizanflow.data.local.TransactionType
 import com.mizanflow.domain.ledger.CurrencyTotals
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -24,23 +26,39 @@ data class HomeCurrencySummary(
     val totals: CurrencyTotals
 )
 
+data class HomeRecentActivity(
+    val id: String,
+    val title: String,
+    val accountName: String,
+    val amount: BigDecimal,
+    val currencyCode: String,
+    val occurredAtEpochMillis: Long,
+    val type: TransactionType,
+    val isTransferFee: Boolean,
+    val isExcludedFromTotals: Boolean
+)
+
 sealed interface HomeUiState {
     data object Loading : HomeUiState
     data class Ready(
         val accounts: List<HomeAccountBalance>,
-        val summaries: List<HomeCurrencySummary>
+        val summaries: List<HomeCurrencySummary>,
+        val recentActivity: List<HomeRecentActivity>
     ) : HomeUiState
     data object Error : HomeUiState
 }
 
 class HomeViewModel(
     ledgerRepository: LedgerRepository,
-    accountRepository: AccountRepository
+    accountRepository: AccountRepository,
+    transactionDao: TransactionDao
 ) : ViewModel() {
     val uiState: StateFlow<HomeUiState> = combine(
         ledgerRepository.observe(),
-        accountRepository.observeActive()
-    ) { ledgerResult, accounts ->
+        accountRepository.observeActive(),
+        accountRepository.observeAll(),
+        transactionDao.observeVisibleTransactions()
+    ) { ledgerResult, accounts, allAccounts, transactions ->
         ledgerResult.fold(
             onSuccess = { ledger ->
                 HomeUiState.Ready(
@@ -56,7 +74,25 @@ class HomeViewModel(
                     },
                     summaries = ledger.totalsByCurrency
                         .toSortedMap()
-                        .map { (currency, totals) -> HomeCurrencySummary(currency, totals) }
+                        .map { (currency, totals) -> HomeCurrencySummary(currency, totals) },
+                    recentActivity = transactions.asSequence()
+                        .filterNot { it.isVoided }
+                        .take(5)
+                        .map { transaction ->
+                            HomeRecentActivity(
+                                id = transaction.id,
+                                title = transaction.description?.takeIf { it.isNotBlank() }
+                                    ?: transaction.merchantName?.takeIf { it.isNotBlank() }
+                                    ?: "",
+                                accountName = allAccounts.firstOrNull { it.id == transaction.accountId }?.name.orEmpty(),
+                                amount = transaction.amount.toBigDecimal(),
+                                currencyCode = transaction.currencyCode,
+                                occurredAtEpochMillis = transaction.occurredAtEpochMillis,
+                                type = transaction.transactionType,
+                                isTransferFee = transaction.transferId != null,
+                                isExcludedFromTotals = transaction.isExcludedFromTotals
+                            )
+                        }.toList()
                 )
             },
             onFailure = { HomeUiState.Error }
