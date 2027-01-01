@@ -169,4 +169,5 @@
     <string name="adjustment_reversal_reason">Reason for reversal</string>
     <string name="adjustment_reverse_confirmation">This reverses the effect of the adjustment on the account balance. The original record remains in history.</string>
     <string name="adjustment_reversed">Adjustment reversed</string>
+    <string name="reversal_reason_display">Reversal reason: %1$s</string>
 </resources>
