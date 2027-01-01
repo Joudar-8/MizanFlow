@@ -128,6 +128,28 @@ class MonthlyReportEngineTest {
         assertEquals(emptyMap<String, MonthlyCurrencyTotals>(), report.totalsByCurrency)
     }
 
+    @Test
+    fun cashWithdrawalsAreReportedSeparatelyAndNeverAddedToExpenses() {
+        val report = MonthlyReportEngine.calculate(
+            month = month,
+            zoneId = zone,
+            transactions = emptyList(),
+            categories = emptyList(),
+            transfers = listOf(
+                ReportTransfer("cash-1", ReportTransferPurpose.CASH_WITHDRAWAL, BigDecimal("80"), "EUR", at(5)),
+                ReportTransfer("internal-1", ReportTransferPurpose.INTERNAL_TRANSFER, BigDecimal("25"), "EUR", at(6)),
+                ReportTransfer("voided-cash", ReportTransferPurpose.CASH_WITHDRAWAL, BigDecimal("15"), "EUR", at(7), isVoided = true),
+                ReportTransfer(
+                    "outside-month", ReportTransferPurpose.CASH_WITHDRAWAL, BigDecimal("40"), "EUR",
+                    ZonedDateTime.of(2027, 1, 1, 0, 0, 0, 0, zone).toInstant().toEpochMilli()
+                )
+            )
+        )
+
+        assertEquals(emptyMap<String, MonthlyCurrencyTotals>(), report.totalsByCurrency)
+        assertDecimal("80", report.cashWithdrawalsByCurrency.getValue("EUR"))
+    }
+
     private fun assertDecimal(expected: String, actual: BigDecimal) {
         assertEquals(0, BigDecimal(expected).compareTo(actual))
     }

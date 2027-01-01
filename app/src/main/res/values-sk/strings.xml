@@ -178,6 +178,8 @@
     <string name="previous_month">Predchádzajúci mesiac</string>
     <string name="next_month">Nasledujúci mesiac</string>
     <string name="month_report_empty">V tomto mesiaci neboli zaznamenané žiadne príjmy ani výdavky.</string>
+    <string name="report_cash_withdrawals">Výbery hotovosti</string>
+    <string name="report_cash_withdrawal_total">Presunuté na hotovostný účet</string>
     <string name="report_income">Príjmy</string>
     <string name="report_expenses">Výdavky</string>
     <string name="report_refunds">Vrátené platby</string>
