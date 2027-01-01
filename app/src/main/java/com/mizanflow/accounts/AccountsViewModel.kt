@@ -29,7 +29,10 @@ class AccountsViewModel(private val repository: AccountRepository) : ViewModel()
         openingBalance: String,
         onError: (String) -> Unit
     ) {
-        AccountInputValidator.validate(name, accountType, currencyCode, openingBalance)?.let {
+        AccountInputValidator.validate(
+            name, accountType, currencyCode, openingBalance,
+            originalCurrencyCode = existing?.currencyCode
+        )?.let {
             onError(it)
             return
         }
@@ -47,7 +50,7 @@ class AccountsViewModel(private val repository: AccountRepository) : ViewModel()
             existing.copy(
                 name = name.trim(),
                 accountType = accountType,
-                currencyCode = currencyCode,
+                currencyCode = existing.currencyCode,
                 openingBalance = normalized
             )
         }
