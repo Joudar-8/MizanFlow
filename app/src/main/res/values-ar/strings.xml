@@ -262,4 +262,10 @@
     <string name="dashboard_no_balances">أضف حساباً لعرض رصيدك هنا.</string>
     <string name="current_balance">الرصيد الحالي: %1$s %2$s</string>
     <string name="balance_unavailable">الرصيد الحالي غير متاح</string>
+    <string name="view_all_activity">عرض الكل</string>
+    <string name="transaction_type_income">دخل</string>
+    <string name="transaction_type_expense">مصروف</string>
+    <string name="transaction_type_refund">استرداد</string>
+    <string name="transaction_type_adjustment">تسوية</string>
+    <string name="transfer_fee_label">رسوم تحويل</string>
 </resources>
