@@ -20,5 +20,8 @@ data class TransactionEntity(
     val currencyCode: String,
     val occurredAtEpochMillis: Long,
     val description: String? = null,
-    val isExcludedFromTotals: Boolean = false
+    /** Excluded records do not affect ledger balances or financial totals. */
+    val isExcludedFromTotals: Boolean = false,
+    /** Hidden records stay in the ledger but are omitted from the normal activity list. */
+    val isHidden: Boolean = false
 )
