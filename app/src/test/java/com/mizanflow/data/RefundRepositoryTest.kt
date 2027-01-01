@@ -83,7 +83,7 @@ class RefundRepositoryTest {
         assertTrue(stored.isVoided)
         assertEquals("Duplicate refund", stored.voidReason)
         assertTrue(database.transactionDao().findActiveRefundsForOriginal("expense-1").isEmpty())
-        val transactions = TransactionRepository(database.transactionDao())
+        val transactions = TransactionRepository(database.transactionDao(), database.accountDao())
         assertFalse(transactions.delete("expense-1"))
         assertFalse(transactions.delete(refund.id))
 
