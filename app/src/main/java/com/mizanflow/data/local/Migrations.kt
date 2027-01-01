@@ -39,3 +39,16 @@ val MIGRATION_2_3 = object : Migration(2, 3) {
         db.execSQL("CREATE INDEX IF NOT EXISTS index_internal_transfers_occurredAtEpochMillis ON internal_transfers(occurredAtEpochMillis)")
     }
 }
+
+
+/**
+ * Adds a separate visibility flag. Existing transactions remain visible by default;
+ * hiding a transaction must never remove its effect from the ledger.
+ */
+val MIGRATION_3_4 = object : Migration(3, 4) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL(
+            "ALTER TABLE transactions ADD COLUMN isHidden INTEGER NOT NULL DEFAULT 0"
+        )
+    }
+}
