@@ -112,7 +112,6 @@ fun ReportsScreen(viewModel: ReportsViewModel, modifier: Modifier = Modifier) {
                             budget = budget,
                             onEdit = {
                                 editingBudget = budget
-                                budgetError = null
                                 showBudgetDialog = true
                             },
                             onDelete = { viewModel.deleteBudget(budget.budgetId) }
