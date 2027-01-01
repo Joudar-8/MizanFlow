@@ -92,5 +92,7 @@
     <string name="delete_transaction_confirmation">Táto transakcia sa natrvalo odstráni. Túto akciu nemožno vrátiť späť.</string>
     <string name="transfer_fee_delete_blocked">Tento poplatok je prepojený s interným prevodom a nemožno ho odstrániť samostatne.</string>
 
+    <string name="edit">Upraviť</string>
+    <string name="edit_transaction">Upraviť transakciu</string>
     <string name="saving">Ukladá sa…</string>
 </resources>
