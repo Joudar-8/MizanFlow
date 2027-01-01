@@ -33,7 +33,8 @@ class BankCardsViewModel(
     fun save(
         existing: BankCardEntity?, accountId: String, displayName: String, bankName: String?,
         cardForm: String, usageType: String, network: String, currencyCode: String,
-        lastFour: String, expiryMonth: String, expiryYear: String, onError: (String) -> Unit
+        lastFour: String, expiryMonth: String, expiryYear: String, onError: (String) -> Unit,
+        onSuccess: () -> Unit = {}
     ) {
         BankCardInputValidator.validate(displayName, cardForm, usageType, network, currencyCode, lastFour, expiryMonth, expiryYear)
             ?.let { onError(it); return }
