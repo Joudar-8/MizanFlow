@@ -32,6 +32,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.mizanflow.R
@@ -59,6 +61,7 @@ fun ReportsScreen(viewModel: ReportsViewModel, modifier: Modifier = Modifier) {
         is ReportsUiState.Ready -> {
             val report = current.report
             val reportLocale = LocalConfiguration.current.locales[0] ?: Locale.getDefault()
+            val isRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
             LazyColumn(
                 modifier = modifier.fillMaxSize(),
                 contentPadding = androidx.compose.foundation.layout.PaddingValues(16.dp),
@@ -70,7 +73,7 @@ fun ReportsScreen(viewModel: ReportsViewModel, modifier: Modifier = Modifier) {
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
                         IconButton(onClick = viewModel::previousMonth) {
-                            Icon(Icons.Filled.ChevronLeft, contentDescription = stringResource(R.string.previous_month))
+                            Icon(if (isRtl) Icons.Filled.ChevronRight else Icons.Filled.ChevronLeft, contentDescription = stringResource(R.string.previous_month))
                         }
                         Text(
                             report.month.format(DateTimeFormatter.ofPattern("MMMM yyyy", reportLocale)),
@@ -78,7 +81,7 @@ fun ReportsScreen(viewModel: ReportsViewModel, modifier: Modifier = Modifier) {
                             modifier = Modifier.padding(top = 12.dp)
                         )
                         IconButton(onClick = viewModel::nextMonth) {
-                            Icon(Icons.Filled.ChevronRight, contentDescription = stringResource(R.string.next_month))
+                            Icon(if (isRtl) Icons.Filled.ChevronLeft else Icons.Filled.ChevronRight, contentDescription = stringResource(R.string.next_month))
                         }
                     }
                 }
