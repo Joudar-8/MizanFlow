@@ -8,7 +8,7 @@ import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface TransferDao {
-    @Query("SELECT * FROM internal_transfers WHERE isVoided = 0 ORDER BY occurredAtEpochMillis DESC")
+    @Query("SELECT * FROM internal_transfers WHERE isVoided = 0 AND isHidden = 0 ORDER BY occurredAtEpochMillis DESC")
     fun observeTransfers(): Flow<List<TransferEntity>>
 
     @Insert(onConflict = OnConflictStrategy.ABORT)
