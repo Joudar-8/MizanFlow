@@ -1,5 +1,6 @@
 package com.mizanflow.cards
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -15,6 +16,10 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.ExposedDropdownMenuDefaults
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -32,7 +37,8 @@ private val usageTypes = listOf("DEBIT", "CREDIT", "PREPAID")
 private val networks = listOf("VISA", "MASTERCARD", "OTHER")
 
 @Composable
-fun BankCardsScreen(viewModel: BankCardsViewModel, modifier: Modifier = Modifier) {
+fun BankCardsScreen(viewModel: BankCardsViewModel, modifier: Modifier = Modifier, onBack: () -> Unit = {}) {
+    BackHandler(onBack = onBack)
     val cards by viewModel.activeCards.collectAsState()
     val archived by viewModel.archivedCards.collectAsState()
     val accounts by viewModel.activeAccounts.collectAsState()
@@ -45,7 +51,12 @@ fun BankCardsScreen(viewModel: BankCardsViewModel, modifier: Modifier = Modifier
     LazyColumn(modifier = modifier.fillMaxSize().padding(horizontal = 20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         item {
             Row(Modifier.fillMaxWidth().padding(top = 20.dp), horizontalArrangement = Arrangement.SpaceBetween) {
-                Text(stringResource(R.string.cards_title), style = MaterialTheme.typography.headlineSmall)
+                Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                    IconButton(onClick = onBack) {
+                        Icon(Icons.Filled.ArrowBack, contentDescription = stringResource(R.string.back_to_accounts))
+                    }
+                    Text(stringResource(R.string.cards_title), style = MaterialTheme.typography.headlineSmall, modifier = Modifier.padding(top = 10.dp))
+                }
                 Button(onClick = { editing = null; error = null; showForm = true }, enabled = accounts.isNotEmpty()) {
                     Text(stringResource(R.string.add_card))
                 }

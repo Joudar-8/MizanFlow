@@ -198,4 +198,5 @@
     <string name="no_accounts_for_budget_currency">أضف حساباً نشطاً لاختيار عملة الميزانية.</string>
     <string name="delete_budget_title">حذف هذه الميزانية؟</string>
     <string name="delete_budget_confirmation">سيؤدي ذلك إلى حذف حد الميزانية فقط، ولن تتغير معاملاتك أو أرصدة حساباتك.</string>
+    <string name="back_to_accounts">العودة إلى الحسابات</string>
 </resources>
