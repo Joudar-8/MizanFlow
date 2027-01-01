@@ -51,4 +51,23 @@
     <string name="show_archived_cards">Zobraziť archivované karty</string>
     <string name="hide_archived_cards">Skryť archivované karty</string>
     <string name="account_unavailable">Nedostupný účet</string>
+    <string name="activity_title">Transakcie</string>
+    <string name="add_income">Pridať príjem</string>
+    <string name="add_expense">Pridať výdavok</string>
+    <string name="add_internal_transfer">Interný prevod</string>
+    <string name="transaction_need_account">Pred zaznamenaním transakcií vytvorte účet.</string>
+    <string name="recent_transactions">Nedávne transakcie</string>
+    <string name="no_transactions">Zatiaľ nie sú zaznamenané žiadne transakcie.</string>
+    <string name="internal_transfers">Interné prevody</string>
+    <string name="no_transfers">Zatiaľ žiadne interné prevody.</string>
+    <string name="account_label">Účet</string>
+    <string name="destination_account">Cieľový účet</string>
+    <string name="amount">Suma</string>
+    <string name="amount_sent">Odoslaná suma</string>
+    <string name="amount_received">Prijatá suma</string>
+    <string name="exchange_rate">Výmenný kurz (prijaté za odoslané)</string>
+    <string name="transfer_fee_amount">Poplatok za prevod (mena zdroja)</string>
+    <string name="transfer_currency_note">Prevod nie je príjem ani výdavok. Ako výdavok sa zaznamená iba poplatok. Pri rôznych menách zadajte prijatú sumu a použitý kurz.</string>
+    <string name="description_optional">Popis (voliteľné)</string>
+    <string name="transfer_fee">Poplatok: %1$s %2$s</string>
 </resources>
