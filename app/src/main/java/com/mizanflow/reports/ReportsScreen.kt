@@ -48,7 +48,6 @@ fun ReportsScreen(viewModel: ReportsViewModel, modifier: Modifier = Modifier) {
     val state by viewModel.uiState.collectAsState()
     var showBudgetDialog by remember { mutableStateOf(false) }
     var editingBudget by remember { mutableStateOf<MonthlyBudgetProgress?>(null) }
-    var budgetError by remember { mutableStateOf<String?>(null) }
 
     when (val current = state) {
         ReportsUiState.Loading -> Column(modifier.fillMaxSize().padding(24.dp)) { CircularProgressIndicator() }
@@ -84,7 +83,6 @@ fun ReportsScreen(viewModel: ReportsViewModel, modifier: Modifier = Modifier) {
                     Button(
                         onClick = {
                             editingBudget = null
-                            budgetError = null
                             showBudgetDialog = true
                         },
                         enabled = report.availableExpenseCategories.isNotEmpty() && report.availableCurrencies.isNotEmpty()
@@ -153,15 +151,18 @@ fun ReportsScreen(viewModel: ReportsViewModel, modifier: Modifier = Modifier) {
                 BudgetDialog(
                     report = report,
                     existing = editingBudget,
-                    externalError = budgetError,
                     onDismiss = { showBudgetDialog = false; editingBudget = null },
-                    onSave = { categoryId, currencyCode, amount ->
+                    onSave = { categoryId, currencyCode, amount, onError, onSuccess ->
                         viewModel.saveBudget(
                             categoryId = categoryId,
                             currencyCode = currencyCode,
                             amount = amount,
-                            onError = { budgetError = it },
-                            onSuccess = { showBudgetDialog = false; editingBudget = null; budgetError = null }
+                            onError = onError,
+                            onSuccess = {
+                                onSuccess()
+                                showBudgetDialog = false
+                                editingBudget = null
+                            }
                         )
                     }
                 )
@@ -217,9 +218,8 @@ private fun BudgetCard(
 private fun BudgetDialog(
     report: MonthlyReport,
     existing: MonthlyBudgetProgress?,
-    externalError: String?,
     onDismiss: () -> Unit,
-    onSave: (String, String, String) -> Unit
+    onSave: (String, String, String, (String) -> Unit, () -> Unit) -> Unit
 ) {
     val categories = report.availableExpenseCategories
     val selectedCategory = categories.firstOrNull { it.id == existing?.categoryId }
@@ -279,9 +279,7 @@ private fun BudgetDialog(
                     singleLine = true,
                     enabled = !saving
                 )
-                if (externalError != null || localError != null) {
-                    Text(externalError ?: localError.orEmpty(), color = MaterialTheme.colorScheme.error)
-                }
+                if (localError != null) Text(localError!!, color = MaterialTheme.colorScheme.error)
                 if (categories.isEmpty() && existing == null) {
                     Text(stringResource(R.string.no_expense_categories_for_budget))
                 }
@@ -296,7 +294,13 @@ private fun BudgetDialog(
                 onClick = {
                     saving = true
                     localError = null
-                    onSave(categoryId, currencyCode, amount)
+                    onSave(
+                        categoryId,
+                        currencyCode,
+                        amount,
+                        { message -> localError = message; saving = false },
+                        { saving = false; onDismiss() }
+                    )
                 }
             ) { Text(stringResource(if (saving) R.string.saving else R.string.save)) }
         },
