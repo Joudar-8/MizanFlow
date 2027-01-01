@@ -72,7 +72,7 @@
     <string name="transfer_fee">Poplatok: %1$s %2$s</string>
     <string name="internal_transfer">Interný prevod</string>
     <string name="dashboard_accounts_heading">Zostatky na účtoch</string>
-    <string name="dashboard_period_summary">Príjmy a výdavky podľa meny</string>
+    <string name="dashboard_all_time_summary">Celkové príjmy a výdavky podľa meny</string>
     <string name="dashboard_income">Príjmy</string>
     <string name="dashboard_expenses">Výdavky</string>
     <string name="dashboard_refunds">Vrátené platby</string>
