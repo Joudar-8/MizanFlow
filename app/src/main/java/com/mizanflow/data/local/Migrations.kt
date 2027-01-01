@@ -3,31 +3,39 @@ package com.mizanflow.data.local
 import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 
-/**
- * Version 1 -> 2 adds card metadata without touching existing account or transaction rows.
- */
 val MIGRATION_1_2 = object : Migration(1, 2) {
     override fun migrate(db: SupportSQLiteDatabase) {
         db.execSQL("""
             CREATE TABLE IF NOT EXISTS bank_cards (
-                id TEXT NOT NULL,
-                accountId TEXT NOT NULL,
-                displayName TEXT NOT NULL,
-                bankName TEXT,
-                cardForm TEXT NOT NULL,
-                usageType TEXT NOT NULL,
-                network TEXT NOT NULL,
-                currencyCode TEXT NOT NULL,
-                lastFour TEXT NOT NULL,
-                expiryMonth INTEGER,
-                expiryYear INTEGER,
-                status TEXT NOT NULL,
-                isArchived INTEGER NOT NULL,
-                PRIMARY KEY(id),
+                id TEXT NOT NULL, accountId TEXT NOT NULL, displayName TEXT NOT NULL,
+                bankName TEXT, cardForm TEXT NOT NULL, usageType TEXT NOT NULL,
+                network TEXT NOT NULL, currencyCode TEXT NOT NULL, lastFour TEXT NOT NULL,
+                expiryMonth INTEGER, expiryYear INTEGER, status TEXT NOT NULL,
+                isArchived INTEGER NOT NULL, PRIMARY KEY(id),
                 FOREIGN KEY(accountId) REFERENCES accounts(id) ON UPDATE NO ACTION ON DELETE NO ACTION
             )
         """.trimIndent())
         db.execSQL("CREATE INDEX IF NOT EXISTS index_bank_cards_accountId ON bank_cards(accountId)")
         db.execSQL("CREATE INDEX IF NOT EXISTS index_bank_cards_lastFour_accountId ON bank_cards(lastFour, accountId)")
+    }
+}
+
+val MIGRATION_2_3 = object : Migration(2, 3) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("""
+            CREATE TABLE IF NOT EXISTS internal_transfers (
+                id TEXT NOT NULL, sourceAccountId TEXT NOT NULL, destinationAccountId TEXT NOT NULL,
+                sourceAmount TEXT NOT NULL, destinationAmount TEXT NOT NULL,
+                sourceCurrencyCode TEXT NOT NULL, destinationCurrencyCode TEXT NOT NULL,
+                exchangeRate TEXT NOT NULL, feeAmount TEXT NOT NULL, feeCurrencyCode TEXT NOT NULL,
+                occurredAtEpochMillis INTEGER NOT NULL, description TEXT,
+                isHidden INTEGER NOT NULL, isVoided INTEGER NOT NULL, PRIMARY KEY(id),
+                FOREIGN KEY(sourceAccountId) REFERENCES accounts(id) ON UPDATE NO ACTION ON DELETE NO ACTION,
+                FOREIGN KEY(destinationAccountId) REFERENCES accounts(id) ON UPDATE NO ACTION ON DELETE NO ACTION
+            )
+        """.trimIndent())
+        db.execSQL("CREATE INDEX IF NOT EXISTS index_internal_transfers_sourceAccountId ON internal_transfers(sourceAccountId)")
+        db.execSQL("CREATE INDEX IF NOT EXISTS index_internal_transfers_destinationAccountId ON internal_transfers(destinationAccountId)")
+        db.execSQL("CREATE INDEX IF NOT EXISTS index_internal_transfers_occurredAtEpochMillis ON internal_transfers(occurredAtEpochMillis)")
     }
 }
