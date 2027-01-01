@@ -1,0 +1,187 @@
+package com.mizanflow.transactions
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExposedDropdownMenuBox
+import androidx.compose.material3.ExposedDropdownMenuDefaults
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.*
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import com.mizanflow.R
+import com.mizanflow.data.local.AccountEntity
+import com.mizanflow.data.local.TransactionEntity
+import com.mizanflow.data.local.TransactionType
+import com.mizanflow.data.local.TransferEntity
+import java.text.DateFormat
+import java.util.Date
+
+@Composable
+fun TransactionsScreen(viewModel: TransactionsViewModel, modifier: Modifier = Modifier) {
+    val transactions by viewModel.items.collectAsState()
+    val transfers by viewModel.transferItems.collectAsState()
+    val accounts by viewModel.activeAccounts.collectAsState()
+    var dialogKind by remember { mutableStateOf<String?>(null) }
+
+    LazyColumn(
+        modifier = modifier.fillMaxSize().padding(horizontal = 18.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp)
+    ) {
+        item {
+            Column(Modifier.fillMaxWidth().padding(top = 18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text(stringResource(R.string.activity_title), style = MaterialTheme.typography.headlineSmall)
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Button(onClick = { dialogKind = "INCOME" }, enabled = accounts.isNotEmpty()) { Text(stringResource(R.string.add_income)) }
+                    Button(onClick = { dialogKind = "EXPENSE" }, enabled = accounts.isNotEmpty()) { Text(stringResource(R.string.add_expense)) }
+                }
+                OutlinedButton(onClick = { dialogKind = "TRANSFER" }, enabled = accounts.size >= 2) {
+                    Text(stringResource(R.string.add_internal_transfer))
+                }
+                if (accounts.isEmpty()) Text(stringResource(R.string.transaction_need_account))
+            }
+        }
+        item { Text(stringResource(R.string.recent_transactions), style = MaterialTheme.typography.titleMedium) }
+        if (transactions.isEmpty()) item { Text(stringResource(R.string.no_transactions)) }
+        items(transactions, key = { it.id }) { item -> TransactionCard(item, accounts) }
+        item { Text(stringResource(R.string.internal_transfers), style = MaterialTheme.typography.titleMedium) }
+        if (transfers.isEmpty()) item { Text(stringResource(R.string.no_transfers)) }
+        items(transfers, key = { "transfer-${it.id}" }) { item -> TransferCard(item, accounts) }
+    }
+
+    dialogKind?.let { kind ->
+        TransactionEntryDialog(
+            kind = kind,
+            accounts = accounts,
+            onDismiss = { dialogKind = null },
+            onSave = { account, destination, amount, destinationAmount, rate, fee, description, onError ->
+                if (kind == "TRANSFER") {
+                    if (account == null || destination == null) onError("Choose source and destination accounts.")
+                    else viewModel.addTransfer(account, destination, amount, destinationAmount, rate, fee, description, onError)
+                } else {
+                    if (account == null) onError("Choose an account.")
+                    else viewModel.addIncomeOrExpense(
+                        account,
+                        if (kind == "INCOME") TransactionType.INCOME else TransactionType.EXPENSE,
+                        amount,
+                        description,
+                        onError
+                    )
+                }
+            }
+        )
+    }
+}
+
+@Composable
+private fun TransactionCard(item: TransactionEntity, accounts: List<AccountEntity>) {
+    val account = accounts.firstOrNull { it.id == item.accountId }
+    Card(Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Text(item.description?.takeIf { it.isNotBlank() } ?: item.transactionType.name.replace('_', ' '), style = MaterialTheme.typography.titleMedium)
+            Text("${item.transactionType.name} · ${item.amount} ${item.currencyCode}")
+            Text(account?.name ?: stringResource(R.string.account_unavailable), style = MaterialTheme.typography.bodySmall)
+            Text(DateFormat.getDateTimeInstance().format(Date(item.occurredAtEpochMillis)), style = MaterialTheme.typography.bodySmall)
+        }
+    }
+}
+
+@Composable
+private fun TransferCard(item: TransferEntity, accounts: List<AccountEntity>) {
+    val source = accounts.firstOrNull { it.id == item.sourceAccountId }?.name ?: "—"
+    val destination = accounts.firstOrNull { it.id == item.destinationAccountId }?.name ?: "—"
+    Card(Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Text(item.description?.takeIf { it.isNotBlank() } ?: stringResource(R.string.internal_transfer), style = MaterialTheme.typography.titleMedium)
+            Text("${item.sourceAmount} ${item.sourceCurrencyCode} → ${item.destinationAmount} ${item.destinationCurrencyCode}")
+            Text("$source → $destination", style = MaterialTheme.typography.bodySmall)
+            if (item.feeAmount.toBigDecimalOrNull()?.signum() == 1) Text(stringResource(R.string.transfer_fee, item.feeAmount, item.feeCurrencyCode))
+            Text(DateFormat.getDateTimeInstance().format(Date(item.occurredAtEpochMillis)), style = MaterialTheme.typography.bodySmall)
+        }
+    }
+}
+
+@Composable
+private fun TransactionEntryDialog(
+    kind: String,
+    accounts: List<AccountEntity>,
+    onDismiss: () -> Unit,
+    onSave: (AccountEntity?, AccountEntity?, String, String, String, String, String?, (String) -> Unit) -> Unit
+) {
+    var accountId by remember(kind, accounts) { mutableStateOf(accounts.firstOrNull()?.id.orEmpty()) }
+    var destinationId by remember(kind, accounts) { mutableStateOf(accounts.getOrNull(1)?.id.orEmpty()) }
+    var amount by remember(kind) { mutableStateOf("") }
+    var destinationAmount by remember(kind) { mutableStateOf("") }
+    var rate by remember(kind) { mutableStateOf("1") }
+    var fee by remember(kind) { mutableStateOf("0") }
+    var description by remember(kind) { mutableStateOf("") }
+    var error by remember(kind) { mutableStateOf<String?>(null) }
+    val source = accounts.firstOrNull { it.id == accountId }
+    val destination = accounts.firstOrNull { it.id == destinationId }
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = {
+            Text(when (kind) {
+                "INCOME" -> stringResource(R.string.add_income)
+                "EXPENSE" -> stringResource(R.string.add_expense)
+                else -> stringResource(R.string.add_internal_transfer)
+            })
+        },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(7.dp)) {
+                AccountPicker(stringResource(R.string.account_label), accountId, accounts, { accountId = it })
+                if (kind == "TRANSFER") AccountPicker(stringResource(R.string.destination_account), destinationId, accounts.filter { it.id != accountId }, { destinationId = it })
+                OutlinedTextField(amount, { amount = it }, label = { Text(if (kind == "TRANSFER") stringResource(R.string.amount_sent) else stringResource(R.string.amount)) }, singleLine = true)
+                if (kind == "TRANSFER") {
+                    OutlinedTextField(destinationAmount, { destinationAmount = it }, label = { Text(stringResource(R.string.amount_received)) }, singleLine = true)
+                    OutlinedTextField(rate, { rate = it }, label = { Text(stringResource(R.string.exchange_rate)) }, singleLine = true)
+                    OutlinedTextField(fee, { fee = it }, label = { Text(stringResource(R.string.transfer_fee_amount)) }, singleLine = true)
+                    Text(stringResource(R.string.transfer_currency_note), style = MaterialTheme.typography.bodySmall)
+                }
+                OutlinedTextField(description, { description = it }, label = { Text(stringResource(R.string.description_optional)) }, singleLine = true)
+                if (error != null) Text(error!!, color = MaterialTheme.colorScheme.error)
+            }
+        },
+        confirmButton = {
+            Button(onClick = {
+                onSave(source, destination, amount, destinationAmount, rate, fee, description) { error = it }
+                if (error == null) onDismiss()
+            }, enabled = source != null && (kind != "TRANSFER" || destination != null)) { Text(stringResource(R.string.save)) }
+        },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } }
+    )
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun AccountPicker(label: String, selectedId: String, accounts: List<AccountEntity>, onSelected: (String) -> Unit) {
+    var expanded by remember { mutableStateOf(false) }
+    val selected = accounts.firstOrNull { it.id == selectedId }?.let { "${it.name} · ${it.currencyCode}" }.orEmpty()
+    ExposedDropdownMenuBox(expanded = expanded, onExpandedChange = { expanded = it }) {
+        OutlinedTextField(selected, {}, readOnly = true, label = { Text(label) }, trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded) }, modifier = Modifier.menuAnchor())
+        ExposedDropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+            accounts.forEach { account ->
+                DropdownMenuItem(
+                    text = { Text("${account.name} · ${account.currencyCode}") },
+                    onClick = { onSelected(account.id); expanded = false }
+                )
+            }
+        }
+    }
+}
