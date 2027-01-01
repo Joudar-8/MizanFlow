@@ -10,6 +10,7 @@ import com.mizanflow.data.local.TransactionEntity
 import com.mizanflow.data.local.TransactionType
 import com.mizanflow.data.local.TransferEntity
 import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -28,6 +29,11 @@ class TransactionsViewModel(
         transfers.observe().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
     val activeAccounts: StateFlow<List<AccountEntity>> =
         accounts.observeActive().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+    /** Active accounts plus the original archived account, so historical rows remain editable. */
+    val allAccountsForEditing: StateFlow<List<AccountEntity>> =
+        combine(accounts.observeActive(), accounts.observeArchived()) { active, archived ->
+            (active + archived).distinctBy { it.id }
+        }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
     fun hideTransaction(id: String) = viewModelScope.launch { transactions.setHidden(id, true) }
     fun restoreTransaction(id: String) = viewModelScope.launch { transactions.setHidden(id, false) }
@@ -65,6 +71,14 @@ class TransactionsViewModel(
             original.transactionType != TransactionType.EXPENSE
         ) {
             onError("Only income and expense transactions can be edited here.")
+            return
+        }
+        if (account.currencyCode != original.currencyCode) {
+            onError("The account currency cannot be changed while editing a transaction.")
+            return
+        }
+        if (account.isArchived && account.id != original.accountId) {
+            onError("A transaction can only remain on its original archived account.")
             return
         }
         TransactionInputValidator.validateAmount(amount, account.currencyCode)?.let {
