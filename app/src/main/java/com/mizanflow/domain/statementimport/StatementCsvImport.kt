@@ -334,9 +334,11 @@ object StatementImportPreviewEngine {
             type.name,
             amount.stripTrailingZeros().toPlainString(),
             identity
-        ).joinToString("|")
+        ).joinToString("") { value -> "${value.length}:$value" }
         val digest = MessageDigest.getInstance("SHA-256")
             .digest(canonical.toByteArray(StandardCharsets.UTF_8))
-        return digest.joinToString("") { "%02x".format(it) }
+        return digest.joinToString("") { byte ->
+            (byte.toInt() and 0xff).toString(16).padStart(2, '0')
+        }
     }
 }
