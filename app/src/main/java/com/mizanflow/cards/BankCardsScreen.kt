@@ -95,7 +95,10 @@ fun BankCardsScreen(viewModel: BankCardsViewModel, modifier: Modifier = Modifier
             onSave = { accountId, name, bank, form, usage, network, currency, lastFour, month, year ->
                 val validation = BankCardInputValidator.validate(name, form, usage, network, currency, lastFour, month, year)
                 if (validation != null) error = validation
-                else { viewModel.save(editing, accountId, name, bank, form, usage, network, currency, lastFour, month, year,\n                        onError = { error = it },\n                        onSuccess = { showForm = false }\n                    ) }
+                else { viewModel.save(editing, accountId, name, bank, form, usage, network, currency, lastFour, month, year,
+                        onError = { error = it },
+                        onSuccess = { showForm = false }
+                    ) }
             }
         )
     }
