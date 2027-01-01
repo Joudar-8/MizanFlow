@@ -48,7 +48,20 @@ class TransactionRepository(private val dao: TransactionDao) {
                 "An expense with recorded refunds cannot change its amount, account, or currency."
             }
         }
-        dao.update(transaction)
+        require(
+            dao.update(
+                id = transaction.id,
+                accountId = transaction.accountId,
+                amount = transaction.amount,
+                currencyCode = transaction.currencyCode,
+                occurredAtEpochMillis = transaction.occurredAtEpochMillis,
+                description = transaction.description,
+                isExcludedFromTotals = transaction.isExcludedFromTotals,
+                isHidden = transaction.isHidden,
+                merchantName = transaction.merchantName,
+                categoryId = transaction.categoryId
+            ) == 1
+        ) { "This transaction can no longer be edited through the general workflow." }
     }
 
     suspend fun setHidden(id: String, hidden: Boolean) = dao.setHidden(id, hidden)
@@ -57,6 +70,9 @@ class TransactionRepository(private val dao: TransactionDao) {
         val transaction = requireNotNull(dao.findById(id)) { "Transaction not found." }
         require(transaction.transferId == null) {
             "Transfer fees are managed by their owning transfer and cannot be changed independently."
+        }
+        require(transaction.statementImportEntryId == null) {
+            "Imported transactions can only be removed from totals by reversing their statement batch."
         }
         require(transaction.transactionType != TransactionType.ADJUSTMENT) {
             "Balance adjustments cannot be excluded from the ledger. Reverse them with an audit reason instead."
