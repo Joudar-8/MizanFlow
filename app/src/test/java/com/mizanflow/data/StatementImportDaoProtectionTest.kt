@@ -42,7 +42,21 @@ class StatementImportDaoProtectionTest {
         )
         val imported = database.transactionDao().observeTransactions().first().single()
 
-        assertEquals(0, database.transactionDao().update(imported.copy(description = "Tampered")))
+        assertEquals(
+            0,
+            database.transactionDao().update(
+                id = imported.id,
+                accountId = imported.accountId,
+                amount = imported.amount,
+                currencyCode = imported.currencyCode,
+                occurredAtEpochMillis = imported.occurredAtEpochMillis,
+                description = "Tampered",
+                isExcludedFromTotals = imported.isExcludedFromTotals,
+                isHidden = imported.isHidden,
+                merchantName = imported.merchantName,
+                categoryId = imported.categoryId
+            )
+        )
         assertEquals(0, database.transactionDao().setExcluded(imported.id, true))
         assertEquals(0, database.transactionDao().setCategory(imported.id, "new-category"))
 
