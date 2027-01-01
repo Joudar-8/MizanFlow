@@ -12,8 +12,16 @@ class TransactionRepository(private val dao: TransactionDao) {
     fun observeHidden(): Flow<List<TransactionEntity>> = dao.observeHiddenTransactions()
 
     suspend fun add(transaction: TransactionEntity) = dao.insert(transaction)
-    suspend fun edit(transaction: TransactionEntity) = dao.update(transaction)
+
+    /** Only independent income/expense rows can be edited. */
+    suspend fun edit(transaction: TransactionEntity) {
+        require(transaction.transferId == null) { "Transfer-owned fees cannot be edited independently." }
+        dao.update(transaction)
+    }
+
     suspend fun setHidden(id: String, hidden: Boolean) = dao.setHidden(id, hidden)
     suspend fun setExcluded(id: String, excluded: Boolean) = dao.setExcluded(id, excluded)
-    suspend fun delete(id: String) = dao.delete(id)
+
+    /** Returns false when the row is owned by a transfer and cannot be deleted independently. */
+    suspend fun delete(id: String): Boolean = dao.deleteIndependent(id) > 0
 }
