@@ -44,10 +44,10 @@ class ReportsViewModel(
         }
     }
 
-    fun deleteBudget(id: String, onError: (String) -> Unit = {}) {
+    fun deleteBudget(id: String, onError: (String) -> Unit = {}, onSuccess: () -> Unit = {}) {
         viewModelScope.launch {
             runCatching { budgets.delete(id) }
-                .onSuccess { deleted -> if (!deleted) onError("This budget no longer exists.") }
+                .onSuccess { deleted -> if (deleted) onSuccess() else onError("This budget no longer exists.") }
                 .onFailure { onError(it.message ?: "Could not delete this budget.") }
         }
     }
