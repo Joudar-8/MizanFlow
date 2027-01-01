@@ -262,4 +262,10 @@
     <string name="dashboard_no_balances">Add an account to see your balance here.</string>
     <string name="current_balance">Current balance: %1$s %2$s</string>
     <string name="balance_unavailable">Current balance unavailable</string>
+    <string name="view_all_activity">View all</string>
+    <string name="transaction_type_income">Income</string>
+    <string name="transaction_type_expense">Expense</string>
+    <string name="transaction_type_refund">Refund</string>
+    <string name="transaction_type_adjustment">Adjustment</string>
+    <string name="transfer_fee_label">Transfer fee</string>
 </resources>
