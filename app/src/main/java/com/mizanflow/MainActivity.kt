@@ -4,8 +4,6 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.viewModels
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
@@ -13,7 +11,6 @@ import androidx.compose.material.icons.filled.AccountBalanceWallet
 import androidx.compose.material.icons.filled.BarChart
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.CreditCard
-import androidx.compose.material.icons.filled.MoreHoriz
 import androidx.compose.material.icons.filled.ReceiptLong
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
@@ -26,7 +23,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -88,8 +84,7 @@ private enum class AppDestination(
     ACCOUNTS(R.string.nav_accounts, Icons.Filled.AccountBalanceWallet),
     ACTIVITY(R.string.nav_activity, Icons.Filled.ReceiptLong),
     CARDS(R.string.nav_cards, Icons.Filled.CreditCard),
-    REPORTS(R.string.nav_reports, Icons.Filled.BarChart),
-    MORE(R.string.nav_more, Icons.Filled.MoreHoriz)
+    REPORTS(R.string.nav_reports, Icons.Filled.BarChart)
 }
 
 @Composable
@@ -110,7 +105,7 @@ private fun MizanFlowApp(
             Scaffold(
                 bottomBar = {
                     NavigationBar {
-                        AppDestination.entries.filter { it != AppDestination.CARDS }.forEach { destination ->
+                        AppDestination.entries.forEach { destination ->
                             NavigationBarItem(
                                 selected = selectedDestination == destination,
                                 onClick = { selectedDestination = destination },
@@ -139,36 +134,9 @@ private fun MizanFlowApp(
                     )
                     AppDestination.ACTIVITY -> TransactionsScreen(transactionsViewModel, Modifier.padding(innerPadding))
                     AppDestination.REPORTS -> ReportsScreen(reportsViewModel, Modifier.padding(innerPadding))
-                    AppDestination.MORE -> EmptySectionScreen(
-                        title = stringResource(R.string.nav_more),
-                        description = stringResource(R.string.more_placeholder),
-                        contentPadding = innerPadding
-                    )
                 }
             }
         }
     }
 }
 
-@Composable
-private fun EmptySectionScreen(
-    title: String,
-    description: String,
-    contentPadding: androidx.compose.foundation.layout.PaddingValues
-) {
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(contentPadding)
-            .padding(24.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center
-    ) {
-        Text(title, style = MaterialTheme.typography.titleLarge)
-        Text(
-            text = description,
-            modifier = Modifier.padding(top = 8.dp),
-            style = MaterialTheme.typography.bodyMedium
-        )
-    }
-}
