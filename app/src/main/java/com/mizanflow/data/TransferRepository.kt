@@ -15,9 +15,15 @@ class TransferRepository(private val database: FinanceDatabase) {
     /** Transfer record and any fee expense are committed atomically. */
     suspend fun create(transfer: TransferEntity) {
         database.withTransaction {
+            val source = database.accountDao().findById(transfer.sourceAccountId)
+                ?: throw IllegalArgumentException("Source account does not exist.")
+            val destination = database.accountDao().findById(transfer.destinationAccountId)
+                ?: throw IllegalArgumentException("Destination account does not exist.")
+            TransferPersistenceValidator.validate(transfer, source, destination)
+
             database.transferDao().insert(transfer)
-            val fee = transfer.feeAmount.toBigDecimalOrNull()
-            if (fee != null && fee.signum() > 0) {
+            val fee = transfer.feeAmount.toBigDecimal()
+            if (fee.signum() > 0) {
                 database.transactionDao().insert(
                     TransactionEntity(
                         id = "transfer-fee-${transfer.id}",
