@@ -236,4 +236,19 @@
     <string name="previous">Previous</string>
     <string name="next">Next</string>
     <string name="statement_preview_page">Rows %1$d–%2$d of %3$d</string>
+
+    <string name="statement_import_history">Imported statement history</string>
+    <string name="statement_hide_history">Hide import history</string>
+    <string name="statement_no_import_batches">No statement imports yet.</string>
+    <string name="statement_unknown_source">Bank statement</string>
+    <string name="unknown_account">Unknown account</string>
+    <string name="statement_status_active">Active import</string>
+    <string name="statement_status_reversed">Reversed</string>
+    <string name="statement_reverse_batch">Reverse this batch</string>
+    <string name="statement_reverse_title">Reverse statement import</string>
+    <string name="statement_reverse_warning">This will reverse every transaction imported in this batch. The audit history will remain. Expenses with active refunds must be handled first.</string>
+    <string name="statement_reverse_reason">Reason for reversal (required)</string>
+    <string name="statement_reverse_confirm">Reverse import</string>
+    <string name="statement_reversal_reason_saved">Reason: %1$s</string>
+
 </resources>
