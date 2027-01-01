@@ -9,6 +9,8 @@ import kotlinx.coroutines.flow.Flow
 
 class TransferRepository(private val database: FinanceDatabase) {
     fun observe(): Flow<List<TransferEntity>> = database.transferDao().observeTransfers()
+    fun observeHidden(): Flow<List<TransferEntity>> = database.transferDao().observeHiddenTransfers()
+    fun observeVoided(): Flow<List<TransferEntity>> = database.transferDao().observeVoidedTransfers()
 
     /** Transfer record and any fee expense are committed atomically. */
     suspend fun create(transfer: TransferEntity) {
@@ -32,12 +34,17 @@ class TransferRepository(private val database: FinanceDatabase) {
         }
     }
 
-    suspend fun setHidden(id: String, hidden: Boolean) = database.transferDao().setHidden(id, hidden)
+    suspend fun setHidden(id: String, hidden: Boolean): Boolean =
+        database.transferDao().setHidden(id, hidden) == 1
 
-    suspend fun void(id: String) {
-        database.withTransaction {
-            database.transferDao().markVoided(id)
+    /** Voiding reverses the ledger effect and excludes the linked fee in one DB transaction. */
+    suspend fun void(id: String): Boolean = database.withTransaction {
+        val updated = database.transferDao().markVoided(id)
+        if (updated != 1) {
+            false
+        } else {
             database.transactionDao().setExcluded("transfer-fee-$id", true)
+            true
         }
     }
 }
