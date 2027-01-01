@@ -143,14 +143,14 @@ data class StatementImportOptions(
     val decimalConvention: StatementDecimalConvention
 )
 
-enum class StatementTransactionType { INCOME, EXPENSE }
+enum class StatementStatementTransactionType { INCOME, EXPENSE }
 
 enum class StatementRowStatus { READY, DUPLICATE, INVALID }
 
 data class StatementPreviewRow(
     val rowNumber: Int,
     val status: StatementRowStatus,
-    val transactionType: StatementTransactionType? = null,
+    val transactionType: StatementStatementTransactionType? = null,
     val amount: BigDecimal? = null,
     val occurredAtEpochMillis: Long? = null,
     val description: String? = null,
@@ -247,14 +247,14 @@ object StatementImportPreviewEngine {
         mapping: StatementColumnMapping,
         convention: StatementDecimalConvention,
         currencyCode: String
-    ): Pair<StatementTransactionType, BigDecimal> {
+    ): Pair<StatementStatementTransactionType, BigDecimal> {
         val amountColumn = mapping.amountColumn
-        val type: TransactionType
+        val type: StatementTransactionType
         val amount: BigDecimal
         if (amountColumn != null) {
             val parsed = parseDecimal(cell(row, amountColumn), convention)
             require(parsed.signum() != 0) { "Amount must not be zero." }
-            type = if (parsed.signum() > 0) StatementTransactionType.INCOME else StatementTransactionType.EXPENSE
+            type = if (parsed.signum() > 0) StatementStatementTransactionType.INCOME else StatementStatementTransactionType.EXPENSE
             amount = parsed.abs()
         } else {
             val debit = mapping.debitColumn?.let { parseOptionalDecimal(cell(row, it), convention) } ?: BigDecimal.ZERO
@@ -262,7 +262,7 @@ object StatementImportPreviewEngine {
             require(debit.signum() >= 0 && credit.signum() >= 0) { "Debit and credit values must not be negative." }
             require(debit.signum() == 0 || credit.signum() == 0) { "A row cannot contain both a debit and a credit amount." }
             require(debit.signum() != 0 || credit.signum() != 0) { "Debit or credit amount is required." }
-            type = if (debit.signum() > 0) TransactionType.EXPENSE else TransactionType.INCOME
+            type = if (debit.signum() > 0) StatementTransactionType.EXPENSE else StatementTransactionType.INCOME
             amount = if (debit.signum() > 0) debit else credit
         }
         val scale = amount.stripTrailingZeros().scale().coerceAtLeast(0)
@@ -292,7 +292,6 @@ object StatementImportPreviewEngine {
         }
         val decimal = if (convention == StatementDecimalConvention.DOT_DECIMAL) '.' else ','
         val grouping = if (decimal == '.') ',' else '.'
-        val groupingPattern = Regex(Regex.escape(grouping.toString()) + "\\d{3}")
         val valid = Regex(
             "^[+-]?(?:\\d+|\\d{1,3}(?:" + Regex.escape(grouping.toString()) + "\\d{3})+)(?:" +
                 Regex.escape(decimal.toString()) + "\\d+)?$"
@@ -311,7 +310,7 @@ object StatementImportPreviewEngine {
         accountId: String,
         currencyCode: String,
         occurredAtEpochMillis: Long,
-        type: TransactionType,
+        type: StatementTransactionType,
         amount: BigDecimal,
         reference: String?,
         description: String?
