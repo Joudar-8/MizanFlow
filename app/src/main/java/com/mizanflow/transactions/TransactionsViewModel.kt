@@ -73,12 +73,14 @@ class TransactionsViewModel(
             onError("Only income and expense transactions can be edited here.")
             return
         }
-        if (account.currencyCode != original.currencyCode) {
-            onError("The account currency cannot be changed while editing a transaction.")
-            return
-        }
-        if (account.isArchived && account.id != original.accountId) {
-            onError("A transaction can only remain on its original archived account.")
+        TransactionEditValidator.validateAccountSelection(
+            originalAccountId = original.accountId,
+            originalCurrencyCode = original.currencyCode,
+            selectedAccountId = account.id,
+            selectedCurrencyCode = account.currencyCode,
+            selectedAccountIsArchived = account.isArchived
+        )?.let {
+            onError(it)
             return
         }
         TransactionInputValidator.validateAmount(amount, account.currencyCode)?.let {
