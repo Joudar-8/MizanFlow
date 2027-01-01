@@ -75,6 +75,9 @@ class StatementImportRepository(private val database: FinanceDatabase) {
         require(allowDuplicateRowNumbers.all { it in selectedRowNumbers }) {
             "Only selected rows can be explicitly approved as duplicates."
         }
+        require(allowDuplicateRowNumbers.all { rowNumber ->
+            preview.rows.firstOrNull { it.rowNumber == rowNumber }?.status == StatementRowStatus.DUPLICATE
+        }) { "Only rows flagged as possible duplicates can be explicitly approved." }
         require(selectedRowNumbers.isNotEmpty()) { "Select at least one row to import." }
 
         val account = requireNotNull(database.accountDao().findById(accountId)) {
@@ -188,6 +191,9 @@ class StatementImportRepository(private val database: FinanceDatabase) {
             }
         }
 
+        require(imported > 0) {
+            "No new transactions were imported. Review the selected rows; possible duplicates need explicit approval."
+        }
         StatementImportCommitResult(batch, imported, duplicates, invalid, skipped)
     }
 
