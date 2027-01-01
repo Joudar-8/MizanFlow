@@ -44,14 +44,16 @@ class StatementImportRepositoryTest {
         assertEquals(1, first.skippedCount)
         assertEquals(1, database.transactionDao().observeTransactions().first().size)
 
-        val second = repository.commit(
-            accountId = "bank",
-            preview = preview(row(2, "fp-1")),
-            selectedRowNumbers = setOf(2)
-        )
-        assertEquals(0, second.importedCount)
-        assertEquals(1, second.duplicateCount)
+        val duplicateOnly = runCatching {
+            repository.commit(
+                accountId = "bank",
+                preview = preview(row(2, "fp-1")),
+                selectedRowNumbers = setOf(2)
+            )
+        }
+        assertTrue(duplicateOnly.isFailure)
         assertEquals(1, database.transactionDao().observeTransactions().first().size)
+        assertEquals(1, database.statementImportBatchDao().observeAll().first().size)
     }
 
     @Test
