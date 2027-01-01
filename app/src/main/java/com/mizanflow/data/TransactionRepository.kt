@@ -12,8 +12,8 @@ class TransactionRepository(private val dao: TransactionDao) {
         require(transaction.transactionType == TransactionType.INCOME || transaction.transactionType == TransactionType.EXPENSE) {
             "Refunds must be created through the linked refund workflow."
         }
-        require(transaction.originalTransactionId == null && !transaction.isVoided) {
-            "Only the refund workflow may create linked or voided financial events."
+        require(transaction.transferId == null && transaction.originalTransactionId == null && !transaction.isVoided) {
+            "Linked, transfer-owned, or voided financial events must use their dedicated workflow."
         }
         dao.insert(transaction)
     }
@@ -24,6 +24,14 @@ class TransactionRepository(private val dao: TransactionDao) {
             "Only income and expense transactions can be edited here."
         }
         val original = requireNotNull(dao.findById(transaction.id)) { "Transaction not found." }
+        require(original.transferId == null) { "Transfer-owned fees cannot be edited independently." }
+        require(transaction.transactionType == original.transactionType) {
+            "A transaction's financial type cannot be changed after creation."
+        }
+        require(transaction.originalTransactionId == original.originalTransactionId &&
+            transaction.isVoided == original.isVoided) {
+            "Refund linkage and reversal state cannot be edited directly."
+        }
         val refunds = dao.findAllRefundsForOriginal(original.id)
         if (refunds.isNotEmpty()) {
             require(transaction.amount.toBigDecimal().compareTo(original.amount.toBigDecimal()) == 0 &&
