@@ -11,6 +11,12 @@ class FinanceTypeConverters {
         TransactionType.valueOf(value)
 
     @TypeConverter
+    fun fromAdjustmentDirection(value: AdjustmentDirection?): String? = value?.name
+
+    @TypeConverter
+    fun toAdjustmentDirection(value: String?): AdjustmentDirection? = value?.let(AdjustmentDirection::valueOf)
+
+    @TypeConverter
     fun fromCategoryType(value: CategoryType): String = value.name
 
     @TypeConverter
