@@ -39,6 +39,7 @@ import com.mizanflow.domain.reports.MonthlyBudgetProgress
 import com.mizanflow.domain.reports.MonthlyReport
 import java.math.BigDecimal
 import java.math.RoundingMode
+import androidx.compose.ui.platform.LocalConfiguration
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 
@@ -57,6 +58,7 @@ fun ReportsScreen(viewModel: ReportsViewModel, modifier: Modifier = Modifier) {
         }
         is ReportsUiState.Ready -> {
             val report = current.report
+            val reportLocale = LocalConfiguration.current.locales[0] ?: Locale.getDefault()
             LazyColumn(
                 modifier = modifier.fillMaxSize(),
                 contentPadding = androidx.compose.foundation.layout.PaddingValues(16.dp),
@@ -71,7 +73,7 @@ fun ReportsScreen(viewModel: ReportsViewModel, modifier: Modifier = Modifier) {
                             Icon(Icons.Filled.ChevronLeft, contentDescription = stringResource(R.string.previous_month))
                         }
                         Text(
-                            report.month.format(DateTimeFormatter.ofPattern("MMMM yyyy", Locale.getDefault())),
+                            report.month.format(DateTimeFormatter.ofPattern("MMMM yyyy", reportLocale)),
                             style = MaterialTheme.typography.titleLarge,
                             modifier = Modifier.padding(top = 12.dp)
                         )
@@ -372,5 +374,8 @@ private fun categoryDisplayName(name: String, nameKey: String?): String = when (
     else -> name
 }
 
-private fun formatAmount(amount: BigDecimal, currency: String): String =
-    "${amount.stripTrailingZeros().toPlainString()} $currency"
+@Composable
+private fun formatAmount(amount: BigDecimal, currency: String): String {
+    val locale = LocalConfiguration.current.locales[0] ?: Locale.getDefault()
+    return formatReportAmount(amount, currency, locale)
+}
