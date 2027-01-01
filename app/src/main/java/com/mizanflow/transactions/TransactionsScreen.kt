@@ -146,7 +146,7 @@ fun TransactionsScreen(viewModel: TransactionsViewModel, modifier: Modifier = Mo
         TransactionEditDialog(
             transaction = target,
             accounts = editableAccounts,
-            categories = categories.filter { !it.isArchived && it.type == (if (target.transactionType == TransactionType.INCOME) CategoryType.INCOME else CategoryType.EXPENSE) },
+            categories = categories.filter { it.type == (if (target.transactionType == TransactionType.INCOME) CategoryType.INCOME else CategoryType.EXPENSE) && (!it.isArchived || it.id == target.categoryId) },
             onDismiss = { editTarget = null },
             onSave = { account, amount, description, merchantName, categoryId, onError, onSuccess ->
                 if (account == null) onError("Choose an account.")
