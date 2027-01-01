@@ -260,4 +260,6 @@
     <string name="statement_date_unsupported">تعذّر التعرّف على هذه التواريخ. اختر التنسيق الظاهر في كشف حساب البنك.</string>
     <string name="dashboard_total_balance">إجمالي الأرصدة</string>
     <string name="dashboard_no_balances">أضف حساباً لعرض رصيدك هنا.</string>
+    <string name="current_balance">الرصيد الحالي: %1$s %2$s</string>
+    <string name="balance_unavailable">الرصيد الحالي غير متاح</string>
 </resources>
