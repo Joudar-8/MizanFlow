@@ -26,5 +26,9 @@ object BankCardInputValidator {
         return null
     }
 
+    fun validateLinkedAccountCurrency(cardCurrency: String, accountCurrency: String): String? =
+        if (cardCurrency == accountCurrency) null
+        else "The card currency must match its linked account currency."
+
     fun status(value: String): String = value.takeIf { it in statuses } ?: "ACTIVE"
 }
