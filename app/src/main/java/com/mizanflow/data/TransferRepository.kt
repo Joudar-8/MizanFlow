@@ -24,7 +24,8 @@ class TransferRepository(private val database: FinanceDatabase) {
                         amount = transfer.feeAmount,
                         currencyCode = transfer.feeCurrencyCode,
                         occurredAtEpochMillis = transfer.occurredAtEpochMillis,
-                        description = transfer.description?.let { "Transfer fee: $it" } ?: "Transfer fee"
+                        description = transfer.description?.let { "Transfer fee: $it" } ?: "Transfer fee",
+                        transferId = transfer.id
                     )
                 )
             }
@@ -32,6 +33,7 @@ class TransferRepository(private val database: FinanceDatabase) {
     }
 
     suspend fun setHidden(id: String, hidden: Boolean) = database.transferDao().setHidden(id, hidden)
+
     suspend fun void(id: String) {
         database.withTransaction {
             database.transferDao().markVoided(id)
