@@ -70,4 +70,5 @@
     <string name="transfer_currency_note">Prevod nie je príjem ani výdavok. Ako výdavok sa zaznamená iba poplatok. Pri rôznych menách zadajte prijatú sumu a použitý kurz.</string>
     <string name="description_optional">Popis (voliteľné)</string>
     <string name="transfer_fee">Poplatok: %1$s %2$s</string>
+    <string name="internal_transfer">Interný prevod</string>
 </resources>
