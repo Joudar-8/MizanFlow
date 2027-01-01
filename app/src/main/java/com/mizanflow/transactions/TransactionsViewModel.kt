@@ -317,7 +317,7 @@ class TransactionsViewModel(
         onError: (String) -> Unit,
         onSuccess: () -> Unit = {}
     ) {
-        if (source.accountType == "Cash" || cashAccount.accountType != "Cash") {
+        if (source.accountType.equals("Cash", ignoreCase = true) || !cashAccount.accountType.equals("Cash", ignoreCase = true)) {
             onError("Choose a non-cash source account and a Cash destination account.")
             return
         }
