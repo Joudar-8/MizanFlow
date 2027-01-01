@@ -128,7 +128,7 @@ class RefundRepositoryTest {
         seedExpense()
         val refundRepository = RefundRepository(database)
         val refund = refundRepository.createRefund("expense-1", "source", "20")
-        val transactionRepository = TransactionRepository(database)
+        val transactionRepository = TransactionRepository(database.transactionDao())
 
         assertFalse(transactionRepository.delete("expense-1"))
         assertFalse(transactionRepository.delete(refund.id))
