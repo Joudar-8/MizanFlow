@@ -1,5 +1,6 @@
 package com.mizanflow.data.local
 
+import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.Index
 import androidx.room.PrimaryKey
@@ -30,7 +31,7 @@ data class TransactionEntity(
     /** Excluded records do not affect ledger balances or financial totals. */
     val isExcludedFromTotals: Boolean = false,
     /** Hidden records stay in the ledger but are omitted from the normal activity list. */
-    val isHidden: Boolean = false,
+    @ColumnInfo(defaultValue = "0") val isHidden: Boolean = false,
     /** Non-null only for expense rows generated and owned by an internal transfer. */
     val transferId: String? = null,
     /** Merchant identity is separate from the user-facing transaction description. */
@@ -40,7 +41,7 @@ data class TransactionEntity(
     /** Required for REFUND rows; points to the original EXPENSE row. */
     val originalTransactionId: String? = null,
     /** Voided financial events remain stored for audit but no longer affect the ledger. */
-    val isVoided: Boolean = false,
+    @ColumnInfo(defaultValue = "0") val isVoided: Boolean = false,
     val voidedAtEpochMillis: Long? = null,
     val voidReason: String? = null
 )
