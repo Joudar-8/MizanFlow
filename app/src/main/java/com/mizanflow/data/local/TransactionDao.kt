@@ -19,6 +19,12 @@ interface TransactionDao {
     @Query("SELECT * FROM transactions WHERE isHidden = 1 ORDER BY occurredAtEpochMillis DESC")
     fun observeHiddenTransactions(): Flow<List<TransactionEntity>>
 
+    @Query("SELECT * FROM transactions WHERE id = :id LIMIT 1")
+    suspend fun findById(id: String): TransactionEntity?
+
+    @Query("UPDATE transactions SET categoryId = :categoryId WHERE id = :id AND transferId IS NULL")
+    suspend fun setCategory(id: String, categoryId: String): Int
+
     @Query("UPDATE transactions SET isExcludedFromTotals = :excluded WHERE id = :id")
     suspend fun setExcluded(id: String, excluded: Boolean)
 
@@ -30,6 +36,14 @@ interface TransactionDao {
 
     @Query("DELETE FROM transactions WHERE id = :id AND transferId IS NULL")
     suspend fun deleteIndependent(id: String): Int
+
+    @Query("""
+        SELECT COUNT(*) FROM transactions
+        WHERE merchantName = :merchantName COLLATE NOCASE
+          AND transactionType = :transactionType
+          AND transferId IS NULL
+    """)
+    suspend fun countMerchantTransactions(merchantName: String, transactionType: TransactionType): Int
 
     @Query("""
         UPDATE transactions

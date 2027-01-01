@@ -44,10 +44,33 @@ class CategoryRepository(
     suspend fun restore(id: String) {
         val category = requireNotNull(categoryDao.findById(id)) { "Category not found." }
         val duplicate = categoryDao.findByName(category.type, category.name)
-        require(duplicate == null || duplicate.id == category.id || duplicate.isArchived) {
-            "An active category with this name already exists."
+        require(duplicate == null || duplicate.id == category.id) {
+            "Another category already uses this name. Rename it before restoring."
         }
         categoryDao.setArchived(id, false)
+    }
+
+    suspend fun assignToTransaction(transactionId: String, categoryId: String) {
+        val transaction = requireNotNull(transactionDao.findById(transactionId)) { "Transaction not found." }
+        require(transaction.transferId == null) { "Transfer fee rows cannot be categorized independently." }
+        val category = requireNotNull(categoryDao.findById(categoryId)) { "Category not found." }
+        CategoryRules.validateMerchantRecategorization(
+            merchantName = transaction.merchantName ?: "transaction",
+            transactionType = transaction.transactionType,
+            category = category
+        )?.let { throw IllegalArgumentException(it) }
+        transactionDao.setCategory(transactionId, categoryId)
+    }
+
+    suspend fun previewMerchantRecategorization(
+        merchantName: String,
+        transactionType: TransactionType,
+        categoryId: String
+    ): Int {
+        val category = requireNotNull(categoryDao.findById(categoryId)) { "Category not found." }
+        CategoryRules.validateMerchantRecategorization(merchantName, transactionType, category)
+            ?.let { throw IllegalArgumentException(it) }
+        return transactionDao.countMerchantTransactions(merchantName.trim(), transactionType)
     }
 
     suspend fun recategorizeMerchant(
