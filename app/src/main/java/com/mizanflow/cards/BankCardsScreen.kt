@@ -35,7 +35,8 @@ private val networks = listOf("VISA", "MASTERCARD", "OTHER")
 fun BankCardsScreen(viewModel: BankCardsViewModel, modifier: Modifier = Modifier) {
     val cards by viewModel.activeCards.collectAsState()
     val archived by viewModel.archivedCards.collectAsState()
-    val accounts by viewModel.activeAccounts.collectAsState()\n    val allAccounts by viewModel.allAccounts.collectAsState()
+    val accounts by viewModel.activeAccounts.collectAsState()
+    val allAccounts by viewModel.allAccounts.collectAsState()
     var editing by remember { mutableStateOf<BankCardEntity?>(null) }
     var showForm by remember { mutableStateOf(false) }
     var showArchived by remember { mutableStateOf(false) }
