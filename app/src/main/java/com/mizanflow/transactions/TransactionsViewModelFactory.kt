@@ -19,7 +19,7 @@ class TransactionsViewModelFactory(
     override fun <T : ViewModel> create(modelClass: Class<T>): T {
         if (modelClass.isAssignableFrom(TransactionsViewModel::class.java)) {
             return TransactionsViewModel(
-                TransactionRepository(database.transactionDao()),
+                TransactionRepository(database.transactionDao(), database.accountDao()),
                 TransferRepository(database),
                 accounts,
                 CategoryRepository(database.categoryDao(), database.transactionDao()),
