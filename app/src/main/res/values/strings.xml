@@ -258,4 +258,6 @@
     <string name="statement_date_auto">Automatic detection</string>
     <string name="statement_date_ambiguous">The dates could mean more than one format (%1$s). Please choose the format used by your bank.</string>
     <string name="statement_date_unsupported">We could not recognise these dates. Choose the date format shown on your bank statement.</string>
+    <string name="dashboard_total_balance">Total balance</string>
+    <string name="dashboard_no_balances">Add an account to see your balance here.</string>
 </resources>
