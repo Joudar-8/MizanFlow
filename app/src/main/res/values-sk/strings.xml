@@ -262,4 +262,10 @@
     <string name="dashboard_no_balances">Pridajte účet a zobrazí sa tu jeho zostatok.</string>
     <string name="current_balance">Aktuálny zostatok: %1$s %2$s</string>
     <string name="balance_unavailable">Aktuálny zostatok nie je dostupný</string>
+    <string name="view_all_activity">Zobraziť všetko</string>
+    <string name="transaction_type_income">Príjem</string>
+    <string name="transaction_type_expense">Výdavok</string>
+    <string name="transaction_type_refund">Vrátenie platby</string>
+    <string name="transaction_type_adjustment">Úprava zostatku</string>
+    <string name="transfer_fee_label">Poplatok za prevod</string>
 </resources>
