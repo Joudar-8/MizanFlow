@@ -21,6 +21,12 @@ class TransactionInputValidatorTest {
     @Test fun rejectsFeeInDifferentCurrencyFromSourceForCurrentImplementation() {
         assertNotNull(TransactionInputValidator.validateTransfer("a", "b", "100", "108", "EUR", "USD", "1.08", "1.5", "USD"))
     }
+    @Test fun rejectsExchangeRateThatDoesNotMatchReceivedAmount() {
+        assertNotNull(TransactionInputValidator.validateTransfer("a", "b", "100", "110", "EUR", "USD", "1.08", "0", "EUR"))
+    }
+    @Test fun sameCurrencyTransferCannotUseDifferentRate() {
+        assertNotNull(TransactionInputValidator.validateTransfer("a", "b", "100", "100", "EUR", "EUR", "1.1", "0", "EUR"))
+    }
     @Test fun sameCurrencyTransferCannotChangeAmount() {
         assertNotNull(TransactionInputValidator.validateTransfer("a", "b", "100", "99", "EUR", "EUR", "1", "0", "EUR"))
     }
