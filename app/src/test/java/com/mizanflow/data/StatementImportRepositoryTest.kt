@@ -135,6 +135,8 @@ class StatementImportRepositoryTest {
         rows = rows.toList(),
         readyCount = rows.count { it.status == StatementRowStatus.READY },
         duplicateCount = rows.count { it.status == StatementRowStatus.DUPLICATE },
-        invalidCount = rows.count { it.status == StatementRowStatus.INVALID }
+        invalidCount = rows.count { it.status == StatementRowStatus.INVALID },
+        accountId = "bank",
+        currencyCode = "EUR"
     )
 }
