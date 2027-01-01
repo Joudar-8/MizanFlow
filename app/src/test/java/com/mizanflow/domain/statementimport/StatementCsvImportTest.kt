@@ -125,6 +125,20 @@ class StatementCsvImportTest {
     }
 
     @Test
+    fun duplicateFingerprintDoesNotDependOnDeviceTimezone() {
+        val table = StatementCsvParser.parse("Date,Amount,Reference\\n2027-01-01,-10.00,TX-9\\n")
+        val mapping = StatementColumnMapping(0, amountColumn = 1, referenceColumn = 2)
+        val options = StatementImportOptions("uuuu-MM-dd", StatementDecimalConvention.DOT_DECIMAL)
+        val utc = StatementImportPreviewEngine.preview(table, mapping, options, "bank", "EUR", ZoneId.of("UTC"))
+        val slovakia = StatementImportPreviewEngine.preview(
+            table, mapping, options, "bank", "EUR", ZoneId.of("Europe/Bratislava")
+        )
+
+        assertEquals(utc.rows.single().fingerprint, slovakia.rows.single().fingerprint)
+        assertTrue(utc.rows.single().occurredAtEpochMillis != slovakia.rows.single().occurredAtEpochMillis)
+    }
+
+    @Test
     fun ambiguousOrIncorrectDateFormatIsNotGuessed() {
         val table = StatementCsvParser.parse("Date,Amount\n01/02/2027,10.00\n")
         val preview = StatementImportPreviewEngine.preview(
