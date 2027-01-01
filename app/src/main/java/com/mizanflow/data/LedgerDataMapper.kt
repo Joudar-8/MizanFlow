@@ -5,6 +5,7 @@ import com.mizanflow.data.local.TransactionEntity
 import com.mizanflow.data.local.TransactionType
 import com.mizanflow.data.local.TransferEntity
 import com.mizanflow.domain.ledger.LedgerAccount
+import com.mizanflow.domain.ledger.LedgerAdjustmentDirection
 import com.mizanflow.domain.ledger.LedgerEngine
 import com.mizanflow.domain.ledger.LedgerResult
 import com.mizanflow.domain.ledger.LedgerTransaction
@@ -38,7 +39,13 @@ object LedgerDataMapper {
                 amount = decimal(transaction.amount, "amount for transaction ${transaction.id}"),
                 currencyCode = transaction.currencyCode,
                 isExcludedFromTotals = transaction.isExcludedFromTotals,
-                isVoided = transaction.isVoided
+                isVoided = transaction.isVoided,
+                adjustmentDirection = transaction.adjustmentDirection?.let {
+                    when (it) {
+                        com.mizanflow.data.local.AdjustmentDirection.CREDIT -> LedgerAdjustmentDirection.CREDIT
+                        com.mizanflow.data.local.AdjustmentDirection.DEBIT -> LedgerAdjustmentDirection.DEBIT
+                    }
+                }
             )
         }
 

@@ -3,10 +3,12 @@ package com.mizanflow.transactions
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.mizanflow.data.AccountRepository
+import com.mizanflow.data.AdjustmentRepository
 import com.mizanflow.data.RefundRepository
 import com.mizanflow.data.TransactionRepository
 import com.mizanflow.data.TransferRepository
 import com.mizanflow.data.local.AccountEntity
+import com.mizanflow.data.local.AdjustmentDirection
 import com.mizanflow.data.local.CategoryEntity
 import com.mizanflow.data.local.CategoryRepository
 import com.mizanflow.data.local.CategoryType
@@ -25,7 +27,8 @@ class TransactionsViewModel(
     private val transfers: TransferRepository,
     accounts: AccountRepository,
     private val categoriesRepository: CategoryRepository,
-    private val refunds: RefundRepository
+    private val refunds: RefundRepository,
+    private val adjustments: AdjustmentRepository
 ) : ViewModel() {
     val items: StateFlow<List<TransactionEntity>> =
         transactions.observe().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
@@ -231,6 +234,40 @@ class TransactionsViewModel(
                     if (updated) onSuccess() else onError("This refund was already reversed.")
                 }
                 .onFailure { onError(it.message ?: "Could not reverse the refund.") }
+        }
+    }
+
+
+    fun addAdjustment(
+        account: AccountEntity,
+        amount: String,
+        direction: AdjustmentDirection,
+        reason: String,
+        description: String?,
+        onError: (String) -> Unit,
+        onSuccess: () -> Unit = {}
+    ) {
+        TransactionInputValidator.validateAmount(amount, account.currencyCode)?.let { onError(it); return }
+        viewModelScope.launch {
+            runCatching {
+                adjustments.create(account.id, amount, direction, reason, description)
+            }.onSuccess { onSuccess() }
+                .onFailure { onError(it.message ?: "Could not save the adjustment.") }
+        }
+    }
+
+    fun voidAdjustment(
+        adjustmentId: String,
+        reason: String,
+        onError: (String) -> Unit = {},
+        onSuccess: () -> Unit = {}
+    ) {
+        viewModelScope.launch {
+            runCatching { adjustments.void(adjustmentId, reason) }
+                .onSuccess { updated ->
+                    if (updated) onSuccess() else onError("This adjustment was already reversed.")
+                }
+                .onFailure { onError(it.message ?: "Could not reverse the adjustment.") }
         }
     }
 

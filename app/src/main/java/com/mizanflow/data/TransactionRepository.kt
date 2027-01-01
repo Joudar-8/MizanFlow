@@ -48,6 +48,9 @@ class TransactionRepository(private val dao: TransactionDao) {
     suspend fun setExcluded(id: String, excluded: Boolean) {
         if (excluded) {
             val transaction = dao.findById(id)
+            require(transaction?.transactionType != TransactionType.ADJUSTMENT) {
+                "Balance adjustments cannot be excluded from the ledger. Reverse them with an audit reason instead."
+            }
             if (transaction?.transactionType == TransactionType.EXPENSE &&
                 dao.findActiveRefundsForOriginal(id).isNotEmpty()
             ) {

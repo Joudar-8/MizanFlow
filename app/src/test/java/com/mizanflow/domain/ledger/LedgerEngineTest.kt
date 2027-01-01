@@ -128,6 +128,28 @@ class LedgerEngineTest {
         }
     }
 
+
+    @Test
+    fun explicitAdjustmentDirectionChangesBalanceWithoutChangingIncomeOrExpenseTotals() {
+        val result = LedgerEngine.calculate(
+            listOf(account("a", opening = "10")),
+            listOf(
+                LedgerTransaction(
+                    "credit", "a", TransactionKind.ADJUSTMENT, amount("5"), "EUR",
+                    adjustmentDirection = LedgerAdjustmentDirection.CREDIT
+                ),
+                LedgerTransaction(
+                    "debit", "a", TransactionKind.ADJUSTMENT, amount("2"), "EUR",
+                    adjustmentDirection = LedgerAdjustmentDirection.DEBIT
+                )
+            ),
+            emptyList()
+        )
+
+        assertDecimal("13", result.balancesByAccountId.getValue("a"))
+        assertEquals(emptyMap<String, CurrencyTotals>(), result.totalsByCurrency)
+    }
+
     @Test
     fun ordinaryTransactionCannotBeInternalTransfer() {
         assertThrows(IllegalArgumentException::class.java) {
