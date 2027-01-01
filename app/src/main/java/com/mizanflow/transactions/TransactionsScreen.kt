@@ -35,9 +35,12 @@ import java.util.Date
 @Composable
 fun TransactionsScreen(viewModel: TransactionsViewModel, modifier: Modifier = Modifier) {
     val transactions by viewModel.items.collectAsState()
+    val hiddenTransactions by viewModel.hiddenItems.collectAsState()
     val transfers by viewModel.transferItems.collectAsState()
     val accounts by viewModel.activeAccounts.collectAsState()
     var dialogKind by remember { mutableStateOf<String?>(null) }
+    var showArchive by remember { mutableStateOf(false) }
+    var deleteTarget by remember { mutableStateOf<TransactionEntity?>(null) }
 
     LazyColumn(
         modifier = modifier.fillMaxSize().padding(horizontal = 18.dp),
@@ -53,15 +56,42 @@ fun TransactionsScreen(viewModel: TransactionsViewModel, modifier: Modifier = Mo
                 OutlinedButton(onClick = { dialogKind = "TRANSFER" }, enabled = accounts.size >= 2) {
                     Text(stringResource(R.string.add_internal_transfer))
                 }
+                OutlinedButton(onClick = { showArchive = !showArchive }) {
+                    Text(stringResource(if (showArchive) R.string.hide_hidden_transactions else R.string.show_hidden_transactions))
+                }
                 if (accounts.isEmpty()) Text(stringResource(R.string.transaction_need_account))
             }
         }
-        item { Text(stringResource(R.string.recent_transactions), style = MaterialTheme.typography.titleMedium) }
-        if (transactions.isEmpty()) item { Text(stringResource(R.string.no_transactions)) }
-        items(transactions, key = { it.id }) { item -> TransactionCard(item, accounts) }
-        item { Text(stringResource(R.string.internal_transfers), style = MaterialTheme.typography.titleMedium) }
-        if (transfers.isEmpty()) item { Text(stringResource(R.string.no_transfers)) }
-        items(transfers, key = { "transfer-${it.id}" }) { item -> TransferCard(item, accounts) }
+        if (showArchive) {
+            item { Text(stringResource(R.string.hidden_transactions), style = MaterialTheme.typography.titleMedium) }
+            if (hiddenTransactions.isEmpty()) item { Text(stringResource(R.string.no_hidden_transactions)) }
+            items(hiddenTransactions, key = { "hidden-${it.id}" }) { item ->
+                TransactionCard(
+                    item = item,
+                    accounts = accounts,
+                    hidden = true,
+                    onHide = { viewModel.restoreTransaction(item.id) },
+                    onExclude = { viewModel.setExcluded(item.id, !item.isExcludedFromTotals) },
+                    onDelete = { deleteTarget = item }
+                )
+            }
+        } else {
+            item { Text(stringResource(R.string.recent_transactions), style = MaterialTheme.typography.titleMedium) }
+            if (transactions.isEmpty()) item { Text(stringResource(R.string.no_transactions)) }
+            items(transactions, key = { it.id }) { item ->
+                TransactionCard(
+                    item = item,
+                    accounts = accounts,
+                    hidden = false,
+                    onHide = { viewModel.hideTransaction(item.id) },
+                    onExclude = { viewModel.setExcluded(item.id, !item.isExcludedFromTotals) },
+                    onDelete = { deleteTarget = item }
+                )
+            }
+            item { Text(stringResource(R.string.internal_transfers), style = MaterialTheme.typography.titleMedium) }
+            if (transfers.isEmpty()) item { Text(stringResource(R.string.no_transfers)) }
+            items(transfers, key = { "transfer-${it.id}" }) { item -> TransferCard(item, accounts) }
+        }
     }
 
     dialogKind?.let { kind ->
@@ -69,10 +99,10 @@ fun TransactionsScreen(viewModel: TransactionsViewModel, modifier: Modifier = Mo
             kind = kind,
             accounts = accounts,
             onDismiss = { dialogKind = null },
-            onSave = { account, destination, amount, destinationAmount, rate, fee, description, onError ->
+            onSave = { account, destination, amount, destinationAmount, rate, fee, description, onError, onSuccess ->
                 if (kind == "TRANSFER") {
                     if (account == null || destination == null) onError("Choose source and destination accounts.")
-                    else viewModel.addTransfer(account, destination, amount, destinationAmount, rate, fee, description, onError)
+                    else viewModel.addTransfer(account, destination, amount, destinationAmount, rate, fee, description, onError, onSuccess)
                 } else {
                     if (account == null) onError("Choose an account.")
                     else viewModel.addIncomeOrExpense(
@@ -80,23 +110,72 @@ fun TransactionsScreen(viewModel: TransactionsViewModel, modifier: Modifier = Mo
                         if (kind == "INCOME") TransactionType.INCOME else TransactionType.EXPENSE,
                         amount,
                         description,
-                        onError
+                        onError,
+                        onSuccess
                     )
                 }
+            }
+        )
+    }
+
+    deleteTarget?.let { target ->
+        val isTransferFee = target.id.startsWith("transfer-fee-")
+        AlertDialog(
+            onDismissRequest = { deleteTarget = null },
+            title = { Text(stringResource(R.string.delete_transaction_title)) },
+            text = {
+                Text(stringResource(if (isTransferFee) R.string.transfer_fee_delete_blocked else R.string.delete_transaction_confirmation))
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        if (!isTransferFee) viewModel.deleteTransaction(target.id)
+                        deleteTarget = null
+                    },
+                    enabled = !isTransferFee
+                ) { Text(stringResource(R.string.delete)) }
+            },
+            dismissButton = {
+                TextButton(onClick = { deleteTarget = null }) { Text(stringResource(R.string.cancel)) }
             }
         )
     }
 }
 
 @Composable
-private fun TransactionCard(item: TransactionEntity, accounts: List<AccountEntity>) {
+private fun TransactionCard(
+    item: TransactionEntity,
+    accounts: List<AccountEntity>,
+    hidden: Boolean,
+    onHide: () -> Unit,
+    onExclude: () -> Unit,
+    onDelete: () -> Unit
+) {
     val account = accounts.firstOrNull { it.id == item.accountId }
+    val isTransferFee = item.id.startsWith("transfer-fee-")
     Card(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(item.description?.takeIf { it.isNotBlank() } ?: item.transactionType.name.replace('_', ' '), style = MaterialTheme.typography.titleMedium)
             Text("${item.transactionType.name} · ${item.amount} ${item.currencyCode}")
             Text(account?.name ?: stringResource(R.string.account_unavailable), style = MaterialTheme.typography.bodySmall)
             Text(DateFormat.getDateTimeInstance().format(Date(item.occurredAtEpochMillis)), style = MaterialTheme.typography.bodySmall)
+            if (item.isExcludedFromTotals) {
+                Text(stringResource(R.string.excluded_from_totals), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                TextButton(onClick = onHide) {
+                    Text(stringResource(if (hidden) R.string.restore else R.string.hide))
+                }
+                TextButton(onClick = onExclude) {
+                    Text(stringResource(if (item.isExcludedFromTotals) R.string.include_in_totals else R.string.exclude_from_totals))
+                }
+                TextButton(onClick = onDelete, enabled = !isTransferFee) {
+                    Text(stringResource(R.string.delete))
+                }
+            }
+            if (isTransferFee) {
+                Text(stringResource(R.string.transfer_fee_delete_blocked), style = MaterialTheme.typography.bodySmall)
+            }
         }
     }
 }
@@ -121,7 +200,7 @@ private fun TransactionEntryDialog(
     kind: String,
     accounts: List<AccountEntity>,
     onDismiss: () -> Unit,
-    onSave: (AccountEntity?, AccountEntity?, String, String, String, String, String?, (String) -> Unit) -> Unit
+    onSave: (AccountEntity?, AccountEntity?, String, String, String, String, String?, (String) -> Unit, () -> Unit) -> Unit
 ) {
     var accountId by remember(kind, accounts) { mutableStateOf(accounts.firstOrNull()?.id.orEmpty()) }
     var destinationId by remember(kind, accounts) { mutableStateOf(accounts.getOrNull(1)?.id.orEmpty()) }
@@ -131,6 +210,7 @@ private fun TransactionEntryDialog(
     var fee by remember(kind) { mutableStateOf("0") }
     var description by remember(kind) { mutableStateOf("") }
     var error by remember(kind) { mutableStateOf<String?>(null) }
+    var saving by remember(kind) { mutableStateOf(false) }
     val source = accounts.firstOrNull { it.id == accountId }
     val destination = accounts.firstOrNull { it.id == destinationId }
 
@@ -160,11 +240,19 @@ private fun TransactionEntryDialog(
         },
         confirmButton = {
             Button(onClick = {
-                onSave(source, destination, amount, destinationAmount, rate, fee, description) { error = it }
-                if (error == null) onDismiss()
-            }, enabled = source != null && (kind != "TRANSFER" || destination != null)) { Text(stringResource(R.string.save)) }
+                if (saving) return@Button
+                error = null
+                saving = true
+                onSave(
+                    source, destination, amount, destinationAmount, rate, fee, description,
+                    { message -> error = message; saving = false },
+                    { saving = false; onDismiss() }
+                )
+            }, enabled = !saving && source != null && (kind != "TRANSFER" || destination != null)) {
+                Text(stringResource(if (saving) R.string.saving else R.string.save))
+            }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } }
+        dismissButton = { TextButton(onClick = onDismiss, enabled = !saving) { Text(stringResource(R.string.cancel)) } }
     )
 }
 

@@ -78,4 +78,19 @@
     <string name="dashboard_refunds">Refunds</string>
     <string name="dashboard_net_expenses">Net expenses after refunds</string>
     <string name="dashboard_load_error">We could not calculate your balances. Check your account and transaction data.</string>
+
+    <string name="show_hidden_transactions">Show hidden transactions</string>
+    <string name="hide_hidden_transactions">Hide hidden transactions</string>
+    <string name="hidden_transactions">Hidden transactions</string>
+    <string name="no_hidden_transactions">No hidden transactions.</string>
+    <string name="hide">Hide</string>
+    <string name="excluded_from_totals">Excluded from balances and totals</string>
+    <string name="include_in_totals">Include in totals</string>
+    <string name="exclude_from_totals">Exclude from totals</string>
+    <string name="delete">Delete</string>
+    <string name="delete_transaction_title">Delete transaction?</string>
+    <string name="delete_transaction_confirmation">This permanently deletes the transaction. This action cannot be undone.</string>
+    <string name="transfer_fee_delete_blocked">This fee is linked to an internal transfer and cannot be deleted separately.</string>
+
+    <string name="saving">Saving…</string>
 </resources>

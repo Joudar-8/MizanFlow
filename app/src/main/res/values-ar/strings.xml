@@ -78,4 +78,19 @@
     <string name="dashboard_refunds">المبالغ المستردة</string>
     <string name="dashboard_net_expenses">صافي المصروفات بعد الاسترداد</string>
     <string name="dashboard_load_error">تعذر احتساب أرصدتك. تحقق من بيانات الحسابات والمعاملات.</string>
+
+    <string name="show_hidden_transactions">عرض المعاملات المخفية</string>
+    <string name="hide_hidden_transactions">إخفاء المعاملات المخفية</string>
+    <string name="hidden_transactions">المعاملات المخفية</string>
+    <string name="no_hidden_transactions">لا توجد معاملات مخفية.</string>
+    <string name="hide">إخفاء</string>
+    <string name="excluded_from_totals">مستبعدة من الأرصدة والإجماليات</string>
+    <string name="include_in_totals">إدراج في الإجماليات</string>
+    <string name="exclude_from_totals">استبعاد من الإجماليات</string>
+    <string name="delete">حذف</string>
+    <string name="delete_transaction_title">حذف المعاملة؟</string>
+    <string name="delete_transaction_confirmation">سيؤدي هذا إلى حذف المعاملة نهائياً. لا يمكن التراجع عن هذا الإجراء.</string>
+    <string name="transfer_fee_delete_blocked">هذه الرسوم مرتبطة بتحويل داخلي ولا يمكن حذفها بشكل منفصل.</string>
+
+    <string name="saving">جارٍ الحفظ…</string>
 </resources>
