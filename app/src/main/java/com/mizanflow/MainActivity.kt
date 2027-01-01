@@ -132,7 +132,11 @@ private fun MizanFlowApp(
                         modifier = Modifier.padding(innerPadding),
                         onViewCards = { selectedDestination = AppDestination.CARDS }
                     )
-                    AppDestination.CARDS -> BankCardsScreen(bankCardsViewModel, Modifier.padding(innerPadding))
+                    AppDestination.CARDS -> BankCardsScreen(
+                        viewModel = bankCardsViewModel,
+                        modifier = Modifier.padding(innerPadding),
+                        onBack = { selectedDestination = AppDestination.ACCOUNTS }
+                    )
                     AppDestination.ACTIVITY -> TransactionsScreen(transactionsViewModel, Modifier.padding(innerPadding))
                     AppDestination.REPORTS -> ReportsScreen(reportsViewModel, Modifier.padding(innerPadding))
                     AppDestination.MORE -> EmptySectionScreen(
