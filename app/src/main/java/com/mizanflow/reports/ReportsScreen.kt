@@ -82,7 +82,7 @@ fun ReportsScreen(viewModel: ReportsViewModel, modifier: Modifier = Modifier) {
                         Card(Modifier.fillMaxWidth()) {
                             Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                                    Text(categoryDisplayName(item.categoryName, item.categoryNameKey), style = MaterialTheme.typography.titleSmall)
+                                    Text(if (item.categoryId == null) stringResource(R.string.uncategorised) else categoryDisplayName(item.categoryName, item.categoryNameKey), style = MaterialTheme.typography.titleSmall)
                                     Text(formatAmount(item.netSpend, item.currencyCode), style = MaterialTheme.typography.titleSmall)
                                 }
                                 Text(
