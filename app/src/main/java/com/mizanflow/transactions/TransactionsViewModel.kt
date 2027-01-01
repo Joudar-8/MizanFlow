@@ -10,6 +10,7 @@ import com.mizanflow.data.local.TransactionEntity
 import com.mizanflow.data.local.TransactionType
 import com.mizanflow.data.local.TransferEntity
 import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -28,6 +29,11 @@ class TransactionsViewModel(
         transfers.observe().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
     val activeAccounts: StateFlow<List<AccountEntity>> =
         accounts.observeActive().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+    /** Active accounts plus the original archived account, so historical rows remain editable. */
+    val allAccountsForEditing: StateFlow<List<AccountEntity>> =
+        combine(accounts.observeActive(), accounts.observeArchived()) { active, archived ->
+            (active + archived).distinctBy { it.id }
+        }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
     fun hideTransaction(id: String) = viewModelScope.launch { transactions.setHidden(id, true) }
     fun restoreTransaction(id: String) = viewModelScope.launch { transactions.setHidden(id, false) }
@@ -40,13 +46,59 @@ class TransactionsViewModel(
      * parent transfer. They must not be deleted independently.
      */
     fun deleteTransaction(id: String, onError: (String) -> Unit = {}) {
-        if (id.startsWith("transfer-fee-")) {
-            onError("Transfer fees are linked to their transfer and cannot be deleted separately.")
+        viewModelScope.launch {
+            runCatching { transactions.delete(id) }
+                .onSuccess { deleted ->
+                    if (!deleted) onError("Transfer fees are linked to their transfer and cannot be deleted separately.")
+                }
+                .onFailure { onError("Could not delete the transaction.") }
+        }
+    }
+
+    fun editTransaction(
+        original: TransactionEntity,
+        account: AccountEntity,
+        amount: String,
+        description: String?,
+        onError: (String) -> Unit,
+        onSuccess: () -> Unit
+    ) {
+        if (original.transferId != null) {
+            onError("Transfer fees cannot be edited independently.")
+            return
+        }
+        if (original.transactionType != TransactionType.INCOME &&
+            original.transactionType != TransactionType.EXPENSE
+        ) {
+            onError("Only income and expense transactions can be edited here.")
+            return
+        }
+        TransactionEditValidator.validateAccountSelection(
+            originalAccountId = original.accountId,
+            originalCurrencyCode = original.currencyCode,
+            selectedAccountId = account.id,
+            selectedCurrencyCode = account.currencyCode,
+            selectedAccountIsArchived = account.isArchived
+        )?.let {
+            onError(it)
+            return
+        }
+        TransactionInputValidator.validateAmount(amount, account.currencyCode)?.let {
+            onError(it)
             return
         }
         viewModelScope.launch {
-            runCatching { transactions.delete(id) }
-                .onFailure { onError("Could not delete the transaction.") }
+            runCatching {
+                transactions.edit(
+                    original.copy(
+                        accountId = account.id,
+                        amount = amount.trim().toBigDecimal().stripTrailingZeros().toPlainString(),
+                        currencyCode = account.currencyCode,
+                        description = description?.trim()?.takeIf(String::isNotEmpty)
+                    )
+                )
+            }.onSuccess { onSuccess() }
+                .onFailure { onError("Could not update the transaction.") }
         }
     }
 

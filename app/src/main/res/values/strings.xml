@@ -92,5 +92,6 @@
     <string name="delete_transaction_confirmation">This permanently deletes the transaction. This action cannot be undone.</string>
     <string name="transfer_fee_delete_blocked">This fee is linked to an internal transfer and cannot be deleted separately.</string>
 
+    <string name="edit_transaction">Edit transaction</string>
     <string name="saving">Saving…</string>
 </resources>
