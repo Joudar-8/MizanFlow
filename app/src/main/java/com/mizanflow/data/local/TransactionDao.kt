@@ -31,6 +31,19 @@ interface TransactionDao {
     @Query("DELETE FROM transactions WHERE id = :id AND transferId IS NULL")
     suspend fun deleteIndependent(id: String): Int
 
+    @Query("""
+        UPDATE transactions
+        SET categoryId = :categoryId
+        WHERE merchantName = :merchantName COLLATE NOCASE
+          AND transactionType = :transactionType
+          AND transferId IS NULL
+    """)
+    suspend fun recategorizeMerchant(
+        merchantName: String,
+        transactionType: TransactionType,
+        categoryId: String
+    ): Int
+
     @Insert(onConflict = OnConflictStrategy.ABORT)
     suspend fun insert(transaction: TransactionEntity)
 }

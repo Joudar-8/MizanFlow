@@ -6,7 +6,13 @@ import androidx.room.PrimaryKey
 
 @Entity(
     tableName = "transactions",
-    indices = [Index("accountId"), Index("occurredAtEpochMillis"), Index("transferId")]
+    indices = [
+        Index("accountId"),
+        Index("occurredAtEpochMillis"),
+        Index("transferId"),
+        Index("categoryId"),
+        Index("merchantName")
+    ]
 )
 data class TransactionEntity(
     @PrimaryKey val id: String,
@@ -25,5 +31,9 @@ data class TransactionEntity(
     /** Hidden records stay in the ledger but are omitted from the normal activity list. */
     val isHidden: Boolean = false,
     /** Non-null only for expense rows generated and owned by an internal transfer. */
-    val transferId: String? = null
+    val transferId: String? = null,
+    /** Merchant identity is separate from the user-facing transaction description. */
+    val merchantName: String? = null,
+    /** Null is valid for legacy or uncategorized transactions. */
+    val categoryId: String? = null
 )

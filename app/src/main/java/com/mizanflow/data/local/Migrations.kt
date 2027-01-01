@@ -64,3 +64,27 @@ val MIGRATION_4_5 = object : Migration(4, 5) {
         db.execSQL("CREATE INDEX IF NOT EXISTS index_transactions_transferId ON transactions(transferId)")
     }
 }
+
+/** Adds optional merchant/category metadata without changing historical balances. */
+val MIGRATION_5_6 = object : Migration(5, 6) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("ALTER TABLE transactions ADD COLUMN merchantName TEXT")
+        db.execSQL("ALTER TABLE transactions ADD COLUMN categoryId TEXT")
+        db.execSQL("CREATE INDEX IF NOT EXISTS index_transactions_merchantName ON transactions(merchantName)")
+        db.execSQL("CREATE INDEX IF NOT EXISTS index_transactions_categoryId ON transactions(categoryId)")
+        db.execSQL("""
+            CREATE TABLE IF NOT EXISTS categories (
+                id TEXT NOT NULL,
+                type TEXT NOT NULL,
+                name TEXT NOT NULL,
+                nameKey TEXT,
+                isSystem INTEGER NOT NULL,
+                isArchived INTEGER NOT NULL,
+                sortOrder INTEGER NOT NULL,
+                createdAtEpochMillis INTEGER NOT NULL,
+                PRIMARY KEY(id)
+            )
+        """.trimIndent())
+        db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS index_categories_type_name ON categories(type, name)")
+    }
+}
