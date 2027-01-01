@@ -78,4 +78,18 @@
     <string name="dashboard_refunds">Vrátené platby</string>
     <string name="dashboard_net_expenses">Čisté výdavky po vrátení platieb</string>
     <string name="dashboard_load_error">Zostatky sa nepodarilo vypočítať. Skontrolujte údaje o účtoch a transakciách.</string>
+
+    <string name="show_hidden_transactions">Zobraziť skryté transakcie</string>
+    <string name="hide_hidden_transactions">Skryť skryté transakcie</string>
+    <string name="hidden_transactions">Skryté transakcie</string>
+    <string name="no_hidden_transactions">Žiadne skryté transakcie.</string>
+    <string name="hide">Skryť</string>
+    <string name="excluded_from_totals">Vylúčené zo zostatkov a súčtov</string>
+    <string name="include_in_totals">Zahrnúť do súčtov</string>
+    <string name="exclude_from_totals">Vylúčiť zo súčtov</string>
+    <string name="delete">Odstrániť</string>
+    <string name="delete_transaction_title">Odstrániť transakciu?</string>
+    <string name="delete_transaction_confirmation">Táto transakcia sa natrvalo odstráni. Túto akciu nemožno vrátiť späť.</string>
+    <string name="transfer_fee_delete_blocked">Tento poplatok je prepojený s interným prevodom a nemožno ho odstrániť samostatne.</string>
+
 </resources>
