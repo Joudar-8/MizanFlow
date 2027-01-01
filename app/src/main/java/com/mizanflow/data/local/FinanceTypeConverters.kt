@@ -17,6 +17,12 @@ class FinanceTypeConverters {
     fun toAdjustmentDirection(value: String?): AdjustmentDirection? = value?.let(AdjustmentDirection::valueOf)
 
     @TypeConverter
+    fun fromTransferPurpose(value: TransferPurpose): String = value.name
+
+    @TypeConverter
+    fun toTransferPurpose(value: String): TransferPurpose = TransferPurpose.valueOf(value)
+
+    @TypeConverter
     fun fromCategoryType(value: CategoryType): String = value.name
 
     @TypeConverter

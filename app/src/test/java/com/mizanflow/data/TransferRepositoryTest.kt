@@ -4,6 +4,7 @@ import androidx.room.Room
 import com.mizanflow.data.local.AccountEntity
 import com.mizanflow.data.local.FinanceDatabase
 import com.mizanflow.data.local.TransferEntity
+import com.mizanflow.data.local.TransferPurpose
 import java.math.BigDecimal
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
@@ -168,6 +169,61 @@ class TransferRepositoryTest {
         assertNotNull(fee)
         assertEquals(0, fee!!.amount.toBigDecimal().compareTo(BigDecimal("0.50")) )
         assertEquals("EUR", fee.currencyCode)
+    }
+
+    @Test
+    fun cashWithdrawalMovesMoneyToCashAndOnlyFeeCountsAsExpense() = runBlocking {
+        database.accountDao().insert(AccountEntity("bank", "Main bank", "Bank", "EUR", "100"))
+        database.accountDao().insert(AccountEntity("cash", "Wallet cash", "Cash", "EUR", "0"))
+        val repository = TransferRepository(database)
+        val withdrawal = transfer(feeAmount = "0.50").copy(
+            id = "cash-withdrawal-1",
+            sourceAccountId = "bank",
+            destinationAccountId = "cash",
+            purpose = TransferPurpose.CASH_WITHDRAWAL
+        )
+
+        repository.create(withdrawal)
+
+        val saved = repository.observe().first().single()
+        assertEquals(TransferPurpose.CASH_WITHDRAWAL, saved.purpose)
+        val ledger = LedgerDataMapper.calculate(
+            accounts = listOf(
+                AccountEntity("bank", "Main bank", "Bank", "EUR", "100"),
+                AccountEntity("cash", "Wallet cash", "Cash", "EUR", "0")
+            ),
+            transactions = database.transactionDao().observeTransactions().first(),
+            transfers = database.transferDao().observeTransfersForLedger().first()
+        )
+        assertEquals(0, ledger.balancesByAccountId.getValue("bank").compareTo(BigDecimal("74.50")))
+        assertEquals(0, ledger.balancesByAccountId.getValue("cash").compareTo(BigDecimal("25")))
+        assertEquals(0, ledger.totalsByCurrency.getValue("EUR").expenses.compareTo(BigDecimal("0.50")))
+        assertEquals(0, ledger.totalsByCurrency.getValue("EUR").income.compareTo(BigDecimal.ZERO))
+    }
+
+    @Test
+    fun cashWithdrawalRejectsNonCashDestinationAndCashSource() = runBlocking {
+        database.accountDao().insert(AccountEntity("bank", "Main bank", "Bank", "EUR", "100"))
+        database.accountDao().insert(AccountEntity("cash", "Wallet cash", "Cash", "EUR", "0"))
+        database.accountDao().insert(AccountEntity("savings", "Savings", "Savings", "EUR", "0"))
+        val repository = TransferRepository(database)
+
+        val wrongDestination = transfer().copy(
+            id = "wrong-destination",
+            sourceAccountId = "bank",
+            destinationAccountId = "savings",
+            purpose = TransferPurpose.CASH_WITHDRAWAL
+        )
+        val wrongSource = transfer().copy(
+            id = "wrong-source",
+            sourceAccountId = "cash",
+            destinationAccountId = "bank",
+            purpose = TransferPurpose.CASH_WITHDRAWAL
+        )
+
+        assertTrue(runCatching { repository.create(wrongDestination) }.isFailure)
+        assertTrue(runCatching { repository.create(wrongSource) }.isFailure)
+        assertTrue(repository.observe().first().isEmpty())
     }
 
     private suspend fun seedAccounts() {

@@ -15,6 +15,7 @@ import com.mizanflow.data.local.CategoryType
 import com.mizanflow.data.local.TransactionEntity
 import com.mizanflow.data.local.TransactionType
 import com.mizanflow.data.local.TransferEntity
+import com.mizanflow.data.local.TransferPurpose
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.StateFlow
@@ -304,6 +305,50 @@ class TransactionsViewModel(
                 )
             }.onSuccess { onSuccess() }
                 .onFailure { onError(it.message ?: "Could not save the transaction.") }
+        }
+    }
+
+    fun addCashWithdrawal(
+        source: AccountEntity,
+        cashAccount: AccountEntity,
+        amount: String,
+        feeAmount: String,
+        description: String?,
+        onError: (String) -> Unit,
+        onSuccess: () -> Unit = {}
+    ) {
+        if (source.accountType.equals("Cash", ignoreCase = true) || !cashAccount.accountType.equals("Cash", ignoreCase = true)) {
+            onError("Choose a non-cash source account and a Cash destination account.")
+            return
+        }
+        if (source.currencyCode != cashAccount.currencyCode) {
+            onError("Cash withdrawal accounts must use the same currency.")
+            return
+        }
+        TransactionInputValidator.validateTransfer(
+            source.id, cashAccount.id, amount, amount,
+            source.currencyCode, cashAccount.currencyCode, "1",
+            feeAmount, source.currencyCode
+        )?.let { onError(it); return }
+        val transfer = TransferEntity(
+            id = UUID.randomUUID().toString(),
+            sourceAccountId = source.id,
+            destinationAccountId = cashAccount.id,
+            sourceAmount = amount.trim().toBigDecimal().stripTrailingZeros().toPlainString(),
+            destinationAmount = amount.trim().toBigDecimal().stripTrailingZeros().toPlainString(),
+            sourceCurrencyCode = source.currencyCode,
+            destinationCurrencyCode = cashAccount.currencyCode,
+            exchangeRate = "1",
+            feeAmount = feeAmount.trim().toBigDecimal().stripTrailingZeros().toPlainString(),
+            feeCurrencyCode = source.currencyCode,
+            occurredAtEpochMillis = System.currentTimeMillis(),
+            description = description?.trim()?.takeIf(String::isNotEmpty),
+            purpose = TransferPurpose.CASH_WITHDRAWAL
+        )
+        viewModelScope.launch {
+            runCatching { transfers.create(transfer) }
+                .onSuccess { onSuccess() }
+                .onFailure { onError(it.message ?: "Could not save the cash withdrawal. No partial changes were saved.") }
         }
     }
 

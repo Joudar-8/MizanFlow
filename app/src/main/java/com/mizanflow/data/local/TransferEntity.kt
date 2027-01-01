@@ -28,5 +28,6 @@ data class TransferEntity(
     val occurredAtEpochMillis: Long,
     val description: String? = null,
     val isHidden: Boolean = false,
-    val isVoided: Boolean = false
+    val isVoided: Boolean = false,
+    val purpose: TransferPurpose = TransferPurpose.INTERNAL_TRANSFER
 )

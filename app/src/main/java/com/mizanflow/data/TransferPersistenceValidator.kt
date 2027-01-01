@@ -2,6 +2,7 @@ package com.mizanflow.data
 
 import com.mizanflow.data.local.AccountEntity
 import com.mizanflow.data.local.TransferEntity
+import com.mizanflow.data.local.TransferPurpose
 import java.math.BigDecimal
 import java.math.RoundingMode
 
@@ -18,6 +19,13 @@ internal object TransferPersistenceValidator {
         require(destination.id == transfer.destinationAccountId) { "Destination account does not match the transfer." }
         require(source.id != destination.id) { "A transfer must use two different accounts." }
         require(!source.isArchived && !destination.isArchived) { "Archived accounts cannot be used for new transfers." }
+        if (transfer.purpose == TransferPurpose.CASH_WITHDRAWAL) {
+            require(!source.accountType.equals("Cash", ignoreCase = true)) { "Choose a non-cash source account for a cash withdrawal." }
+            require(destination.accountType.equals("Cash", ignoreCase = true)) { "Cash withdrawals must go into a Cash account." }
+            require(source.currencyCode == destination.currencyCode) {
+                "Cash withdrawals must use accounts with the same currency."
+            }
+        }
         require(source.currencyCode in supportedCurrencies && destination.currencyCode in supportedCurrencies) {
             "Choose supported account currencies."
         }

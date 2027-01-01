@@ -170,4 +170,9 @@
     <string name="adjustment_reverse_confirmation">This reverses the effect of the adjustment on the account balance. The original record remains in history.</string>
     <string name="adjustment_reversed">Adjustment reversed</string>
     <string name="reversal_reason_display">Reversal reason: %1$s</string>
+    <string name="cash_withdrawal">Cash withdrawal</string>
+    <string name="cash_account">Cash account</string>
+    <string name="withdrawal_amount">Amount withdrawn</string>
+    <string name="withdrawal_fee">Withdrawal fee</string>
+    <string name="cash_withdrawal_note">The withdrawn amount moves from the selected account to the Cash account. Only the fee is recorded as an expense.</string>
 </resources>
