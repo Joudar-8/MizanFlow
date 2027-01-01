@@ -41,9 +41,16 @@ interface TransactionDao {
     @Query("UPDATE transactions SET isExcludedFromTotals = :excluded WHERE id = :id AND transferId IS NULL AND transactionType != 'ADJUSTMENT'")
     suspend fun setExcluded(id: String, excluded: Boolean): Int
 
-    /** Transfer-owned fee rows can only be excluded by the transfer cancellation workflow. */
-    @Query("UPDATE transactions SET isExcludedFromTotals = :excluded WHERE transferId = :transferId AND transactionType = 'EXPENSE'")
-    suspend fun setTransferFeeExcluded(transferId: String, excluded: Boolean): Int
+    /** A linked fee can be excluded only after its owning transfer has been marked voided. */
+    @Query("""
+        UPDATE transactions SET isExcludedFromTotals = 1
+        WHERE transferId = :transferId AND transactionType = 'EXPENSE'
+          AND EXISTS (
+              SELECT 1 FROM internal_transfers
+              WHERE internal_transfers.id = :transferId AND internal_transfers.isVoided = 1
+          )
+    """)
+    suspend fun excludeFeeForVoidedTransfer(transferId: String): Int
 
     @Query("UPDATE transactions SET isHidden = :hidden WHERE id = :id")
     suspend fun setHidden(id: String, hidden: Boolean)
