@@ -3,6 +3,7 @@ package com.mizanflow.transactions
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import com.mizanflow.data.AccountRepository
+import com.mizanflow.data.AdjustmentRepository
 import com.mizanflow.data.RefundRepository
 import com.mizanflow.data.TransactionRepository
 import com.mizanflow.data.TransferRepository
@@ -21,7 +22,8 @@ class TransactionsViewModelFactory(
                 TransferRepository(database),
                 accounts,
                 CategoryRepository(database.categoryDao(), database.transactionDao()),
-                RefundRepository(database)
+                RefundRepository(database),
+                AdjustmentRepository(database)
             ) as T
         }
         throw IllegalArgumentException("Unknown ViewModel class")

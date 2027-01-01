@@ -160,4 +160,14 @@
     <string name="refund_reversed">Vrátenie bolo stornované</string>
     <string name="refund_reverse_confirmation">Týmto sa zruší vplyv vrátenia na zostatok účtu a súhrn vrátení. Záznam zostane v histórii.</string>
     <string name="refund">Vrátenie</string>
+    <string name="add_adjustment">Úprava zostatku</string>
+    <string name="adjustment">Úprava</string>
+    <string name="adjustment_credit">Kredit (zvýšenie zostatku)</string>
+    <string name="adjustment_debit">Debet (zníženie zostatku)</string>
+    <string name="adjustment_reason">Dôvod (povinný)</string>
+    <string name="reverse_adjustment">Stornovať úpravu</string>
+    <string name="adjustment_reversal_reason">Dôvod storna úpravy</string>
+    <string name="adjustment_reverse_confirmation">Týmto sa zruší vplyv úpravy na zostatok účtu. Pôvodný záznam zostane v histórii.</string>
+    <string name="adjustment_reversed">Úprava bola stornovaná</string>
+    <string name="reversal_reason_display">Dôvod storna: %1$s</string>
 </resources>

@@ -32,6 +32,9 @@ interface TransactionDao {
     @Query("UPDATE transactions SET isVoided = 1, voidedAtEpochMillis = :voidedAt, voidReason = :reason WHERE id = :id AND transactionType = 'REFUND' AND isVoided = 0")
     suspend fun voidRefund(id: String, voidedAt: Long, reason: String): Int
 
+    @Query("UPDATE transactions SET isVoided = 1, voidedAtEpochMillis = :voidedAt, voidReason = :reason WHERE id = :id AND transactionType = 'ADJUSTMENT' AND isVoided = 0")
+    suspend fun voidAdjustment(id: String, voidedAt: Long, reason: String): Int
+
     @Query("UPDATE transactions SET categoryId = :categoryId WHERE id = :id AND transferId IS NULL")
     suspend fun setCategory(id: String, categoryId: String): Int
 
@@ -46,7 +49,7 @@ interface TransactionDao {
 
     @Query("""
         DELETE FROM transactions
-        WHERE id = :id AND transferId IS NULL AND transactionType != 'REFUND'
+        WHERE id = :id AND transferId IS NULL AND transactionType NOT IN ('REFUND', 'ADJUSTMENT')
           AND NOT EXISTS (
               SELECT 1 FROM transactions refunds
               WHERE refunds.originalTransactionId = transactions.id

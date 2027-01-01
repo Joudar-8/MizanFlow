@@ -59,6 +59,10 @@ fun TransactionsScreen(viewModel: TransactionsViewModel, modifier: Modifier = Mo
     var reverseRefundTarget by remember { mutableStateOf<TransactionEntity?>(null) }
     var refundError by remember { mutableStateOf<String?>(null) }
     var reverseRefundReason by remember { mutableStateOf("") }
+    var showAdjustmentDialog by remember { mutableStateOf(false) }
+    var reverseAdjustmentTarget by remember { mutableStateOf<TransactionEntity?>(null) }
+    var reverseAdjustmentReason by remember { mutableStateOf("") }
+    var adjustmentError by remember { mutableStateOf<String?>(null) }
 
     LazyColumn(
         modifier = modifier.fillMaxSize().padding(horizontal = 18.dp),
@@ -68,12 +72,16 @@ fun TransactionsScreen(viewModel: TransactionsViewModel, modifier: Modifier = Mo
             Column(Modifier.fillMaxWidth().padding(top = 18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text(stringResource(R.string.activity_title), style = MaterialTheme.typography.headlineSmall)
                 if (refundError != null && reverseRefundTarget == null) Text(refundError!!, color = MaterialTheme.colorScheme.error)
+                if (adjustmentError != null && reverseAdjustmentTarget == null) Text(adjustmentError!!, color = MaterialTheme.colorScheme.error)
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     Button(onClick = { dialogKind = "INCOME" }, enabled = accounts.isNotEmpty()) { Text(stringResource(R.string.add_income)) }
                     Button(onClick = { dialogKind = "EXPENSE" }, enabled = accounts.isNotEmpty()) { Text(stringResource(R.string.add_expense)) }
                 }
                 OutlinedButton(onClick = { dialogKind = "TRANSFER" }, enabled = accounts.size >= 2) {
                     Text(stringResource(R.string.add_internal_transfer))
+                }
+                OutlinedButton(onClick = { adjustmentError = null; showAdjustmentDialog = true }, enabled = accounts.isNotEmpty()) {
+                    Text(stringResource(R.string.add_adjustment))
                 }
                 OutlinedButton(onClick = { showCategoryManager = true }) {
                     Text(stringResource(R.string.manage_categories))
@@ -99,7 +107,8 @@ fun TransactionsScreen(viewModel: TransactionsViewModel, modifier: Modifier = Mo
                     categories = categories,
                     onBulkCategory = { bulkTarget = item },
                     onRefund = { refundError = null; refundTarget = item },
-                    onReverseRefund = { reverseRefundTarget = item; reverseRefundReason = ""; refundError = null }
+                    onReverseRefund = { reverseRefundTarget = item; reverseRefundReason = ""; refundError = null },
+                    onReverseAdjustment = { reverseAdjustmentTarget = item; reverseAdjustmentReason = ""; adjustmentError = null }
                 )
             }
             item { Text(stringResource(R.string.hidden_transfers), style = MaterialTheme.typography.titleMedium) }
@@ -133,7 +142,8 @@ fun TransactionsScreen(viewModel: TransactionsViewModel, modifier: Modifier = Mo
                     categories = categories,
                     onBulkCategory = { bulkTarget = item },
                     onRefund = { refundError = null; refundTarget = item },
-                    onReverseRefund = { reverseRefundTarget = item; reverseRefundReason = ""; refundError = null }
+                    onReverseRefund = { reverseRefundTarget = item; reverseRefundReason = ""; refundError = null },
+                    onReverseAdjustment = { reverseAdjustmentTarget = item; reverseAdjustmentReason = ""; adjustmentError = null }
                 )
             }
             item { Text(stringResource(R.string.internal_transfers), style = MaterialTheme.typography.titleMedium) }
@@ -252,6 +262,51 @@ fun TransactionsScreen(viewModel: TransactionsViewModel, modifier: Modifier = Mo
         )
     }
 
+    if (showAdjustmentDialog) {
+        AdjustmentEntryDialog(
+            accounts = accounts,
+            onDismiss = { showAdjustmentDialog = false },
+            onSave = { account, amount, direction, reason, description, onError, onSuccess ->
+                if (account == null) onError("Choose an account for the adjustment.")
+                else viewModel.addAdjustment(account, amount, direction, reason, description, onError, onSuccess)
+            }
+        )
+    }
+
+    reverseAdjustmentTarget?.let { target ->
+        AlertDialog(
+            onDismissRequest = { reverseAdjustmentTarget = null; adjustmentError = null },
+            title = { Text(stringResource(R.string.reverse_adjustment)) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(stringResource(R.string.adjustment_reverse_confirmation))
+                    OutlinedTextField(
+                        value = reverseAdjustmentReason,
+                        onValueChange = { reverseAdjustmentReason = it },
+                        label = { Text(stringResource(R.string.adjustment_reversal_reason)) },
+                        singleLine = true
+                    )
+                    if (adjustmentError != null) Text(adjustmentError!!, color = MaterialTheme.colorScheme.error)
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    viewModel.voidAdjustment(
+                        target.id,
+                        reverseAdjustmentReason,
+                        onError = { adjustmentError = it },
+                        onSuccess = { reverseAdjustmentTarget = null; adjustmentError = null }
+                    )
+                }) { Text(stringResource(R.string.reverse_adjustment)) }
+            },
+            dismissButton = {
+                TextButton(onClick = { reverseAdjustmentTarget = null; adjustmentError = null }) {
+                    Text(stringResource(R.string.cancel))
+                }
+            }
+        )
+    }
+
     reverseRefundTarget?.let { target ->
         AlertDialog(
             onDismissRequest = { reverseRefundTarget = null; refundError = null },
@@ -308,7 +363,7 @@ fun TransactionsScreen(viewModel: TransactionsViewModel, modifier: Modifier = Mo
                             )
                         }
                     },
-                    enabled = !isTransferFee && target.transactionType != TransactionType.REFUND
+                    enabled = !isTransferFee && target.transactionType != TransactionType.REFUND && target.transactionType != TransactionType.ADJUSTMENT
                 ) { Text(stringResource(R.string.delete)) }
             },
             dismissButton = {
@@ -330,7 +385,8 @@ private fun TransactionCard(
     categories: List<CategoryEntity>,
     onBulkCategory: () -> Unit,
     onRefund: () -> Unit,
-    onReverseRefund: () -> Unit
+    onReverseRefund: () -> Unit,
+    onReverseAdjustment: () -> Unit
 ) {
     val account = accounts.firstOrNull { it.id == item.accountId }
     val isTransferFee = item.transferId != null
@@ -339,11 +395,27 @@ private fun TransactionCard(
             Text(
                 item.description?.takeIf { it.isNotBlank() } ?: when (item.transactionType) {
                     TransactionType.REFUND -> stringResource(R.string.refund)
+                    TransactionType.ADJUSTMENT -> stringResource(R.string.adjustment)
                     else -> item.transactionType.name.replace('_', ' ')
                 },
                 style = MaterialTheme.typography.titleMedium
             )
-            Text("${item.transactionType.name} · ${item.amount} ${item.currencyCode}")
+            val typeLabel = when (item.transactionType) {
+                TransactionType.REFUND -> stringResource(R.string.refund)
+                TransactionType.ADJUSTMENT -> stringResource(R.string.adjustment)
+                else -> item.transactionType.name.replace('_', ' ')
+            }
+            Text("$typeLabel · ${item.amount} ${item.currencyCode}")
+            if (item.transactionType == TransactionType.ADJUSTMENT) {
+                Text(
+                    stringResource(
+                        if (item.adjustmentDirection == com.mizanflow.data.local.AdjustmentDirection.CREDIT) R.string.adjustment_credit
+                        else R.string.adjustment_debit
+                    ),
+                    style = MaterialTheme.typography.bodySmall
+                )
+                item.adjustmentReason?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
+            }
             item.merchantName?.takeIf { it.isNotBlank() }?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
             categories.firstOrNull { it.id == item.categoryId }?.let { Text(it.localizedName(), style = MaterialTheme.typography.bodySmall) }
             if (!item.merchantName.isNullOrBlank() && !isTransferFee) {
@@ -351,8 +423,15 @@ private fun TransactionCard(
             }
             Text(account?.name ?: stringResource(R.string.account_unavailable), style = MaterialTheme.typography.bodySmall)
             Text(DateFormat.getDateTimeInstance().format(Date(item.occurredAtEpochMillis)), style = MaterialTheme.typography.bodySmall)
-            if (item.isVoided) Text(stringResource(R.string.refund_reversed), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+            if (item.isVoided) Text(
+                stringResource(if (item.transactionType == TransactionType.ADJUSTMENT) R.string.adjustment_reversed else R.string.refund_reversed),
+                color = MaterialTheme.colorScheme.error,
+                style = MaterialTheme.typography.bodySmall
+            )
             if (item.originalTransactionId != null) Text(stringResource(R.string.refund_linked_to_expense), style = MaterialTheme.typography.bodySmall)
+            item.voidReason?.let {
+                Text(stringResource(R.string.reversal_reason_display, it), style = MaterialTheme.typography.bodySmall)
+            }
             if (item.isExcludedFromTotals) {
                 Text(stringResource(R.string.excluded_from_totals), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
             }
@@ -363,10 +442,10 @@ private fun TransactionCard(
                 TextButton(onClick = onHide) {
                     Text(stringResource(if (hidden) R.string.restore else R.string.hide))
                 }
-                TextButton(onClick = onExclude) {
+                TextButton(onClick = onExclude, enabled = item.transactionType != TransactionType.ADJUSTMENT) {
                     Text(stringResource(if (item.isExcludedFromTotals) R.string.include_in_totals else R.string.exclude_from_totals))
                 }
-                TextButton(onClick = onDelete, enabled = !isTransferFee && item.transactionType != TransactionType.REFUND) {
+                TextButton(onClick = onDelete, enabled = !isTransferFee && item.transactionType != TransactionType.REFUND && item.transactionType != TransactionType.ADJUSTMENT) {
                     Text(stringResource(R.string.delete))
                 }
             }
@@ -375,6 +454,9 @@ private fun TransactionCard(
             }
             if (item.transactionType == TransactionType.REFUND && !item.isVoided && item.originalTransactionId != null) {
                 TextButton(onClick = onReverseRefund) { Text(stringResource(R.string.reverse_refund)) }
+            }
+            if (item.transactionType == TransactionType.ADJUSTMENT && !item.isVoided && item.adjustmentDirection != null) {
+                TextButton(onClick = onReverseAdjustment) { Text(stringResource(R.string.reverse_adjustment)) }
             }
             if (isTransferFee) {
                 Text(stringResource(R.string.transfer_fee_delete_blocked), style = MaterialTheme.typography.bodySmall)
@@ -532,6 +614,90 @@ private fun RefundEntryDialog(
                     error = null
                     onSave(
                         account, amount, description,
+                        { message -> error = message; saving = false },
+                        { saving = false; onDismiss() }
+                    )
+                }
+            ) { Text(stringResource(if (saving) R.string.saving else R.string.save)) }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss, enabled = !saving) { Text(stringResource(R.string.cancel)) }
+        }
+    )
+}
+
+
+@Composable
+private fun AdjustmentEntryDialog(
+    accounts: List<AccountEntity>,
+    onDismiss: () -> Unit,
+    onSave: (AccountEntity?, String, com.mizanflow.data.local.AdjustmentDirection, String, String?, (String) -> Unit, () -> Unit) -> Unit
+) {
+    var accountId by remember(accounts) { mutableStateOf(accounts.firstOrNull()?.id.orEmpty()) }
+    var amount by remember { mutableStateOf("") }
+    var direction by remember { mutableStateOf(com.mizanflow.data.local.AdjustmentDirection.CREDIT) }
+    var reason by remember { mutableStateOf("") }
+    var description by remember { mutableStateOf("") }
+    var error by remember { mutableStateOf<String?>(null) }
+    var saving by remember { mutableStateOf(false) }
+    val account = accounts.firstOrNull { it.id == accountId }
+
+    AlertDialog(
+        onDismissRequest = { if (!saving) onDismiss() },
+        title = { Text(stringResource(R.string.add_adjustment)) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                AccountPicker(stringResource(R.string.account_label), accountId, accounts, { accountId = it })
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    if (direction == com.mizanflow.data.local.AdjustmentDirection.CREDIT) {
+                        Button(onClick = { direction = com.mizanflow.data.local.AdjustmentDirection.CREDIT }, enabled = !saving) {
+                            Text(stringResource(R.string.adjustment_credit))
+                        }
+                    } else {
+                        OutlinedButton(onClick = { direction = com.mizanflow.data.local.AdjustmentDirection.CREDIT }, enabled = !saving) {
+                            Text(stringResource(R.string.adjustment_credit))
+                        }
+                    }
+                    if (direction == com.mizanflow.data.local.AdjustmentDirection.DEBIT) {
+                        Button(onClick = { direction = com.mizanflow.data.local.AdjustmentDirection.DEBIT }, enabled = !saving) {
+                            Text(stringResource(R.string.adjustment_debit))
+                        }
+                    } else {
+                        OutlinedButton(onClick = { direction = com.mizanflow.data.local.AdjustmentDirection.DEBIT }, enabled = !saving) {
+                            Text(stringResource(R.string.adjustment_debit))
+                        }
+                    }
+                }
+                OutlinedTextField(
+                    value = amount,
+                    onValueChange = { amount = it },
+                    label = { Text(stringResource(R.string.amount)) },
+                    singleLine = true
+                )
+                OutlinedTextField(
+                    value = reason,
+                    onValueChange = { reason = it },
+                    label = { Text(stringResource(R.string.adjustment_reason)) },
+                    singleLine = true
+                )
+                OutlinedTextField(
+                    value = description,
+                    onValueChange = { description = it },
+                    label = { Text(stringResource(R.string.description_optional)) },
+                    singleLine = true
+                )
+                if (error != null) Text(error!!, color = MaterialTheme.colorScheme.error)
+            }
+        },
+        confirmButton = {
+            Button(
+                enabled = !saving && account != null && reason.trim().length >= 3,
+                onClick = {
+                    if (saving) return@Button
+                    saving = true
+                    error = null
+                    onSave(
+                        account, amount, direction, reason, description,
                         { message -> error = message; saving = false },
                         { saving = false; onDismiss() }
                     )

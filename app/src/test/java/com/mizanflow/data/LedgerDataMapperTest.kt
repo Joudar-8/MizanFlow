@@ -1,6 +1,7 @@
 package com.mizanflow.data
 
 import com.mizanflow.data.local.AccountEntity
+import com.mizanflow.data.local.AdjustmentDirection
 import com.mizanflow.data.local.TransactionEntity
 import com.mizanflow.data.local.TransactionType
 import com.mizanflow.data.local.TransferEntity
@@ -98,6 +99,40 @@ class LedgerDataMapperTest {
 
         assertDecimal("87.50", result.balancesByAccountId.getValue("a"))
         assertDecimal("12.50", result.totalsByCurrency.getValue("EUR").expenses)
+    }
+
+
+    @Test
+    fun mapsAdjustmentDirectionWithoutCountingItAsIncomeOrExpense() {
+        val result = LedgerDataMapper.calculate(
+            accounts = listOf(AccountEntity("a", "Main", "Bank", "EUR", "100")),
+            transactions = listOf(
+                TransactionEntity(
+                    id = "credit-adjustment",
+                    accountId = "a",
+                    transactionType = TransactionType.ADJUSTMENT,
+                    amount = "7.50",
+                    currencyCode = "EUR",
+                    occurredAtEpochMillis = 1L,
+                    adjustmentDirection = AdjustmentDirection.CREDIT,
+                    adjustmentReason = "Corrected opening balance"
+                ),
+                TransactionEntity(
+                    id = "debit-adjustment",
+                    accountId = "a",
+                    transactionType = TransactionType.ADJUSTMENT,
+                    amount = "2.50",
+                    currencyCode = "EUR",
+                    occurredAtEpochMillis = 2L,
+                    adjustmentDirection = AdjustmentDirection.DEBIT,
+                    adjustmentReason = "Corrected cash count"
+                )
+            ),
+            transfers = emptyList()
+        )
+
+        assertDecimal("105", result.balancesByAccountId.getValue("a"))
+        assertEquals(emptyMap<String, com.mizanflow.domain.ledger.CurrencyTotals>(), result.totalsByCurrency)
     }
 
     private fun assertDecimal(expected: String, actual: BigDecimal) {
