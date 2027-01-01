@@ -114,6 +114,55 @@ object StatementCsvParser {
     }
 }
 
+/**
+ * Detects a statement date format only when every non-empty sample parses
+ * consistently. Day/month ambiguity is surfaced instead of guessed.
+ */
+sealed interface StatementDateDetection {
+    data class Detected(val pattern: String) : StatementDateDetection
+    data class Ambiguous(val patterns: List<String>) : StatementDateDetection
+    data object Unsupported : StatementDateDetection
+}
+
+object StatementDateFormatDetector {
+    val supportedPatterns = listOf(
+        "dd.MM.uuuu",
+        "dd/MM/uuuu",
+        "MM/dd/uuuu",
+        "uuuu-MM-dd",
+        "dd.MM.uuuu HH:mm:ss",
+        "dd/MM/uuuu HH:mm:ss",
+        "MM/dd/uuuu HH:mm:ss",
+        "uuuu-MM-dd HH:mm:ss",
+        "uuuu-MM-dd'T'HH:mm:ss"
+    )
+
+    fun detect(values: List<String>): StatementDateDetection {
+        val samples = values.map(String::trim).filter(String::isNotEmpty)
+        if (samples.isEmpty()) return StatementDateDetection.Unsupported
+        val matches = supportedPatterns.mapNotNull { pattern ->
+            val formatter = runCatching { strictDateFormatter(pattern) }.getOrNull() ?: return@mapNotNull null
+            val dates = samples.map { value ->
+                runCatching { LocalDate.parse(value, formatter) }.getOrNull()
+            }
+            if (dates.all { it != null }) pattern to dates.filterNotNull() else null
+        }
+        if (matches.isEmpty()) return StatementDateDetection.Unsupported
+        val interpretations = matches.map { it.second }.distinct()
+        return when {
+            interpretations.size > 1 -> StatementDateDetection.Ambiguous(matches.map { it.first })
+            else -> StatementDateDetection.Detected(matches.first().first)
+        }
+    }
+}
+
+private fun strictDateFormatter(pattern: String): DateTimeFormatter =
+    DateTimeFormatterBuilder()
+        .appendPattern(pattern)
+        .parseDefaulting(ChronoField.ERA, IsoEra.CE.value.toLong())
+        .toFormatter(Locale.ROOT)
+        .withResolverStyle(ResolverStyle.STRICT)
+
 enum class StatementDecimalConvention {
     DOT_DECIMAL,
     COMMA_DECIMAL
@@ -195,11 +244,7 @@ object StatementImportPreviewEngine {
         require(currencyCode in supportedCurrencies) { "The account currency is not supported for statement import." }
         mapping.validate(table.headers.size)
         val formatter = try {
-            DateTimeFormatterBuilder()
-                .appendPattern(options.datePattern)
-                .parseDefaulting(ChronoField.ERA, IsoEra.CE.value.toLong())
-                .toFormatter(Locale.ROOT)
-                .withResolverStyle(ResolverStyle.STRICT)
+            strictDateFormatter(options.datePattern)
         } catch (_: IllegalArgumentException) {
             throw IllegalArgumentException("Choose a valid date format.")
         }
