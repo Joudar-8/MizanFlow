@@ -6,7 +6,6 @@ import androidx.activity.compose.setContent
 import androidx.activity.viewModels
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
@@ -16,8 +15,6 @@ import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.CreditCard
 import androidx.compose.material.icons.filled.MoreHoriz
 import androidx.compose.material.icons.filled.ReceiptLong
-import androidx.compose.material3.Button
-import androidx.compose.material3.Card
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
@@ -39,6 +36,9 @@ import com.mizanflow.accounts.AccountsViewModelFactory
 import com.mizanflow.cards.BankCardsScreen
 import com.mizanflow.cards.BankCardsViewModel
 import com.mizanflow.cards.BankCardsViewModelFactory
+import com.mizanflow.dashboard.HomeScreen
+import com.mizanflow.dashboard.HomeViewModel
+import com.mizanflow.dashboard.HomeViewModelFactory
 import com.mizanflow.data.BankCardRepository
 import com.mizanflow.data.AccountRepository
 import com.mizanflow.transactions.TransactionsScreen
@@ -61,9 +61,14 @@ class MainActivity : ComponentActivity() {
         AccountsViewModelFactory(AccountRepository(database.accountDao()))
     }
 
+    private val homeViewModel: HomeViewModel by viewModels {
+        val database = (application as FinanceApplication).database
+        HomeViewModelFactory(database)
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContent { MizanFlowApp(accountsViewModel, bankCardsViewModel, transactionsViewModel) }
+        setContent { MizanFlowApp(accountsViewModel, bankCardsViewModel, transactionsViewModel, homeViewModel) }
     }
 }
 
@@ -80,7 +85,12 @@ private enum class AppDestination(
 }
 
 @Composable
-private fun MizanFlowApp(accountsViewModel: AccountsViewModel, bankCardsViewModel: BankCardsViewModel, transactionsViewModel: TransactionsViewModel) {
+private fun MizanFlowApp(
+    accountsViewModel: AccountsViewModel,
+    bankCardsViewModel: BankCardsViewModel,
+    transactionsViewModel: TransactionsViewModel,
+    homeViewModel: HomeViewModel
+) {
     var selectedDestination by rememberSaveable { mutableStateOf(AppDestination.HOME) }
 
     MaterialTheme {
@@ -104,7 +114,8 @@ private fun MizanFlowApp(accountsViewModel: AccountsViewModel, bankCardsViewMode
             ) { innerPadding ->
                 when (selectedDestination) {
                     AppDestination.HOME -> HomeScreen(
-                        contentPadding = innerPadding,
+                        viewModel = homeViewModel,
+                        modifier = Modifier.padding(innerPadding),
                         onViewAccounts = { selectedDestination = AppDestination.ACCOUNTS }
                     )
                     AppDestination.ACCOUNTS -> AccountsScreen(
@@ -131,47 +142,10 @@ private fun MizanFlowApp(accountsViewModel: AccountsViewModel, bankCardsViewMode
 }
 
 @Composable
-private fun HomeScreen(
-    contentPadding: PaddingValues,
-    onViewAccounts: () -> Unit
-) {
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(contentPadding)
-            .padding(24.dp),
-        verticalArrangement = Arrangement.spacedBy(20.dp)
-    ) {
-        Text(
-            text = stringResource(R.string.dashboard_title),
-            style = MaterialTheme.typography.headlineMedium
-        )
-        Card {
-            Column(
-                modifier = Modifier.padding(20.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                Text(
-                    text = stringResource(R.string.dashboard_empty_title),
-                    style = MaterialTheme.typography.titleLarge
-                )
-                Text(
-                    text = stringResource(R.string.dashboard_empty_body),
-                    style = MaterialTheme.typography.bodyMedium
-                )
-                Button(onClick = onViewAccounts) {
-                    Text(stringResource(R.string.view_accounts))
-                }
-            }
-        }
-    }
-}
-
-@Composable
 private fun EmptySectionScreen(
     title: String,
     description: String,
-    contentPadding: PaddingValues
+    contentPadding: androidx.compose.foundation.layout.PaddingValues
 ) {
     Column(
         modifier = Modifier
