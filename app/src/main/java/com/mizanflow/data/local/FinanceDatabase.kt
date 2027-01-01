@@ -6,7 +6,7 @@ import androidx.room.TypeConverters
 
 @Database(
     entities = [AccountEntity::class, TransactionEntity::class, BankCardEntity::class, TransferEntity::class],
-    version = 3,
+    version = 4,
     exportSchema = true
 )
 @TypeConverters(FinanceTypeConverters::class)
