@@ -40,13 +40,49 @@ class TransactionsViewModel(
      * parent transfer. They must not be deleted independently.
      */
     fun deleteTransaction(id: String, onError: (String) -> Unit = {}) {
-        if (id.startsWith("transfer-fee-")) {
-            onError("Transfer fees are linked to their transfer and cannot be deleted separately.")
+        viewModelScope.launch {
+            runCatching { transactions.delete(id) }
+                .onSuccess { deleted ->
+                    if (!deleted) onError("Transfer fees are linked to their transfer and cannot be deleted separately.")
+                }
+                .onFailure { onError("Could not delete the transaction.") }
+        }
+    }
+
+    fun editTransaction(
+        original: TransactionEntity,
+        account: AccountEntity,
+        amount: String,
+        description: String?,
+        onError: (String) -> Unit,
+        onSuccess: () -> Unit
+    ) {
+        if (original.transferId != null) {
+            onError("Transfer fees cannot be edited independently.")
+            return
+        }
+        if (original.transactionType != TransactionType.INCOME &&
+            original.transactionType != TransactionType.EXPENSE
+        ) {
+            onError("Only income and expense transactions can be edited here.")
+            return
+        }
+        TransactionInputValidator.validateAmount(amount, account.currencyCode)?.let {
+            onError(it)
             return
         }
         viewModelScope.launch {
-            runCatching { transactions.delete(id) }
-                .onFailure { onError("Could not delete the transaction.") }
+            runCatching {
+                transactions.edit(
+                    original.copy(
+                        accountId = account.id,
+                        amount = amount.trim().toBigDecimal().stripTrailingZeros().toPlainString(),
+                        currencyCode = account.currencyCode,
+                        description = description?.trim()?.takeIf(String::isNotEmpty)
+                    )
+                )
+            }.onSuccess { onSuccess() }
+                .onFailure { onError("Could not update the transaction.") }
         }
     }
 
