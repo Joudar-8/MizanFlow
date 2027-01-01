@@ -233,4 +233,7 @@
     <string name="done">Done</string>
     <string name="loading">Loading…</string>
 
+    <string name="previous">Previous</string>
+    <string name="next">Next</string>
+    <string name="statement_preview_page">Rows %1$d–%2$d of %3$d</string>
 </resources>
