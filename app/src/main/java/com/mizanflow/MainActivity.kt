@@ -126,8 +126,7 @@ private fun MizanFlowApp(
                     )
                     AppDestination.ACCOUNTS -> AccountsScreen(
                         viewModel = accountsViewModel,
-                        modifier = Modifier.padding(innerPadding),
-                        onViewCards = { selectedDestination = AppDestination.CARDS }
+                        modifier = Modifier.padding(innerPadding)
                     )
                     AppDestination.CARDS -> BankCardsScreen(
                         viewModel = bankCardsViewModel,
