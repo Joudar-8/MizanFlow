@@ -138,4 +138,17 @@
     <string name="no_merchant_transactions">لم يتم العثور على معاملات لهذا التاجر.</string>
     <string name="bulk_category_update">تغيير تصنيف التاجر</string>
     <string name="category_update_complete">تم تحديث %1$d معاملة.</string>
+
+    <string name="show_hidden_activity">عرض النشاط المخفي</string>
+    <string name="hide_hidden_activity">إخفاء النشاط المخفي</string>
+    <string name="hidden_transfers">التحويلات المخفية</string>
+    <string name="no_hidden_transfers">لا توجد تحويلات مخفية.</string>
+    <string name="cancelled_transfers">التحويلات الملغاة</string>
+    <string name="no_cancelled_transfers">لا توجد تحويلات ملغاة.</string>
+    <string name="cancel_transfer">إلغاء التحويل</string>
+    <string name="cancel_transfer_title">إلغاء هذا التحويل؟</string>
+    <string name="cancel_transfer_confirmation">سيعكس هذا أثر التحويل على رصيدي الحسابين، كما سيستبعد أي رسوم مرتبطة به من المصروفات. سيبقى التحويل محفوظاً في سجل التحويلات الملغاة.</string>
+    <string name="transfer_cancelled">ملغى — مستبعد من أرصدة الحسابات والإجماليات</string>
+    <string name="keep_transfer">الإبقاء على التحويل</string>
+
 </resources>

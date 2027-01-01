@@ -31,6 +31,10 @@ class TransactionsViewModel(
         transactions.observeHidden().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
     val transferItems: StateFlow<List<TransferEntity>> =
         transfers.observe().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+    val hiddenTransferItems: StateFlow<List<TransferEntity>> =
+        transfers.observeHidden().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+    val voidedTransferItems: StateFlow<List<TransferEntity>> =
+        transfers.observeVoided().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
     val activeAccounts: StateFlow<List<AccountEntity>> =
         accounts.observeActive().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
     val allAccountsForEditing: StateFlow<List<AccountEntity>> =
@@ -103,6 +107,24 @@ class TransactionsViewModel(
 
     fun hideTransaction(id: String) = viewModelScope.launch { transactions.setHidden(id, true) }
     fun restoreTransaction(id: String) = viewModelScope.launch { transactions.setHidden(id, false) }
+
+    fun hideTransfer(id: String, hidden: Boolean, onError: (String) -> Unit = {}) {
+        viewModelScope.launch {
+            runCatching { transfers.setHidden(id, hidden) }
+                .onSuccess { updated -> if (!updated) onError("This transfer is no longer available.") }
+                .onFailure { onError("Could not update transfer visibility.") }
+        }
+    }
+
+    fun voidTransfer(id: String, onError: (String) -> Unit = {}, onSuccess: () -> Unit = {}) {
+        viewModelScope.launch {
+            runCatching { transfers.void(id) }
+                .onSuccess { updated ->
+                    if (updated) onSuccess() else onError("This transfer has already been cancelled or no longer exists.")
+                }
+                .onFailure { onError("Could not cancel this transfer. No partial changes were saved.") }
+        }
+    }
     fun setExcluded(id: String, excluded: Boolean) = viewModelScope.launch {
         transactions.setExcluded(id, excluded)
     }

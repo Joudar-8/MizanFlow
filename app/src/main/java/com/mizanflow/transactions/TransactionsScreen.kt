@@ -40,6 +40,8 @@ fun TransactionsScreen(viewModel: TransactionsViewModel, modifier: Modifier = Mo
     val transactions by viewModel.items.collectAsState()
     val hiddenTransactions by viewModel.hiddenItems.collectAsState()
     val transfers by viewModel.transferItems.collectAsState()
+    val hiddenTransfers by viewModel.hiddenTransferItems.collectAsState()
+    val voidedTransfers by viewModel.voidedTransferItems.collectAsState()
     val accounts by viewModel.activeAccounts.collectAsState()
     val allAccountsForEditing by viewModel.allAccountsForEditing.collectAsState()
     val categories by viewModel.allCategories.collectAsState()
@@ -49,6 +51,9 @@ fun TransactionsScreen(viewModel: TransactionsViewModel, modifier: Modifier = Mo
     var editTarget by remember { mutableStateOf<TransactionEntity?>(null) }
     var showCategoryManager by remember { mutableStateOf(false) }
     var bulkTarget by remember { mutableStateOf<TransactionEntity?>(null) }
+    var voidTarget by remember { mutableStateOf<TransferEntity?>(null) }
+    var voidError by remember { mutableStateOf<String?>(null) }
+    var voiding by remember { mutableStateOf(false) }
 
     LazyColumn(
         modifier = modifier.fillMaxSize().padding(horizontal = 18.dp),
@@ -68,7 +73,7 @@ fun TransactionsScreen(viewModel: TransactionsViewModel, modifier: Modifier = Mo
                     Text(stringResource(R.string.manage_categories))
                 }
                 OutlinedButton(onClick = { showArchive = !showArchive }) {
-                    Text(stringResource(if (showArchive) R.string.hide_hidden_transactions else R.string.show_hidden_transactions))
+                    Text(stringResource(if (showArchive) R.string.hide_hidden_activity else R.string.show_hidden_activity))
                 }
                 if (accounts.isEmpty()) Text(stringResource(R.string.transaction_need_account))
             }
@@ -79,7 +84,7 @@ fun TransactionsScreen(viewModel: TransactionsViewModel, modifier: Modifier = Mo
             items(hiddenTransactions, key = { "hidden-${it.id}" }) { item ->
                 TransactionCard(
                     item = item,
-                    accounts = accounts,
+                    accounts = allAccountsForEditing,
                     hidden = true,
                     onHide = { viewModel.restoreTransaction(item.id) },
                     onExclude = { viewModel.setExcluded(item.id, !item.isExcludedFromTotals) },
@@ -88,6 +93,22 @@ fun TransactionsScreen(viewModel: TransactionsViewModel, modifier: Modifier = Mo
                     categories = categories,
                     onBulkCategory = { bulkTarget = item }
                 )
+            }
+            item { Text(stringResource(R.string.hidden_transfers), style = MaterialTheme.typography.titleMedium) }
+            if (hiddenTransfers.isEmpty()) item { Text(stringResource(R.string.no_hidden_transfers)) }
+            items(hiddenTransfers, key = { "hidden-transfer-${it.id}" }) { item ->
+                TransferCard(
+                    item = item,
+                    accounts = allAccountsForEditing,
+                    hidden = true,
+                    onVisibilityChange = { viewModel.hideTransfer(item.id, false) },
+                    onVoid = { voidError = null; voidTarget = item }
+                )
+            }
+            item { Text(stringResource(R.string.cancelled_transfers), style = MaterialTheme.typography.titleMedium) }
+            if (voidedTransfers.isEmpty()) item { Text(stringResource(R.string.no_cancelled_transfers)) }
+            items(voidedTransfers, key = { "voided-transfer-${it.id}" }) { item ->
+                TransferCard(item = item, accounts = allAccountsForEditing, voided = true)
             }
         } else {
             item { Text(stringResource(R.string.recent_transactions), style = MaterialTheme.typography.titleMedium) }
@@ -107,7 +128,15 @@ fun TransactionsScreen(viewModel: TransactionsViewModel, modifier: Modifier = Mo
             }
             item { Text(stringResource(R.string.internal_transfers), style = MaterialTheme.typography.titleMedium) }
             if (transfers.isEmpty()) item { Text(stringResource(R.string.no_transfers)) }
-            items(transfers, key = { "transfer-${it.id}" }) { item -> TransferCard(item, accounts) }
+            items(transfers, key = { "transfer-${it.id}" }) { item ->
+                TransferCard(
+                    item = item,
+                    accounts = allAccountsForEditing,
+                    hidden = false,
+                    onVisibilityChange = { viewModel.hideTransfer(item.id, true) },
+                    onVoid = { voidError = null; voidTarget = item }
+                )
+            }
         }
     }
 
@@ -166,6 +195,39 @@ fun TransactionsScreen(viewModel: TransactionsViewModel, modifier: Modifier = Mo
 
     if (showCategoryManager) {
         CategoryManagementDialog(categories, viewModel) { showCategoryManager = false }
+    }
+
+    voidTarget?.let { target ->
+        AlertDialog(
+            onDismissRequest = { if (!voiding) { voidTarget = null; voidError = null } },
+            title = { Text(stringResource(R.string.cancel_transfer_title)) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(stringResource(R.string.cancel_transfer_confirmation))
+                    if (voidError != null) Text(voidError!!, color = MaterialTheme.colorScheme.error)
+                }
+            },
+            confirmButton = {
+                TextButton(
+                    enabled = !voiding,
+                    onClick = {
+                        if (voiding) return@TextButton
+                        voiding = true
+                        viewModel.voidTransfer(
+                            target.id,
+                            onError = { voidError = it; voiding = false },
+                            onSuccess = { voidTarget = null; voidError = null; voiding = false }
+                        )
+                    }
+                ) { Text(stringResource(if (voiding) R.string.saving else R.string.cancel_transfer)) }
+            },
+            dismissButton = {
+                TextButton(
+                    enabled = !voiding,
+                    onClick = { voidTarget = null; voidError = null }
+                ) { Text(stringResource(R.string.keep_transfer)) }
+            }
+        )
     }
 
     deleteTarget?.let { target ->
@@ -242,7 +304,14 @@ private fun TransactionCard(
 }
 
 @Composable
-private fun TransferCard(item: TransferEntity, accounts: List<AccountEntity>) {
+private fun TransferCard(
+    item: TransferEntity,
+    accounts: List<AccountEntity>,
+    hidden: Boolean = false,
+    voided: Boolean = false,
+    onVisibilityChange: () -> Unit = {},
+    onVoid: () -> Unit = {}
+) {
     val source = accounts.firstOrNull { it.id == item.sourceAccountId }?.name ?: "—"
     val destination = accounts.firstOrNull { it.id == item.destinationAccountId }?.name ?: "—"
     Card(Modifier.fillMaxWidth()) {
@@ -252,6 +321,18 @@ private fun TransferCard(item: TransferEntity, accounts: List<AccountEntity>) {
             Text("$source → $destination", style = MaterialTheme.typography.bodySmall)
             if (item.feeAmount.toBigDecimalOrNull()?.signum() == 1) Text(stringResource(R.string.transfer_fee, item.feeAmount, item.feeCurrencyCode))
             Text(DateFormat.getDateTimeInstance().format(Date(item.occurredAtEpochMillis)), style = MaterialTheme.typography.bodySmall)
+            if (voided) {
+                Text(stringResource(R.string.transfer_cancelled), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+            } else {
+                Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                    TextButton(onClick = onVisibilityChange) {
+                        Text(stringResource(if (hidden) R.string.restore else R.string.hide))
+                    }
+                    TextButton(onClick = onVoid) {
+                        Text(stringResource(R.string.cancel_transfer))
+                    }
+                }
+            }
         }
     }
 }

@@ -138,4 +138,17 @@
     <string name="no_merchant_transactions">No transactions found for this merchant.</string>
     <string name="bulk_category_update">Change merchant category</string>
     <string name="category_update_complete">Updated %1$d transactions.</string>
+
+    <string name="show_hidden_activity">Show hidden activity</string>
+    <string name="hide_hidden_activity">Hide hidden activity</string>
+    <string name="hidden_transfers">Hidden transfers</string>
+    <string name="no_hidden_transfers">No hidden transfers.</string>
+    <string name="cancelled_transfers">Cancelled transfers</string>
+    <string name="no_cancelled_transfers">No cancelled transfers.</string>
+    <string name="cancel_transfer">Cancel transfer</string>
+    <string name="cancel_transfer_title">Cancel this transfer?</string>
+    <string name="cancel_transfer_confirmation">This reverses the effect of the transfer on both account balances. Any linked transfer fee will also be excluded from expenses. The transfer will remain in the cancelled history.</string>
+    <string name="transfer_cancelled">Cancelled — excluded from account balances and totals</string>
+    <string name="keep_transfer">Keep transfer</string>
+
 </resources>
