@@ -1,0 +1,99 @@
+package com.mizanflow.data
+
+import androidx.room.Room
+import com.mizanflow.data.local.AccountEntity
+import com.mizanflow.data.local.FinanceDatabase
+import com.mizanflow.data.local.TransferEntity
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
+
+@RunWith(RobolectricTestRunner::class)
+class TransferRepositoryTest {
+    private val database = Room.inMemoryDatabaseBuilder(
+        RuntimeEnvironment.getApplication(),
+        FinanceDatabase::class.java
+    ).allowMainThreadQueries().build()
+
+    @After
+    fun closeDatabase() {
+        database.close()
+    }
+
+    @Test
+    fun hidingTransferKeepsItInLedgerAndRestoringMakesItVisibleAgain() = runBlocking {
+        seedAccounts()
+        val repository = TransferRepository(database)
+        repository.create(transfer())
+
+        assertEquals(1, repository.observe().first().size)
+        assertTrue(repository.setHidden("transfer-1", true))
+        assertTrue(repository.observe().first().isEmpty())
+        assertEquals(1, repository.observeHidden().first().size)
+        assertEquals(1, database.transferDao().observeTransfersForLedger().first().size)
+
+        assertTrue(repository.setHidden("transfer-1", false))
+        assertEquals(1, repository.observe().first().size)
+        assertTrue(repository.observeHidden().first().isEmpty())
+    }
+
+    @Test
+    fun voidingTransferRemovesItFromLedgerAndExcludesLinkedFeeAtomically() = runBlocking {
+        seedAccounts()
+        val repository = TransferRepository(database)
+        repository.create(transfer(feeAmount = "2.50"))
+
+        val feeBefore = database.transactionDao().findById("transfer-fee-transfer-1")
+        assertNotNull(feeBefore)
+        assertFalse(feeBefore!!.isExcludedFromTotals)
+
+        assertTrue(repository.void("transfer-1"))
+        assertTrue(repository.observe().first().isEmpty())
+        assertTrue(repository.observeHidden().first().isEmpty())
+        assertTrue(repository.observeVoided().first().single().isVoided)
+        assertTrue(database.transferDao().observeTransfersForLedger().first().isEmpty())
+
+        val feeAfter = database.transactionDao().findById("transfer-fee-transfer-1")
+        assertNotNull(feeAfter)
+        assertTrue(feeAfter!!.isExcludedFromTotals)
+        assertFalse(repository.void("transfer-1"))
+    }
+
+    @Test
+    fun voidingTransferWithoutFeeDoesNotCreateFeeTransaction() = runBlocking {
+        seedAccounts()
+        val repository = TransferRepository(database)
+        repository.create(transfer(feeAmount = "0"))
+
+        assertTrue(repository.void("transfer-1"))
+        assertNull(database.transactionDao().findById("transfer-fee-transfer-1"))
+    }
+
+    private suspend fun seedAccounts() {
+        database.accountDao().insert(AccountEntity("source", "Source", "Bank", "EUR", "100"))
+        database.accountDao().insert(AccountEntity("destination", "Destination", "Savings", "EUR", "0"))
+    }
+
+    private fun transfer(feeAmount: String = "0") = TransferEntity(
+        id = "transfer-1",
+        sourceAccountId = "source",
+        destinationAccountId = "destination",
+        sourceAmount = "25",
+        destinationAmount = "25",
+        sourceCurrencyCode = "EUR",
+        destinationCurrencyCode = "EUR",
+        exchangeRate = "1",
+        feeAmount = feeAmount,
+        feeCurrencyCode = "EUR",
+        occurredAtEpochMillis = 1L
+    )
+}
