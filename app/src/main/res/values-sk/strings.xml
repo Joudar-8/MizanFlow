@@ -71,4 +71,11 @@
     <string name="description_optional">Popis (voliteľné)</string>
     <string name="transfer_fee">Poplatok: %1$s %2$s</string>
     <string name="internal_transfer">Interný prevod</string>
+    <string name="dashboard_accounts_heading">Zostatky na účtoch</string>
+    <string name="dashboard_period_summary">Príjmy a výdavky podľa meny</string>
+    <string name="dashboard_income">Príjmy</string>
+    <string name="dashboard_expenses">Výdavky</string>
+    <string name="dashboard_refunds">Vrátené platby</string>
+    <string name="dashboard_net_expenses">Čisté výdavky po vrátení platieb</string>
+    <string name="dashboard_load_error">Zostatky sa nepodarilo vypočítať. Skontrolujte údaje o účtoch a transakciách.</string>
 </resources>
