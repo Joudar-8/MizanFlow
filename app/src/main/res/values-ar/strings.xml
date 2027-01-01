@@ -196,4 +196,6 @@
     <string name="budget_limit_amount">الحد الشهري</string>
     <string name="no_expense_categories_for_budget">أضف تصنيفاً للمصروفات قبل إنشاء ميزانية.</string>
     <string name="no_accounts_for_budget_currency">أضف حساباً نشطاً لاختيار عملة الميزانية.</string>
+    <string name="delete_budget_title">حذف هذه الميزانية؟</string>
+    <string name="delete_budget_confirmation">سيؤدي ذلك إلى حذف حد الميزانية فقط، ولن تتغير معاملاتك أو أرصدة حساباتك.</string>
 </resources>
