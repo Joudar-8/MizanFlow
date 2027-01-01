@@ -54,6 +54,10 @@ fun TransactionsScreen(viewModel: TransactionsViewModel, modifier: Modifier = Mo
     var voidTarget by remember { mutableStateOf<TransferEntity?>(null) }
     var voidError by remember { mutableStateOf<String?>(null) }
     var voiding by remember { mutableStateOf(false) }
+    var refundTarget by remember { mutableStateOf<TransactionEntity?>(null) }
+    var reverseRefundTarget by remember { mutableStateOf<TransactionEntity?>(null) }
+    var refundError by remember { mutableStateOf<String?>(null) }
+    var reverseRefundReason by remember { mutableStateOf("") }
 
     LazyColumn(
         modifier = modifier.fillMaxSize().padding(horizontal = 18.dp),
@@ -91,7 +95,9 @@ fun TransactionsScreen(viewModel: TransactionsViewModel, modifier: Modifier = Mo
                     onDelete = { deleteTarget = item },
                     onEdit = { editTarget = item },
                     categories = categories,
-                    onBulkCategory = { bulkTarget = item }
+                    onBulkCategory = { bulkTarget = item },
+                    onRefund = { refundError = null; refundTarget = item },
+                    onReverseRefund = { reverseRefundTarget = item; reverseRefundReason = ""; refundError = null }
                 )
             }
             item { Text(stringResource(R.string.hidden_transfers), style = MaterialTheme.typography.titleMedium) }
@@ -123,7 +129,9 @@ fun TransactionsScreen(viewModel: TransactionsViewModel, modifier: Modifier = Mo
                     onDelete = { deleteTarget = item },
                     onEdit = { editTarget = item },
                     categories = categories,
-                    onBulkCategory = { bulkTarget = item }
+                    onBulkCategory = { bulkTarget = item },
+                    onRefund = { refundError = null; refundTarget = item },
+                    onReverseRefund = { reverseRefundTarget = item; reverseRefundReason = ""; refundError = null }
                 )
             }
             item { Text(stringResource(R.string.internal_transfers), style = MaterialTheme.typography.titleMedium) }
@@ -230,6 +238,52 @@ fun TransactionsScreen(viewModel: TransactionsViewModel, modifier: Modifier = Mo
         )
     }
 
+    refundTarget?.let { target ->
+        RefundEntryDialog(
+            original = target,
+            accounts = accounts.filter { it.currencyCode == target.currencyCode },
+            onDismiss = { refundTarget = null },
+            onSave = { account, amount, description, onError, onSuccess ->
+                if (account == null) onError("Choose an account for the refund.")
+                else viewModel.addRefund(target.id, account, amount, description, onError, onSuccess)
+            }
+        )
+    }
+
+    reverseRefundTarget?.let { target ->
+        AlertDialog(
+            onDismissRequest = { reverseRefundTarget = null; refundError = null },
+            title = { Text(stringResource(R.string.reverse_refund)) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(stringResource(R.string.refund_reverse_confirmation))
+                    OutlinedTextField(
+                        value = reverseRefundReason,
+                        onValueChange = { reverseRefundReason = it },
+                        label = { Text(stringResource(R.string.refund_reason)) },
+                        singleLine = true
+                    )
+                    if (refundError != null) Text(refundError!!, color = MaterialTheme.colorScheme.error)
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    viewModel.voidRefund(
+                        target.id,
+                        reverseRefundReason,
+                        onError = { refundError = it },
+                        onSuccess = { reverseRefundTarget = null; refundError = null }
+                    )
+                }) { Text(stringResource(R.string.reverse_refund)) }
+            },
+            dismissButton = {
+                TextButton(onClick = { reverseRefundTarget = null; refundError = null }) {
+                    Text(stringResource(R.string.cancel))
+                }
+            }
+        )
+    }
+
     deleteTarget?.let { target ->
         val isTransferFee = target.transferId != null
         AlertDialog(
@@ -264,13 +318,21 @@ private fun TransactionCard(
     onDelete: () -> Unit,
     onEdit: () -> Unit,
     categories: List<CategoryEntity>,
-    onBulkCategory: () -> Unit
+    onBulkCategory: () -> Unit,
+    onRefund: () -> Unit,
+    onReverseRefund: () -> Unit
 ) {
     val account = accounts.firstOrNull { it.id == item.accountId }
     val isTransferFee = item.transferId != null
     Card(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text(item.description?.takeIf { it.isNotBlank() } ?: item.transactionType.name.replace('_', ' '), style = MaterialTheme.typography.titleMedium)
+            Text(
+                item.description?.takeIf { it.isNotBlank() } ?: when (item.transactionType) {
+                    TransactionType.REFUND -> stringResource(R.string.refund)
+                    else -> item.transactionType.name.replace('_', ' ')
+                },
+                style = MaterialTheme.typography.titleMedium
+            )
             Text("${item.transactionType.name} · ${item.amount} ${item.currencyCode}")
             item.merchantName?.takeIf { it.isNotBlank() }?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
             categories.firstOrNull { it.id == item.categoryId }?.let { Text(it.localizedName(), style = MaterialTheme.typography.bodySmall) }
@@ -279,11 +341,13 @@ private fun TransactionCard(
             }
             Text(account?.name ?: stringResource(R.string.account_unavailable), style = MaterialTheme.typography.bodySmall)
             Text(DateFormat.getDateTimeInstance().format(Date(item.occurredAtEpochMillis)), style = MaterialTheme.typography.bodySmall)
+            if (item.isVoided) Text(stringResource(R.string.refund_reversed), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+            if (item.originalTransactionId != null) Text(stringResource(R.string.refund_linked_to_expense), style = MaterialTheme.typography.bodySmall)
             if (item.isExcludedFromTotals) {
                 Text(stringResource(R.string.excluded_from_totals), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
             }
             Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                TextButton(onClick = onEdit, enabled = !isTransferFee) {
+                TextButton(onClick = onEdit, enabled = !isTransferFee && (item.transactionType == TransactionType.INCOME || item.transactionType == TransactionType.EXPENSE)) {
                     Text(stringResource(R.string.edit))
                 }
                 TextButton(onClick = onHide) {
@@ -292,9 +356,15 @@ private fun TransactionCard(
                 TextButton(onClick = onExclude) {
                     Text(stringResource(if (item.isExcludedFromTotals) R.string.include_in_totals else R.string.exclude_from_totals))
                 }
-                TextButton(onClick = onDelete, enabled = !isTransferFee) {
+                TextButton(onClick = onDelete, enabled = !isTransferFee && item.transactionType != TransactionType.REFUND) {
                     Text(stringResource(R.string.delete))
                 }
+            }
+            if (item.transactionType == TransactionType.EXPENSE && !item.isExcludedFromTotals && !item.isVoided && !isTransferFee) {
+                TextButton(onClick = onRefund) { Text(stringResource(R.string.record_refund)) }
+            }
+            if (item.transactionType == TransactionType.REFUND && !item.isVoided && item.originalTransactionId != null) {
+                TextButton(onClick = onReverseRefund) { Text(stringResource(R.string.reverse_refund)) }
             }
             if (isTransferFee) {
                 Text(stringResource(R.string.transfer_fee_delete_blocked), style = MaterialTheme.typography.bodySmall)
@@ -403,6 +473,64 @@ private fun TransactionEntryDialog(
             }
         },
         dismissButton = { TextButton(onClick = onDismiss, enabled = !saving) { Text(stringResource(R.string.cancel)) } }
+    )
+}
+
+
+@Composable
+private fun RefundEntryDialog(
+    original: TransactionEntity,
+    accounts: List<AccountEntity>,
+    onDismiss: () -> Unit,
+    onSave: (AccountEntity?, String, String?, (String) -> Unit, () -> Unit) -> Unit
+) {
+    var accountId by remember(original.id, accounts) { mutableStateOf(accounts.firstOrNull()?.id.orEmpty()) }
+    var amount by remember(original.id) { mutableStateOf("") }
+    var description by remember(original.id) { mutableStateOf("") }
+    var error by remember(original.id) { mutableStateOf<String?>(null) }
+    var saving by remember(original.id) { mutableStateOf(false) }
+    val account = accounts.firstOrNull { it.id == accountId }
+
+    AlertDialog(
+        onDismissRequest = { if (!saving) onDismiss() },
+        title = { Text(stringResource(R.string.record_refund)) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(stringResource(R.string.refund_original_expense, original.amount, original.currencyCode))
+                AccountPicker(stringResource(R.string.account_label), accountId, accounts, { accountId = it })
+                OutlinedTextField(
+                    value = amount,
+                    onValueChange = { amount = it },
+                    label = { Text(stringResource(R.string.refund_amount)) },
+                    singleLine = true
+                )
+                OutlinedTextField(
+                    value = description,
+                    onValueChange = { description = it },
+                    label = { Text(stringResource(R.string.description_optional)) },
+                    singleLine = true
+                )
+                if (error != null) Text(error!!, color = MaterialTheme.colorScheme.error)
+            }
+        },
+        confirmButton = {
+            Button(
+                enabled = !saving && account != null,
+                onClick = {
+                    if (saving) return@Button
+                    saving = true
+                    error = null
+                    onSave(
+                        account, amount, description,
+                        { message -> error = message; saving = false },
+                        { saving = false; onDismiss() }
+                    )
+                }
+            ) { Text(stringResource(if (saving) R.string.saving else R.string.save)) }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss, enabled = !saving) { Text(stringResource(R.string.cancel)) }
+        }
     )
 }
 

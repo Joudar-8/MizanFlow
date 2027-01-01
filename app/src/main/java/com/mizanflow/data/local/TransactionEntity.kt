@@ -11,7 +11,8 @@ import androidx.room.PrimaryKey
         Index("occurredAtEpochMillis"),
         Index("transferId"),
         Index("categoryId"),
-        Index("merchantName")
+        Index("merchantName"),
+        Index("originalTransactionId")
     ]
 )
 data class TransactionEntity(
@@ -35,5 +36,11 @@ data class TransactionEntity(
     /** Merchant identity is separate from the user-facing transaction description. */
     val merchantName: String? = null,
     /** Null is valid for legacy or uncategorized transactions. */
-    val categoryId: String? = null
+    val categoryId: String? = null,
+    /** Required for REFUND rows; points to the original EXPENSE row. */
+    val originalTransactionId: String? = null,
+    /** Voided financial events remain stored for audit but no longer affect the ledger. */
+    val isVoided: Boolean = false,
+    val voidedAtEpochMillis: Long? = null,
+    val voidReason: String? = null
 )

@@ -22,6 +22,16 @@ interface TransactionDao {
     @Query("SELECT * FROM transactions WHERE id = :id LIMIT 1")
     suspend fun findById(id: String): TransactionEntity?
 
+    /** Returns all linked refunds; callers aggregate decimal text in Kotlin/BigDecimal. */
+    @Query("SELECT * FROM transactions WHERE originalTransactionId = :originalTransactionId AND transactionType = 'REFUND'")
+    suspend fun findAllRefundsForOriginal(originalTransactionId: String): List<TransactionEntity>
+
+    @Query("SELECT * FROM transactions WHERE originalTransactionId = :originalTransactionId AND transactionType = 'REFUND' AND isVoided = 0")
+    suspend fun findActiveRefundsForOriginal(originalTransactionId: String): List<TransactionEntity>
+
+    @Query("UPDATE transactions SET isVoided = 1, voidedAtEpochMillis = :voidedAt, voidReason = :reason WHERE id = :id AND transactionType = 'REFUND' AND isVoided = 0")
+    suspend fun voidRefund(id: String, voidedAt: Long, reason: String): Int
+
     @Query("UPDATE transactions SET categoryId = :categoryId WHERE id = :id AND transferId IS NULL")
     suspend fun setCategory(id: String, categoryId: String): Int
 
@@ -34,7 +44,15 @@ interface TransactionDao {
     @Update
     suspend fun update(transaction: TransactionEntity)
 
-    @Query("DELETE FROM transactions WHERE id = :id AND transferId IS NULL")
+    @Query("""
+        DELETE FROM transactions
+        WHERE id = :id AND transferId IS NULL AND transactionType != 'REFUND'
+          AND NOT EXISTS (
+              SELECT 1 FROM transactions refunds
+              WHERE refunds.originalTransactionId = transactions.id
+                AND refunds.transactionType = 'REFUND'
+          )
+    """)
     suspend fun deleteIndependent(id: String): Int
 
     @Query("""

@@ -37,7 +37,8 @@ object LedgerDataMapper {
                 type = transaction.transactionType.toLedgerKind(),
                 amount = decimal(transaction.amount, "amount for transaction ${transaction.id}"),
                 currencyCode = transaction.currencyCode,
-                isExcludedFromTotals = transaction.isExcludedFromTotals
+                isExcludedFromTotals = transaction.isExcludedFromTotals,
+                isVoided = transaction.isVoided
             )
         }
 
