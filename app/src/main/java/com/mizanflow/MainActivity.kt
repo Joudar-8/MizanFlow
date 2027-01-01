@@ -37,6 +37,7 @@ import com.mizanflow.dashboard.HomeViewModel
 import com.mizanflow.dashboard.HomeViewModelFactory
 import com.mizanflow.data.BankCardRepository
 import com.mizanflow.data.AccountRepository
+import com.mizanflow.data.LedgerRepository
 import com.mizanflow.reports.ReportsScreen
 import com.mizanflow.reports.ReportsViewModel
 import com.mizanflow.reports.ReportsViewModelFactory
@@ -58,7 +59,7 @@ class MainActivity : ComponentActivity() {
 
     private val accountsViewModel: AccountsViewModel by viewModels {
         val database = (application as FinanceApplication).database
-        AccountsViewModelFactory(AccountRepository(database.accountDao()))
+        AccountsViewModelFactory(AccountRepository(database.accountDao()), LedgerRepository(database))
     }
 
     private val reportsViewModel: ReportsViewModel by viewModels {
