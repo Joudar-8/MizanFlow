@@ -88,3 +88,14 @@ val MIGRATION_5_6 = object : Migration(5, 6) {
         db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS index_categories_type_name ON categories(type, name)")
     }
 }
+
+/** Links every refund to its source expense and adds an auditable void state. */
+val MIGRATION_6_7 = object : Migration(6, 7) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("ALTER TABLE transactions ADD COLUMN originalTransactionId TEXT")
+        db.execSQL("ALTER TABLE transactions ADD COLUMN isVoided INTEGER NOT NULL DEFAULT 0")
+        db.execSQL("ALTER TABLE transactions ADD COLUMN voidedAtEpochMillis INTEGER")
+        db.execSQL("ALTER TABLE transactions ADD COLUMN voidReason TEXT")
+        db.execSQL("CREATE INDEX IF NOT EXISTS index_transactions_originalTransactionId ON transactions(originalTransactionId)")
+    }
+}

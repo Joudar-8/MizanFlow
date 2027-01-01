@@ -151,4 +151,13 @@
     <string name="transfer_cancelled">Cancelled — excluded from account balances and totals</string>
     <string name="keep_transfer">Keep transfer</string>
 
+    <string name="record_refund">Record refund</string>
+    <string name="reverse_refund">Reverse refund</string>
+    <string name="refund_amount">Refund amount</string>
+    <string name="refund_reason">Reason for reversal</string>
+    <string name="refund_original_expense">Original expense: %1$s %2$s</string>
+    <string name="refund_linked_to_expense">Linked to an original expense</string>
+    <string name="refund_reversed">Refund reversed</string>
+    <string name="refund_reverse_confirmation">This reverses the effect of the refund on the account balance and refund totals. The record remains in history.</string>
+    <string name="refund">Refund</string>
 </resources>

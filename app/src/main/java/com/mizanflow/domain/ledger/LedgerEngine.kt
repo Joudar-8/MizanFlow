@@ -18,7 +18,8 @@ data class LedgerTransaction(
     val type: TransactionKind,
     val amount: BigDecimal,
     val currencyCode: String,
-    val isExcludedFromTotals: Boolean = false
+    val isExcludedFromTotals: Boolean = false,
+    val isVoided: Boolean = false
 )
 
 enum class TransactionKind {
@@ -83,7 +84,7 @@ object LedgerEngine {
                 "Transaction ${transaction.id} currency does not match its account."
             }
             require(transaction.amount.signum() > 0) { "Transaction amounts must be positive." }
-            if (transaction.isExcludedFromTotals) return@forEach
+            if (transaction.isVoided || transaction.isExcludedFromTotals) return@forEach
 
             when (transaction.type) {
                 TransactionKind.INCOME -> {

@@ -139,6 +139,24 @@ class LedgerEngineTest {
         }
     }
 
+
+    @Test
+    fun voidedRefundHasNoBalanceOrTotalsEffect() {
+        val result = LedgerEngine.calculate(
+            listOf(account("card", opening = "20")),
+            listOf(
+                LedgerTransaction(
+                    "refund", "card", TransactionKind.REFUND, amount("5"), "EUR",
+                    isVoided = true
+                )
+            ),
+            emptyList()
+        )
+
+        assertDecimal("20", result.balancesByAccountId.getValue("card"))
+        assertEquals(emptyMap<String, CurrencyTotals>(), result.totalsByCurrency)
+    }
+
     private fun assertDecimal(expected: String, actual: BigDecimal) {
         assertEquals(0, amount(expected).compareTo(actual))
     }

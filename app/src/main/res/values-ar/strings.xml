@@ -151,4 +151,13 @@
     <string name="transfer_cancelled">ملغى — مستبعد من أرصدة الحسابات والإجماليات</string>
     <string name="keep_transfer">الإبقاء على التحويل</string>
 
+    <string name="record_refund">تسجيل استرداد</string>
+    <string name="reverse_refund">عكس الاسترداد</string>
+    <string name="refund_amount">مبلغ الاسترداد</string>
+    <string name="refund_reason">سبب عكس الاسترداد</string>
+    <string name="refund_original_expense">المصروف الأصلي: %1$s %2$s</string>
+    <string name="refund_linked_to_expense">مرتبط بالمصروف الأصلي</string>
+    <string name="refund_reversed">تم عكس الاسترداد</string>
+    <string name="refund_reverse_confirmation">سيؤدي ذلك إلى عكس أثر الاسترداد على رصيد الحساب وإجمالي الاستردادات، مع الاحتفاظ بسجله في السجل المالي.</string>
+    <string name="refund">استرداد</string>
 </resources>

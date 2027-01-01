@@ -3,6 +3,7 @@ package com.mizanflow.transactions
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.mizanflow.data.AccountRepository
+import com.mizanflow.data.RefundRepository
 import com.mizanflow.data.TransactionRepository
 import com.mizanflow.data.TransferRepository
 import com.mizanflow.data.local.AccountEntity
@@ -23,7 +24,8 @@ class TransactionsViewModel(
     private val transactions: TransactionRepository,
     private val transfers: TransferRepository,
     accounts: AccountRepository,
-    private val categoriesRepository: CategoryRepository
+    private val categoriesRepository: CategoryRepository,
+    private val refunds: RefundRepository
 ) : ViewModel() {
     val items: StateFlow<List<TransactionEntity>> =
         transactions.observe().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
@@ -125,15 +127,21 @@ class TransactionsViewModel(
                 .onFailure { onError("Could not cancel this transfer. No partial changes were saved.") }
         }
     }
-    fun setExcluded(id: String, excluded: Boolean) = viewModelScope.launch {
-        transactions.setExcluded(id, excluded)
+    fun setExcluded(id: String, excluded: Boolean, onError: (String) -> Unit = {}) = viewModelScope.launch {
+        runCatching { transactions.setExcluded(id, excluded) }
+            .onFailure { onError(it.message ?: "Could not update transaction totals status.") }
     }
 
-    fun deleteTransaction(id: String, onError: (String) -> Unit = {}) {
+    fun deleteTransaction(
+        id: String,
+        onError: (String) -> Unit = {},
+        onSuccess: () -> Unit = {}
+    ) {
         viewModelScope.launch {
             runCatching { transactions.delete(id) }
                 .onSuccess { deleted ->
-                    if (!deleted) onError("Transfer fees are linked to their transfer and cannot be deleted separately.")
+                    if (deleted) onSuccess()
+                    else onError("This record is protected by a linked transfer or refund and cannot be deleted independently.")
                 }
                 .onFailure { onError("Could not delete the transaction.") }
         }
@@ -186,6 +194,43 @@ class TransactionsViewModel(
                 )
             }.onSuccess { onSuccess() }
                 .onFailure { onError(it.message ?: "Could not update the transaction.") }
+        }
+    }
+
+
+    fun addRefund(
+        originalTransactionId: String,
+        refundAccount: AccountEntity,
+        amount: String,
+        description: String?,
+        onError: (String) -> Unit,
+        onSuccess: () -> Unit = {}
+    ) {
+        viewModelScope.launch {
+            runCatching {
+                refunds.createRefund(
+                    originalTransactionId = originalTransactionId,
+                    refundAccountId = refundAccount.id,
+                    rawAmount = amount,
+                    description = description
+                )
+            }.onSuccess { onSuccess() }
+                .onFailure { onError(it.message ?: "Could not save the refund.") }
+        }
+    }
+
+    fun voidRefund(
+        refundId: String,
+        reason: String,
+        onError: (String) -> Unit = {},
+        onSuccess: () -> Unit = {}
+    ) {
+        viewModelScope.launch {
+            runCatching { refunds.voidRefund(refundId, reason) }
+                .onSuccess { updated ->
+                    if (updated) onSuccess() else onError("This refund was already reversed.")
+                }
+                .onFailure { onError(it.message ?: "Could not reverse the refund.") }
         }
     }
 

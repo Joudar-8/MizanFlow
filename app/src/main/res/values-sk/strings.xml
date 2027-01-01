@@ -151,4 +151,13 @@
     <string name="transfer_cancelled">Zrušené — vylúčené zo zostatkov účtov a súčtov</string>
     <string name="keep_transfer">Ponechať prevod</string>
 
+    <string name="record_refund">Zaznamenať vrátenie</string>
+    <string name="reverse_refund">Stornovať vrátenie</string>
+    <string name="refund_amount">Suma vrátenia</string>
+    <string name="refund_reason">Dôvod storna vrátenia</string>
+    <string name="refund_original_expense">Pôvodný výdavok: %1$s %2$s</string>
+    <string name="refund_linked_to_expense">Prepojené s pôvodným výdavkom</string>
+    <string name="refund_reversed">Vrátenie bolo stornované</string>
+    <string name="refund_reverse_confirmation">Týmto sa zruší vplyv vrátenia na zostatok účtu a súhrn vrátení. Záznam zostane v histórii.</string>
+    <string name="refund">Vrátenie</string>
 </resources>

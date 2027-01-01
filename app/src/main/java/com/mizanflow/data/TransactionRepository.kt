@@ -2,26 +2,60 @@ package com.mizanflow.data
 
 import com.mizanflow.data.local.TransactionDao
 import com.mizanflow.data.local.TransactionEntity
+import com.mizanflow.data.local.TransactionType
 import kotlinx.coroutines.flow.Flow
 
 class TransactionRepository(private val dao: TransactionDao) {
-    /** Normal activity feed: hidden records are omitted. */
     fun observe(): Flow<List<TransactionEntity>> = dao.observeVisibleTransactions()
-
-    /** Explicit archive view for restoring hidden records. */
     fun observeHidden(): Flow<List<TransactionEntity>> = dao.observeHiddenTransactions()
+     suspend fun add(transaction: TransactionEntity) {
+        require(transaction.transactionType == TransactionType.INCOME || transaction.transactionType == TransactionType.EXPENSE) {
+            "Refunds must be created through the linked refund workflow."
+        }
+        require(transaction.transferId == null && transaction.originalTransactionId == null && !transaction.isVoided) {
+            "Linked, transfer-owned, or voided financial events must use their dedicated workflow."
+        }
+        dao.insert(transaction)
+    }
 
-    suspend fun add(transaction: TransactionEntity) = dao.insert(transaction)
-
-    /** Only independent income/expense rows can be edited. */
     suspend fun edit(transaction: TransactionEntity) {
         require(transaction.transferId == null) { "Transfer-owned fees cannot be edited independently." }
+        require(transaction.transactionType == TransactionType.INCOME || transaction.transactionType == TransactionType.EXPENSE) {
+            "Only income and expense transactions can be edited here."
+        }
+        val original = requireNotNull(dao.findById(transaction.id)) { "Transaction not found." }
+        require(original.transferId == null) { "Transfer-owned fees cannot be edited independently." }
+        require(transaction.transactionType == original.transactionType) {
+            "A transaction's financial type cannot be changed after creation."
+        }
+        require(transaction.originalTransactionId == original.originalTransactionId &&
+            transaction.isVoided == original.isVoided) {
+            "Refund linkage and reversal state cannot be edited directly."
+        }
+        val refunds = dao.findAllRefundsForOriginal(original.id)
+        if (refunds.isNotEmpty()) {
+            require(transaction.amount.toBigDecimal().compareTo(original.amount.toBigDecimal()) == 0 &&
+                transaction.accountId == original.accountId &&
+                transaction.currencyCode == original.currencyCode) {
+                "An expense with recorded refunds cannot change its amount, account, or currency."
+            }
+        }
         dao.update(transaction)
     }
 
     suspend fun setHidden(id: String, hidden: Boolean) = dao.setHidden(id, hidden)
-    suspend fun setExcluded(id: String, excluded: Boolean) = dao.setExcluded(id, excluded)
 
-    /** Returns false when the row is owned by a transfer and cannot be deleted independently. */
+    suspend fun setExcluded(id: String, excluded: Boolean) {
+        if (excluded) {
+            val transaction = dao.findById(id)
+            if (transaction?.transactionType == TransactionType.EXPENSE &&
+                dao.findActiveRefundsForOriginal(id).isNotEmpty()
+            ) {
+                throw IllegalArgumentException("An expense with recorded refunds cannot be excluded from totals.")
+            }
+        }
+        dao.setExcluded(id, excluded)
+    }
+
     suspend fun delete(id: String): Boolean = dao.deleteIndependent(id) > 0
 }
