@@ -44,7 +44,7 @@ class Migration10To11Test {
                 assertTrue(cursor.isNull(1))
             }
             listOf("statement_import_batches", "statement_import_entries").forEach { table ->
-                db.query("SELECT name FROM sqlite_master WHERE type = 'table' AND name = ?", arrayOf(table)).use { cursor ->
+                db.query("SELECT name FROM sqlite_master WHERE type = 'table' AND name = ?", arrayOf<Any>(table)).use { cursor ->
                     assertTrue("Missing table $table", cursor.moveToFirst())
                 }
             }
