@@ -92,4 +92,5 @@
     <string name="delete_transaction_confirmation">سيؤدي هذا إلى حذف المعاملة نهائياً. لا يمكن التراجع عن هذا الإجراء.</string>
     <string name="transfer_fee_delete_blocked">هذه الرسوم مرتبطة بتحويل داخلي ولا يمكن حذفها بشكل منفصل.</string>
 
+    <string name="saving">جارٍ الحفظ…</string>
 </resources>
