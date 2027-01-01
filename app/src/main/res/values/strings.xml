@@ -184,4 +184,5 @@
     <string name="report_net_expenses">Net expenses</string>
     <string name="report_by_category">Spending by category</string>
     <string name="report_category_detail">Expenses: %1$s · Refunds: %2$s</string>
+    <string name="uncategorised">Uncategorised</string>
 </resources>
