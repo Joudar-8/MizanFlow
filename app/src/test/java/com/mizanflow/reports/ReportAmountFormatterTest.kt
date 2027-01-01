@@ -31,6 +31,14 @@ class ReportAmountFormatterTest {
     }
 
     @Test
+    fun usesSafeTwoDecimalFallbackWhenCurrencyHasNoDefinedScale() {
+        assertEquals(
+            "1,234.50 XXX",
+            formatReportAmount(BigDecimal("1234.5"), "XXX", Locale.US)
+        )
+    }
+
+    @Test
     fun roundsZeroDecimalCurrenciesUsingHalfUp() {
         assertEquals(
             "1,235 JPY",
