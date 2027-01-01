@@ -70,4 +70,5 @@
     <string name="transfer_currency_note">A transfer is not income or expense. Only its fee is recorded as an expense. For different currencies, enter the received amount and the applied exchange rate.</string>
     <string name="description_optional">Description (optional)</string>
     <string name="transfer_fee">Fee: %1$s %2$s</string>
+    <string name="internal_transfer">Internal transfer</string>
 </resources>

@@ -70,4 +70,5 @@
     <string name="transfer_currency_note">التحويل ليس دخلاً أو مصروفاً. تُسجّل الرسوم فقط كمصروف. عند اختلاف العملتين، أدخل المبلغ المستلم وسعر الصرف المطبق.</string>
     <string name="description_optional">الوصف (اختياري)</string>
     <string name="transfer_fee">الرسوم: %1$s %2$s</string>
+    <string name="internal_transfer">تحويل داخلي</string>
 </resources>

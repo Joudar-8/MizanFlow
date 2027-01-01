@@ -18,5 +18,5 @@ interface TransferDao {
     suspend fun setHidden(id: String, hidden: Boolean)
 
     @Query("UPDATE internal_transfers SET isVoided = 1 WHERE id = :id")
-    suspend fun void(id: String)
+    suspend fun markVoided(id: String)
 }
