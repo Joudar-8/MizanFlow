@@ -43,8 +43,8 @@ class BankCardsViewModel(
             onError("Choose an existing account for this card.")
             return
         }
-        if (linkedAccount.currencyCode != currencyCode) {
-            onError("The card currency must match its linked account currency.")
+        BankCardInputValidator.validateLinkedAccountCurrency(currencyCode, linkedAccount.currencyCode)?.let {
+            onError(it)
             return
         }
         if (linkedAccount.isArchived && existing?.accountId != accountId) {
