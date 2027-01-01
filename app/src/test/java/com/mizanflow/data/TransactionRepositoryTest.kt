@@ -41,7 +41,7 @@ class TransactionRepositoryTest {
                 transferId = "transfer-1"
             )
         )
-        val repository = TransactionRepository(database.transactionDao())
+        val repository = TransactionRepository(database.transactionDao(), database.accountDao())
 
         assertEquals(0, database.transactionDao().setExcluded("transfer-fee-transfer-1", true))
         org.junit.Assert.assertThrows(IllegalArgumentException::class.java) {
