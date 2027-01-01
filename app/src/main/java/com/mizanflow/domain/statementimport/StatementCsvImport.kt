@@ -6,6 +6,9 @@ import java.security.MessageDigest
 import java.time.LocalDate
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
+import java.time.format.DateTimeFormatterBuilder
+import java.time.temporal.ChronoField
+import java.time.chrono.IsoEra
 import java.time.format.DateTimeParseException
 import java.time.format.ResolverStyle
 import java.util.Locale
@@ -189,7 +192,10 @@ object StatementImportPreviewEngine {
         require(currencyCode in supportedCurrencies) { "The account currency is not supported for statement import." }
         mapping.validate(table.headers.size)
         val formatter = try {
-            DateTimeFormatter.ofPattern(options.datePattern, Locale.ROOT)
+            DateTimeFormatterBuilder()
+                .appendPattern(options.datePattern)
+                .parseDefaulting(ChronoField.ERA, IsoEra.CE.value.toLong())
+                .toFormatter(Locale.ROOT)
                 .withResolverStyle(ResolverStyle.STRICT)
         } catch (_: IllegalArgumentException) {
             throw IllegalArgumentException("Choose a valid date format.")
