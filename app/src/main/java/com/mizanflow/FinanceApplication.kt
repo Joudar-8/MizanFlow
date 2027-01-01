@@ -6,6 +6,7 @@ import com.mizanflow.data.local.FinanceDatabase
 import com.mizanflow.data.local.MIGRATION_1_2
 import com.mizanflow.data.local.MIGRATION_2_3
 import com.mizanflow.data.local.MIGRATION_3_4
+import com.mizanflow.data.local.MIGRATION_4_5
 
 class FinanceApplication : Application() {
     val database: FinanceDatabase by lazy {
@@ -13,6 +14,6 @@ class FinanceApplication : Application() {
             applicationContext,
             FinanceDatabase::class.java,
             "mizanflow.db"
-        ).addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4).build()
+        ).addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5).build()
     }
 }
