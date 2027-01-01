@@ -66,8 +66,10 @@ class StatementImportRepositoryTest {
         assertEquals(2, database.transactionDao().observeTransactions().first().size)
 
         assertTrue(repository.reverse(second.batch.id, "Imported the wrong statement"))
-        val imported = database.transactionDao().observeTransactions().first()
-        assertTrue(imported.single { it.statementImportEntryId != null && it.id != first.batch.id }.isVoided)
+        val secondEntry = database.statementImportEntryDao().findForBatch(second.batch.id)
+            .single { it.rowStatus == "IMPORTED" }
+        val secondTransaction = database.transactionDao().findById(secondEntry.transactionId!!)!!
+        assertTrue(secondTransaction.isVoided)
         val reversedBatch = database.statementImportBatchDao().findById(second.batch.id)!!
         assertEquals("REVERSED", reversedBatch.status)
         assertEquals("Imported the wrong statement", reversedBatch.reversalReason)
