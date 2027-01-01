@@ -196,4 +196,6 @@
     <string name="budget_limit_amount">Monthly limit</string>
     <string name="no_expense_categories_for_budget">Create an expense category before adding a budget.</string>
     <string name="no_accounts_for_budget_currency">Add an active account to choose a budget currency.</string>
+    <string name="delete_budget_title">Delete this budget?</string>
+    <string name="delete_budget_confirmation">This removes only the budget limit. Your transactions and account balances will not change.</string>
 </resources>
