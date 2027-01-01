@@ -162,6 +162,25 @@ class LedgerEngineTest {
     }
 
 
+
+    @Test
+    fun voidedAdjustmentDoesNotChangeBalance() {
+        val result = LedgerEngine.calculate(
+            listOf(account("a", opening = "20")),
+            listOf(
+                LedgerTransaction(
+                    "voided-credit", "a", TransactionKind.ADJUSTMENT, amount("5"), "EUR",
+                    isVoided = true,
+                    adjustmentDirection = LedgerAdjustmentDirection.CREDIT
+                )
+            ),
+            emptyList()
+        )
+
+        assertDecimal("20", result.balancesByAccountId.getValue("a"))
+        assertEquals(emptyMap<String, CurrencyTotals>(), result.totalsByCurrency)
+    }
+
     @Test
     fun voidedRefundHasNoBalanceOrTotalsEffect() {
         val result = LedgerEngine.calculate(
