@@ -147,7 +147,11 @@ class TransactionsViewModel(
         TransactionInputValidator.validateAmount(amount, account.currencyCode)?.let { onError(it); return }
         viewModelScope.launch {
             runCatching {
-                categoriesRepository.validateCategory(original.transactionType, categoryId)
+                categoriesRepository.validateCategoryForEdit(
+                    transactionType = original.transactionType,
+                    categoryId = categoryId,
+                    originalCategoryId = original.categoryId
+                )
                 transactions.edit(
                     original.copy(
                         accountId = account.id,

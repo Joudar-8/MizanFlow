@@ -50,6 +50,33 @@ class CategoryRulesTest {
         )
     }
 
+    @Test fun archivedCategoryCanRemainOnHistoricalTransactionButCannotBeReassigned() {
+        val archived = category(isArchived = true)
+        assertNull(
+            CategoryRules.validateAssignmentForEdit(
+                TransactionType.EXPENSE,
+                archived,
+                unchangedCategory = true
+            )
+        )
+        assertEquals(
+            "An archived category cannot be assigned.",
+            CategoryRules.validateAssignmentForEdit(
+                TransactionType.EXPENSE,
+                archived,
+                unchangedCategory = false
+            )
+        )
+        assertEquals(
+            "Category type must match the transaction type.",
+            CategoryRules.validateAssignmentForEdit(
+                TransactionType.INCOME,
+                archived,
+                unchangedCategory = true
+            )
+        )
+    }
+
     @Test fun merchantBulkChangeRequiresMerchantAndMatchingCategory() {
         assertEquals(
             "Merchant name is required.",

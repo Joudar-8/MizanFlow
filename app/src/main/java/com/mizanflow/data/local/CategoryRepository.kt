@@ -58,6 +58,20 @@ class CategoryRepository(
         CategoryRules.validateAssignment(type, category)?.let { throw IllegalArgumentException(it) }
     }
 
+    suspend fun validateCategoryForEdit(
+        transactionType: TransactionType,
+        categoryId: String?,
+        originalCategoryId: String?
+    ) {
+        if (categoryId == null) return
+        val category = requireNotNull(categoryDao.findById(categoryId)) { "Category not found." }
+        CategoryRules.validateAssignmentForEdit(
+            transactionType = transactionType,
+            category = category,
+            unchangedCategory = categoryId == originalCategoryId
+        )?.let { throw IllegalArgumentException(it) }
+    }
+
     suspend fun add(type: CategoryType, name: String, sortOrder: Int = 0): CategoryEntity {
         CategoryRules.validateName(name)?.let { throw IllegalArgumentException(it) }
         val cleanName = name.trim()

@@ -30,6 +30,25 @@ object CategoryRules {
         return null
     }
 
+    /**
+     * An archived category may remain attached to its historical transaction,
+     * but it cannot be newly assigned during an edit.
+     */
+    fun validateAssignmentForEdit(
+        transactionType: TransactionType,
+        category: CategoryEntity,
+        unchangedCategory: Boolean
+    ): String? {
+        val expected = when (transactionType) {
+            TransactionType.INCOME -> CategoryType.INCOME
+            TransactionType.EXPENSE -> CategoryType.EXPENSE
+            else -> return "Only income and expense transactions can be categorized."
+        }
+        if (category.type != expected) return "Category type must match the transaction type."
+        if (category.isArchived && !unchangedCategory) return "An archived category cannot be assigned."
+        return null
+    }
+
     fun validateMerchantRecategorization(
         merchantName: String,
         transactionType: TransactionType,
