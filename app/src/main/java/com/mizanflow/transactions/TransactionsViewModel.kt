@@ -52,7 +52,8 @@ class TransactionsViewModel(
 
     fun addIncomeOrExpense(
         account: AccountEntity, type: TransactionType, amount: String, description: String?,
-        onError: (String) -> Unit
+        onError: (String) -> Unit,
+        onSuccess: () -> Unit = {}
     ) {
         if (type != TransactionType.INCOME && type != TransactionType.EXPENSE) {
             onError("Choose income or expense.")
@@ -72,14 +73,16 @@ class TransactionsViewModel(
                         description = description?.trim()?.takeIf(String::isNotEmpty)
                     )
                 )
-            }.onFailure { onError("Could not save the transaction.") }
+            }.onSuccess { onSuccess() }
+                .onFailure { onError("Could not save the transaction.") }
         }
     }
 
     fun addTransfer(
         source: AccountEntity, destination: AccountEntity,
         sourceAmount: String, destinationAmount: String, exchangeRate: String,
-        feeAmount: String, description: String?, onError: (String) -> Unit
+        feeAmount: String, description: String?, onError: (String) -> Unit,
+        onSuccess: () -> Unit = {}
     ) {
         TransactionInputValidator.validateTransfer(
             source.id, destination.id, sourceAmount, destinationAmount,
@@ -103,6 +106,7 @@ class TransactionsViewModel(
         )
         viewModelScope.launch {
             runCatching { transfers.create(transfer) }
+                .onSuccess { onSuccess() }
                 .onFailure { onError("Could not save the transfer. No partial transfer was saved.") }
         }
     }
