@@ -40,6 +40,7 @@ private val currencies = listOf("EUR", "USD", "IQD", "GBP", "CZK", "HUF", "PLN",
 fun AccountsScreen(viewModel: AccountsViewModel, modifier: Modifier = Modifier, onViewCards: () -> Unit = {}) {
     val accounts by viewModel.activeAccounts.collectAsState()
     val archived by viewModel.archivedAccounts.collectAsState()
+    val balances by viewModel.balancesByAccountId.collectAsState()
     var editing by remember { mutableStateOf<AccountEntity?>(null) }
     var showForm by rememberSaveable { mutableStateOf(false) }
     var error by rememberSaveable { mutableStateOf<String?>(null) }
@@ -75,6 +76,7 @@ fun AccountsScreen(viewModel: AccountsViewModel, modifier: Modifier = Modifier, 
             items(accounts, key = { "active-${it.id}" }) { account ->
                 AccountCard(
                     account = account,
+                    currentBalance = balances?.get(account.id),
                     onEdit = { editing = account; error = null; showForm = true },
                     onArchive = { viewModel.archive(account.id) }
                 )
@@ -99,7 +101,12 @@ fun AccountsScreen(viewModel: AccountsViewModel, modifier: Modifier = Modifier, 
                         ) {
                             Column {
                                 Text(account.name, style = MaterialTheme.typography.titleMedium)
-                                Text("${account.accountType} · ${account.currencyCode} ${account.openingBalance}")
+                                Text("${account.accountType} · ${account.currencyCode}")
+                                Text(
+                                    balances?.get(account.id)?.let { stringResource(R.string.current_balance, it.stripTrailingZeros().toPlainString(), account.currencyCode) }
+                                        ?: stringResource(R.string.balance_unavailable),
+                                    style = MaterialTheme.typography.bodyMedium
+                                )
                             }
                             TextButton(onClick = { viewModel.restore(account.id) }) {
                                 Text(stringResource(R.string.restore))
@@ -134,6 +141,7 @@ fun AccountsScreen(viewModel: AccountsViewModel, modifier: Modifier = Modifier, 
 @Composable
 private fun AccountCard(
     account: AccountEntity,
+    currentBalance: java.math.BigDecimal?,
     onEdit: () -> Unit,
     onArchive: () -> Unit
 ) {
@@ -145,7 +153,8 @@ private fun AccountCard(
             Text(account.name, style = MaterialTheme.typography.titleMedium)
             Text("${account.accountType} · ${account.currencyCode}")
             Text(
-                stringResource(R.string.opening_balance, account.openingBalance, account.currencyCode),
+                currentBalance?.let { stringResource(R.string.current_balance, it.stripTrailingZeros().toPlainString(), account.currencyCode) }
+                    ?: stringResource(R.string.balance_unavailable),
                 style = MaterialTheme.typography.bodyMedium
             )
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
