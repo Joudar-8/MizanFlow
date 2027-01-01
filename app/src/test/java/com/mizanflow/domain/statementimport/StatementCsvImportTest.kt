@@ -64,7 +64,7 @@ class StatementCsvImportTest {
 
     @Test
     fun commonDayMonthYearPatternParsesWithoutRelaxingDateValidation() {
-        val table = StatementCsvParser.parse("Date,Amount\\n31.01.2027,10.00\\n")
+        val table = StatementCsvParser.parse("Date,Amount\n31.01.2027,10.00\n")
         val preview = StatementImportPreviewEngine.preview(
             table,
             StatementColumnMapping(0, amountColumn = 1),
@@ -126,7 +126,7 @@ class StatementCsvImportTest {
 
     @Test
     fun duplicateFingerprintDoesNotDependOnDeviceTimezone() {
-        val table = StatementCsvParser.parse("Date,Amount,Reference\\n2027-01-01,-10.00,TX-9\\n")
+        val table = StatementCsvParser.parse("Date,Amount,Reference\n2027-01-01,-10.00,TX-9\n")
         val mapping = StatementColumnMapping(0, amountColumn = 1, referenceColumn = 2)
         val options = StatementImportOptions("uuuu-MM-dd", StatementDecimalConvention.DOT_DECIMAL)
         val utc = StatementImportPreviewEngine.preview(table, mapping, options, "bank", "EUR", ZoneId.of("UTC"))
