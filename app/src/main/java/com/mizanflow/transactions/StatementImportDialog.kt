@@ -117,11 +117,13 @@ fun StatementImportDialog(
                             output.toByteArray()
                         }
                         val parsed = StatementCsvParser.parse(String(bytes, StandardCharsets.UTF_8))
-                        val label = context.contentResolver.query(
-                            uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null
-                        )?.use { cursor ->
-                            if (cursor.moveToFirst()) cursor.getString(0)?.take(100) else null
-                        } ?: "CSV statement"
+                        val label = runCatching {
+                            context.contentResolver.query(
+                                uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null
+                            )?.use { cursor ->
+                                if (cursor.moveToFirst()) cursor.getString(0)?.take(100) else null
+                            }
+                        }.getOrNull() ?: "CSV statement"
                         parsed to label
                     }
                 }
@@ -160,7 +162,7 @@ fun StatementImportDialog(
         )
     }
 
-    Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+    Dialog(onDismissRequest = { if (!busy) onDismiss() }, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         Surface(
             shape = MaterialTheme.shapes.extraLarge,
             color = MaterialTheme.colorScheme.surface,
@@ -186,7 +188,8 @@ fun StatementImportDialog(
                     )
                     OutlinedButton(
                         onClick = { filePicker.launch(arrayOf("text/*", "text/csv", "application/csv", "application/vnd.ms-excel")) },
-                        modifier = Modifier.fillMaxWidth()
+                        modifier = Modifier.fillMaxWidth(),
+                        enabled = !busy
                     ) {
                         Text(if (fileLabel.isBlank()) stringResource(R.string.statement_choose_file) else fileLabel)
                     }
