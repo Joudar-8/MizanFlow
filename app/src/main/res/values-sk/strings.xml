@@ -255,4 +255,7 @@
 
     <string name="statement_type_income">Príjem</string>
     <string name="statement_type_expense">Výdavok</string>
+    <string name="statement_date_auto">Automatické rozpoznanie</string>
+    <string name="statement_date_ambiguous">Dátumy môžu zodpovedať viacerým formátom (%1$s). Vyberte formát použitý vo výpise z banky.</string>
+    <string name="statement_date_unsupported">Tieto dátumy sa nepodarilo rozpoznať. Vyberte formát uvedený vo výpise z banky.</string>
 </resources>
