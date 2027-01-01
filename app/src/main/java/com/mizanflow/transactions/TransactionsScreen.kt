@@ -84,7 +84,7 @@ fun TransactionsScreen(viewModel: TransactionsViewModel, modifier: Modifier = Mo
                 }
                 OutlinedButton(
                     onClick = { showCashWithdrawalDialog = true },
-                    enabled = accounts.any { it.accountType != "Cash" } && accounts.any { it.accountType == "Cash" }
+                    enabled = accounts.any { !it.accountType.equals("Cash", ignoreCase = true) } && accounts.any { it.accountType.equals("Cash", ignoreCase = true) }
                 ) { Text(stringResource(R.string.cash_withdrawal)) }
                 OutlinedButton(onClick = { adjustmentError = null; showAdjustmentDialog = true }, enabled = accounts.isNotEmpty()) {
                     Text(stringResource(R.string.add_adjustment))
@@ -495,7 +495,14 @@ private fun TransferCard(
     val destination = accounts.firstOrNull { it.id == item.destinationAccountId }?.name ?: "—"
     Card(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text(item.description?.takeIf { it.isNotBlank() } ?: stringResource(if (item.purpose == TransferPurpose.CASH_WITHDRAWAL) R.string.cash_withdrawal else R.string.internal_transfer), style = MaterialTheme.typography.titleMedium)
+            Text(
+                if (item.purpose == TransferPurpose.CASH_WITHDRAWAL) {
+                    stringResource(R.string.cash_withdrawal) + item.description?.takeIf { it.isNotBlank() }?.let { " · $it" }.orEmpty()
+                } else {
+                    item.description?.takeIf { it.isNotBlank() } ?: stringResource(R.string.internal_transfer)
+                },
+                style = MaterialTheme.typography.titleMedium
+            )
             Text("${item.sourceAmount} ${item.sourceCurrencyCode} → ${item.destinationAmount} ${item.destinationCurrencyCode}")
             Text("$source → $destination", style = MaterialTheme.typography.bodySmall)
             if (item.feeAmount.toBigDecimalOrNull()?.signum() == 1) Text(stringResource(R.string.transfer_fee, item.feeAmount, item.feeCurrencyCode))
@@ -592,16 +599,20 @@ private fun CashWithdrawalDialog(
     onDismiss: () -> Unit,
     onSave: (AccountEntity?, AccountEntity?, String, String, String?, (String) -> Unit, () -> Unit) -> Unit
 ) {
-    val sourceAccounts = accounts.filter { it.accountType != "Cash" }
-    val cashAccounts = accounts.filter { it.accountType == "Cash" }
+    val sourceAccounts = accounts.filter { !it.accountType.equals("Cash", ignoreCase = true) }
+    val allCashAccounts = accounts.filter { it.accountType.equals("Cash", ignoreCase = true) }
     var sourceId by remember(accounts) { mutableStateOf(sourceAccounts.firstOrNull()?.id.orEmpty()) }
-    var cashId by remember(accounts) { mutableStateOf(cashAccounts.firstOrNull()?.id.orEmpty()) }
+    var cashId by remember(accounts) {
+        val firstSourceCurrency = sourceAccounts.firstOrNull()?.currencyCode
+        mutableStateOf(allCashAccounts.firstOrNull { it.currencyCode == firstSourceCurrency }?.id.orEmpty())
+    }
     var amount by remember { mutableStateOf("") }
     var fee by remember { mutableStateOf("0") }
     var description by remember { mutableStateOf("") }
     var error by remember { mutableStateOf<String?>(null) }
     var saving by remember { mutableStateOf(false) }
     val source = sourceAccounts.firstOrNull { it.id == sourceId }
+    val cashAccounts = allCashAccounts.filter { source == null || it.currencyCode == source.currencyCode }
     val cashAccount = cashAccounts.firstOrNull { it.id == cashId }
 
     AlertDialog(
