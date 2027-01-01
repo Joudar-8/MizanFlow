@@ -1,0 +1,64 @@
+package com.mizanflow.data
+
+import com.mizanflow.data.local.AccountEntity
+import com.mizanflow.data.local.TransferEntity
+import java.math.BigDecimal
+import java.math.RoundingMode
+
+/**
+ * Validates transfer invariants against persisted account records.
+ * This is deliberately enforced below the UI so every caller gets the same protection.
+ */
+internal object TransferPersistenceValidator {
+    private val supportedCurrencies = setOf("EUR", "USD", "IQD", "GBP", "CZK", "HUF", "PLN", "SAR", "AED")
+
+    fun validate(transfer: TransferEntity, source: AccountEntity, destination: AccountEntity) {
+        require(transfer.id.isNotBlank()) { "Transfer ID cannot be blank." }
+        require(source.id == transfer.sourceAccountId) { "Source account does not match the transfer." }
+        require(destination.id == transfer.destinationAccountId) { "Destination account does not match the transfer." }
+        require(source.id != destination.id) { "A transfer must use two different accounts." }
+        require(!source.isArchived && !destination.isArchived) { "Archived accounts cannot be used for new transfers." }
+        require(source.currencyCode in supportedCurrencies && destination.currencyCode in supportedCurrencies) {
+            "Choose supported account currencies."
+        }
+        require(transfer.sourceCurrencyCode == source.currencyCode) { "Source currency does not match the source account." }
+        require(transfer.destinationCurrencyCode == destination.currencyCode) { "Destination currency does not match the destination account." }
+        require(transfer.feeCurrencyCode == source.currencyCode) { "Transfer fee currency must match the source account." }
+
+        val sourceAmount = positiveAmount(transfer.sourceAmount, "Source amount")
+        val destinationAmount = positiveAmount(transfer.destinationAmount, "Destination amount")
+        val rate = transfer.exchangeRate.toBigDecimalOrNull()
+            ?: throw IllegalArgumentException("Enter a valid exchange rate.")
+        require(rate.signum() > 0 && rate.scale() <= 8) { "Exchange rate must be positive and use no more than eight decimal places." }
+
+        val fee = transfer.feeAmount.toBigDecimalOrNull()
+            ?: throw IllegalArgumentException("Enter a valid transfer fee.")
+        require(fee.signum() >= 0 && fee.scale() <= 4) { "Transfer fee cannot be negative or use more than four decimal places." }
+
+        if (source.currencyCode == destination.currencyCode) {
+            require(sourceAmount.compareTo(destinationAmount) == 0) {
+                "Same-currency transfers must send and receive the same amount."
+            }
+            require(rate.compareTo(BigDecimal.ONE) == 0) {
+                "Same-currency transfers must use an exchange rate of 1."
+            }
+        } else {
+            val expected = sourceAmount.multiply(rate).setScale(currencyScale(destination.currencyCode), RoundingMode.HALF_UP)
+            require(expected.compareTo(destinationAmount) == 0) {
+                "Destination amount does not match the exchange rate and currency rounding rules."
+            }
+        }
+    }
+
+    private fun positiveAmount(raw: String, label: String): BigDecimal {
+        val value = raw.toBigDecimalOrNull() ?: throw IllegalArgumentException("$label is invalid.")
+        require(value.signum() > 0 && value.scale() <= 4) { "$label must be positive and use no more than four decimal places." }
+        return value
+    }
+
+    private fun currencyScale(currency: String): Int = when (currency) {
+        "IQD" -> 3
+        "HUF" -> 0
+        else -> 2
+    }
+}
