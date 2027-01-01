@@ -51,4 +51,23 @@
     <string name="show_archived_cards">Show archived cards</string>
     <string name="hide_archived_cards">Hide archived cards</string>
     <string name="account_unavailable">Unavailable account</string>
+    <string name="activity_title">Transactions</string>
+    <string name="add_income">Add income</string>
+    <string name="add_expense">Add expense</string>
+    <string name="add_internal_transfer">Internal transfer</string>
+    <string name="transaction_need_account">Create an account before recording transactions.</string>
+    <string name="recent_transactions">Recent transactions</string>
+    <string name="no_transactions">No transactions recorded yet.</string>
+    <string name="internal_transfers">Internal transfers</string>
+    <string name="no_transfers">No internal transfers yet.</string>
+    <string name="account_label">Account</string>
+    <string name="destination_account">Destination account</string>
+    <string name="amount">Amount</string>
+    <string name="amount_sent">Amount sent</string>
+    <string name="amount_received">Amount received</string>
+    <string name="exchange_rate">Exchange rate (received per sent)</string>
+    <string name="transfer_fee_amount">Transfer fee (source currency)</string>
+    <string name="transfer_currency_note">A transfer is not income or expense. Only its fee is recorded as an expense. For different currencies, enter the received amount and the applied exchange rate.</string>
+    <string name="description_optional">Description (optional)</string>
+    <string name="transfer_fee">Fee: %1$s %2$s</string>
 </resources>
