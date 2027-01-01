@@ -175,4 +175,14 @@
     <string name="withdrawal_amount">Amount withdrawn</string>
     <string name="withdrawal_fee">Withdrawal fee</string>
     <string name="cash_withdrawal_note">The withdrawn amount moves from the selected account to the Cash account. Only the fee is recorded as an expense.</string>
+    <string name="previous_month">Previous month</string>
+    <string name="next_month">Next month</string>
+    <string name="month_report_empty">No income or expenses were recorded in this month.</string>
+    <string name="report_income">Income</string>
+    <string name="report_expenses">Expenses</string>
+    <string name="report_refunds">Refunds</string>
+    <string name="report_net_expenses">Net expenses</string>
+    <string name="report_by_category">Spending by category</string>
+    <string name="report_category_detail">Expenses: %1$s · Refunds: %2$s</string>
+    <string name="uncategorised">Uncategorised</string>
 </resources>

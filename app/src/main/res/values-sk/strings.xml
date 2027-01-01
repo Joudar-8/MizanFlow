@@ -175,4 +175,14 @@
     <string name="withdrawal_amount">Vyberaná suma</string>
     <string name="withdrawal_fee">Poplatok za výber</string>
     <string name="cash_withdrawal_note">Vyberaná suma sa presunie zo zvoleného účtu na hotovostný účet. Ako výdavok sa zaúčtuje iba poplatok.</string>
+    <string name="previous_month">Predchádzajúci mesiac</string>
+    <string name="next_month">Nasledujúci mesiac</string>
+    <string name="month_report_empty">V tomto mesiaci neboli zaznamenané žiadne príjmy ani výdavky.</string>
+    <string name="report_income">Príjmy</string>
+    <string name="report_expenses">Výdavky</string>
+    <string name="report_refunds">Vrátené platby</string>
+    <string name="report_net_expenses">Čisté výdavky</string>
+    <string name="report_by_category">Výdavky podľa kategórie</string>
+    <string name="report_category_detail">Výdavky: %1$s · Vrátené platby: %2$s</string>
+    <string name="uncategorised">Nezaradené</string>
 </resources>

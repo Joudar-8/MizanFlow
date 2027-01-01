@@ -175,4 +175,14 @@
     <string name="withdrawal_amount">مبلغ السحب</string>
     <string name="withdrawal_fee">رسوم السحب</string>
     <string name="cash_withdrawal_note">ينتقل مبلغ السحب من الحساب المحدد إلى الحساب النقدي. تُسجّل الرسوم فقط كمصروف.</string>
+    <string name="previous_month">الشهر السابق</string>
+    <string name="next_month">الشهر التالي</string>
+    <string name="month_report_empty">لا توجد إيرادات أو مصروفات مسجلة في هذا الشهر.</string>
+    <string name="report_income">الدخل</string>
+    <string name="report_expenses">المصروفات</string>
+    <string name="report_refunds">المبالغ المستردة</string>
+    <string name="report_net_expenses">صافي المصروفات</string>
+    <string name="report_by_category">المصروفات حسب التصنيف</string>
+    <string name="report_category_detail">المصروفات: %1$s · المستردات: %2$s</string>
+    <string name="uncategorised">غير مصنف</string>
 </resources>
