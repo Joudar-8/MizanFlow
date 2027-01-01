@@ -100,7 +100,7 @@ class Migration6To7Test {
                                 occurredAtEpochMillis INTEGER NOT NULL,
                                 description TEXT,
                                 isExcludedFromTotals INTEGER NOT NULL,
-                                isHidden INTEGER NOT NULL,
+                                isHidden INTEGER NOT NULL DEFAULT 0,
                                 transferId TEXT,
                                 merchantName TEXT,
                                 categoryId TEXT
