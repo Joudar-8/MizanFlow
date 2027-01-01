@@ -43,5 +43,9 @@ data class TransactionEntity(
     /** Voided financial events remain stored for audit but no longer affect the ledger. */
     @ColumnInfo(defaultValue = "0") val isVoided: Boolean = false,
     val voidedAtEpochMillis: Long? = null,
-    val voidReason: String? = null
+    val voidReason: String? = null,
+    /** Required for ADJUSTMENT rows; determines the balance direction. */
+    val adjustmentDirection: AdjustmentDirection? = null,
+    /** Required audit explanation for every balance adjustment. */
+    val adjustmentReason: String? = null
 )
