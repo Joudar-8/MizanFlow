@@ -6,7 +6,6 @@ import com.mizanflow.data.local.TransactionEntity
 import com.mizanflow.data.local.TransactionType
 import java.math.BigDecimal
 import java.util.UUID
-import kotlinx.coroutines.flow.first
 
 /**
  * Owns refund creation and reversal so callers cannot bypass the original-expense limit.
@@ -37,9 +36,16 @@ class RefundRepository(private val database: FinanceDatabase) {
             ?: throw IllegalArgumentException("The original expense amount is invalid.")
         require(originalAmount.signum() > 0) { "The original expense amount must be positive." }
 
-        val refundAccount = database.accountDao().observeAllAccountsForLedger().first()
-            .firstOrNull { it.id == refundAccountId }
-            ?: throw IllegalArgumentException("Refund account was not found.")
+        val originalAccount = requireNotNull(database.accountDao().findById(original.accountId)) {
+            "The original expense account was not found."
+        }
+        require(original.currencyCode == originalAccount.currencyCode) {
+            "Original expense currency does not match its account."
+        }
+
+        val refundAccount = requireNotNull(database.accountDao().findById(refundAccountId)) {
+            "Refund account was not found."
+        }
         require(!refundAccount.isArchived) { "Choose an active refund account." }
         require(refundAccount.currencyCode == original.currencyCode) {
             "Refund account must use the original expense currency."
