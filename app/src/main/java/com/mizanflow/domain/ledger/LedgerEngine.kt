@@ -19,8 +19,11 @@ data class LedgerTransaction(
     val amount: BigDecimal,
     val currencyCode: String,
     val isExcludedFromTotals: Boolean = false,
-    val isVoided: Boolean = false
+    val isVoided: Boolean = false,
+    val adjustmentDirection: LedgerAdjustmentDirection? = null
 )
+
+enum class LedgerAdjustmentDirection { CREDIT, DEBIT }
 
 enum class TransactionKind {
     INCOME,
@@ -102,8 +105,17 @@ object LedgerEngine {
                     val current = totals[account.currencyCode] ?: CurrencyTotals()
                     totals[account.currencyCode] = current.copy(refunds = current.refunds.add(transaction.amount))
                 }
-                TransactionKind.ADJUSTMENT ->
-                    throw IllegalArgumentException("Adjustment transactions need an explicit debit or credit direction.")
+                TransactionKind.ADJUSTMENT -> {
+                    when (transaction.adjustmentDirection) {
+                        LedgerAdjustmentDirection.CREDIT ->
+                            balances[account.id] = balances.getValue(account.id).add(transaction.amount)
+                        LedgerAdjustmentDirection.DEBIT ->
+                            balances[account.id] = balances.getValue(account.id).subtract(transaction.amount)
+                        null -> throw IllegalArgumentException(
+                            "Adjustment transactions need an explicit debit or credit direction."
+                        )
+                    }
+                }
                 TransactionKind.INTERNAL_TRANSFER ->
                     throw IllegalArgumentException("Use a transfer record for internal transfers.")
             }
