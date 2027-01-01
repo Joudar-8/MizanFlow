@@ -110,7 +110,18 @@ interface TransactionDao {
           AND transactionType IN ('INCOME', 'EXPENSE')
           AND isVoided = 0
     """)
-    suspend fun update(transaction: TransactionEntity): Int
+    suspend fun update(
+        id: String,
+        accountId: String,
+        amount: String,
+        currencyCode: String,
+        occurredAtEpochMillis: Long,
+        description: String?,
+        isExcludedFromTotals: Boolean,
+        isHidden: Boolean,
+        merchantName: String?,
+        categoryId: String?
+    ): Int
 
     @Query("""
         DELETE FROM transactions
