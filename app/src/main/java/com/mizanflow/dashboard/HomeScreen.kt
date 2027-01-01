@@ -103,7 +103,7 @@ fun HomeScreen(
             if (current.summaries.isNotEmpty()) {
                 item {
                     Text(
-                        text = stringResource(R.string.dashboard_period_summary),
+                        text = stringResource(R.string.dashboard_all_time_summary),
                         style = MaterialTheme.typography.titleLarge
                     )
                 }
