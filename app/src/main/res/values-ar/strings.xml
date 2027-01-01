@@ -178,6 +178,8 @@
     <string name="previous_month">الشهر السابق</string>
     <string name="next_month">الشهر التالي</string>
     <string name="month_report_empty">لا توجد إيرادات أو مصروفات مسجلة في هذا الشهر.</string>
+    <string name="report_cash_withdrawals">السحوبات النقدية</string>
+    <string name="report_cash_withdrawal_total">المبلغ المنقول إلى الحساب النقدي</string>
     <string name="report_income">الدخل</string>
     <string name="report_expenses">المصروفات</string>
     <string name="report_refunds">المبالغ المستردة</string>
