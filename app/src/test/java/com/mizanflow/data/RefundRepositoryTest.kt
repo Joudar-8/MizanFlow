@@ -100,6 +100,31 @@ class RefundRepositoryTest {
         assertTrue(runCatching { repository.createRefund("expense-1", "source", "21") }.isFailure)
     }
 
+
+    @Test
+    fun protectsOriginalExpenseAndRefundAuditRowsFromUnsafeMutation() = runBlocking {
+        seedAccounts()
+        seedExpense()
+        val refundRepository = RefundRepository(database)
+        val refund = refundRepository.createRefund("expense-1", "source", "20")
+        val transactionRepository = TransactionRepository(database)
+
+        assertFalse(transactionRepository.delete("expense-1"))
+        assertFalse(transactionRepository.delete(refund.id))
+        val original = database.transactionDao().findById("expense-1")!!
+        val amountChange = runCatching {
+            transactionRepository.edit(original.copy(amount = "90"))
+        }
+        assertTrue(amountChange.isFailure)
+        val exclusion = runCatching {
+            transactionRepository.setExcluded("expense-1", true)
+        }
+        assertTrue(exclusion.isFailure)
+
+        transactionRepository.edit(original.copy(description = "Updated description"))
+        assertEquals("Updated description", database.transactionDao().findById("expense-1")!!.description)
+    }
+
     private suspend fun seedAccounts() {
         database.accountDao().insert(AccountEntity("source", "Source", "Bank", "EUR", "100"))
         database.accountDao().insert(AccountEntity("same-currency-account", "Other EUR", "Cash", "EUR", "0"))
