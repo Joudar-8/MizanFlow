@@ -251,4 +251,6 @@
     <string name="statement_reverse_confirm">Reverse import</string>
     <string name="statement_reversal_reason_saved">Reason: %1$s</string>
 
+    <string name="statement_type_income">Income</string>
+    <string name="statement_type_expense">Expense</string>
 </resources>
