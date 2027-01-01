@@ -251,4 +251,6 @@
     <string name="statement_reverse_confirm">Potvrdiť vrátenie</string>
     <string name="statement_reversal_reason_saved">Dôvod: %1$s</string>
 
+    <string name="statement_type_income">Príjem</string>
+    <string name="statement_type_expense">Výdavok</string>
 </resources>
