@@ -53,6 +53,7 @@ fun TransactionsScreen(viewModel: TransactionsViewModel, modifier: Modifier = Mo
     var deleteError by remember { mutableStateOf<String?>(null) }
     var editTarget by remember { mutableStateOf<TransactionEntity?>(null) }
     var showCategoryManager by remember { mutableStateOf(false) }
+    var showStatementImport by remember { mutableStateOf(false) }
     var bulkTarget by remember { mutableStateOf<TransactionEntity?>(null) }
     var voidTarget by remember { mutableStateOf<TransferEntity?>(null) }
     var voidError by remember { mutableStateOf<String?>(null) }
@@ -91,6 +92,9 @@ fun TransactionsScreen(viewModel: TransactionsViewModel, modifier: Modifier = Mo
                 }
                 OutlinedButton(onClick = { showCategoryManager = true }) {
                     Text(stringResource(R.string.manage_categories))
+                }
+                OutlinedButton(onClick = { showStatementImport = true }, enabled = accounts.isNotEmpty()) {
+                    Text(stringResource(R.string.statement_import_title))
                 }
                 OutlinedButton(onClick = { showArchive = !showArchive }) {
                     Text(stringResource(if (showArchive) R.string.hide_hidden_activity else R.string.show_hidden_activity))
@@ -164,6 +168,10 @@ fun TransactionsScreen(viewModel: TransactionsViewModel, modifier: Modifier = Mo
                 )
             }
         }
+    }
+
+    if (showStatementImport) {
+        StatementImportDialog(viewModel, accounts) { showStatementImport = false }
     }
 
     dialogKind?.let { kind ->
