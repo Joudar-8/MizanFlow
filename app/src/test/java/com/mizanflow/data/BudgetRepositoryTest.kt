@@ -1,7 +1,6 @@
 package com.mizanflow.data
 
 import androidx.room.Room
-import com.mizanflow.data.local.BudgetEntity
 import com.mizanflow.data.local.CategoryEntity
 import com.mizanflow.data.local.CategoryType
 import com.mizanflow.data.local.FinanceDatabase
