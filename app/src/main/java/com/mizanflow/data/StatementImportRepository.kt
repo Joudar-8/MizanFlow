@@ -126,8 +126,7 @@ class StatementImportRepository(private val database: FinanceDatabase) {
                     if (status == DUPLICATE) duplicates++ else skipped++
                 }
                 else -> {
-                    require(fingerprint != null) { "A valid preview row is missing its duplicate fingerprint." }
-                    val alreadyImported = fingerprint in knownFingerprints
+                    val alreadyImported = fingerprint != null && fingerprint in knownFingerprints
                     if ((row.status == StatementRowStatus.DUPLICATE || alreadyImported) &&
                         !explicitlyAllowedDuplicate
                     ) {
@@ -171,7 +170,7 @@ class StatementImportRepository(private val database: FinanceDatabase) {
                                 statementImportEntryId = entryId
                             )
                         )
-                        knownFingerprints += fingerprint
+                        fingerprint?.let { knownFingerprints += it }
                         status = IMPORTED
                         imported++
                     }
