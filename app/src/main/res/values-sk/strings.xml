@@ -214,7 +214,7 @@
     <string name="statement_debit_column">Stĺpec debetu</string>
     <string name="statement_credit_column">Stĺpec kreditu</string>
     <string name="statement_description_column">Stĺpec popisu (voliteľné)</string>
-    <string name="statement_reference_column">Stĺpec referencie (voliteľné)</string>
+    <string name="statement_reference_column">Stĺpec jedinečného ID bankovej transakcie (voliteľné)</string>
     <string name="statement_date_format">Formát dátumu</string>
     <string name="statement_date_format_hint">Príklad: dd.MM.uuuu alebo uuuu-MM-dd</string>
     <string name="statement_decimal_format">Formát čísel</string>
