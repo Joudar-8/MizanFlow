@@ -137,7 +137,6 @@ object StatementDateFormatDetector {
         "MM/dd/uuuu HH:mm:ss",
         "uuuu-MM-dd HH:mm:ss",
         "uuuu-MM-dd'T'HH:mm:ss",
-        "uuuu-MM-dd HH:mm:ss",
         "uuuu-MM-dd HH:mm:ss.SSS",
         "dd.MM.uuuu HH:mm:ss.SSS",
         "dd/MM/uuuu HH:mm:ss.SSS",
