@@ -100,7 +100,7 @@ class StatementImportRepository(private val database: FinanceDatabase) {
             .findImportedFingerprints(accountId).toMutableSet()
         require(allowDuplicateRowNumbers.all { rowNumber ->
             preview.rows.firstOrNull { it.rowNumber == rowNumber }?.let { row ->
-                row.status == StatementRowStatus.DUPLICATE || row.fingerprint in knownFingerprints
+                row.status == StatementRowStatus.DUPLICATE || row.fingerprint?.let { it in knownFingerprints } == true
             } == true
         }) { "Only possible duplicates can be explicitly approved." }
         var imported = 0
