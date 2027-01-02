@@ -4,6 +4,8 @@ import java.math.BigDecimal
 import java.nio.charset.StandardCharsets
 import java.security.MessageDigest
 import java.time.LocalDate
+import java.time.LocalDateTime
+import java.time.OffsetDateTime
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.time.format.DateTimeFormatterBuilder
@@ -134,7 +136,14 @@ object StatementDateFormatDetector {
         "dd/MM/uuuu HH:mm:ss",
         "MM/dd/uuuu HH:mm:ss",
         "uuuu-MM-dd HH:mm:ss",
-        "uuuu-MM-dd'T'HH:mm:ss"
+        "uuuu-MM-dd'T'HH:mm:ss",
+        "uuuu-MM-dd HH:mm:ss",
+        "uuuu-MM-dd HH:mm:ss.SSS",
+        "dd.MM.uuuu HH:mm:ss.SSS",
+        "dd/MM/uuuu HH:mm:ss.SSS",
+        "MM/dd/uuuu HH:mm:ss.SSS",
+        "uuuu-MM-dd'T'HH:mm:ssXXX",
+        "uuuu-MM-dd'T'HH:mm:ss.SSSXXX"
     )
 
     fun detect(values: List<String>): StatementDateDetection {
@@ -143,7 +152,7 @@ object StatementDateFormatDetector {
         val matches = supportedPatterns.mapNotNull { pattern ->
             val formatter = runCatching { strictDateFormatter(pattern) }.getOrNull() ?: return@mapNotNull null
             val dates = samples.map { value ->
-                runCatching { LocalDate.parse(value, formatter) }.getOrNull()
+                runCatching { parseStatementDate(value, formatter, ZoneId.of("UTC")).first }.getOrNull()
             }
             if (dates.all { it != null }) pattern to dates.filterNotNull() else null
         }
@@ -162,6 +171,33 @@ private fun strictDateFormatter(pattern: String): DateTimeFormatter =
         .parseDefaulting(ChronoField.ERA, IsoEra.CE.value.toLong())
         .toFormatter(Locale.ROOT)
         .withResolverStyle(ResolverStyle.STRICT)
+
+private fun parseStatementDate(
+    value: String,
+    formatter: DateTimeFormatter,
+    zoneId: ZoneId
+): Pair<LocalDate, Long> {
+    val parsed = formatter.parse(value.trim())
+    val date: LocalDate
+    val epochMillis: Long
+    when {
+        parsed.isSupported(ChronoField.OFFSET_SECONDS) -> {
+            val timestamp = OffsetDateTime.from(parsed)
+            date = timestamp.toLocalDate()
+            epochMillis = timestamp.toInstant().toEpochMilli()
+        }
+        parsed.isSupported(ChronoField.HOUR_OF_DAY) -> {
+            val timestamp = LocalDateTime.from(parsed)
+            date = timestamp.toLocalDate()
+            epochMillis = timestamp.atZone(zoneId).toInstant().toEpochMilli()
+        }
+        else -> {
+            date = LocalDate.from(parsed)
+            epochMillis = date.atStartOfDay(zoneId).toInstant().toEpochMilli()
+        }
+    }
+    return date to epochMillis
+}
 
 enum class StatementDecimalConvention {
     DOT_DECIMAL,
@@ -255,25 +291,20 @@ object StatementImportPreviewEngine {
             val rowNumber = index + 2
             try {
                 val dateText = cell(row, mapping.dateColumn)
-                val date = try {
-                    LocalDate.parse(dateText, formatter)
-                } catch (_: DateTimeParseException) {
+                val (date, occurredAt) = try {
+                    parseStatementDate(dateText, formatter, zoneId)
+                } catch (_: java.time.DateTimeException) {
                     throw IllegalArgumentException("Date does not match the selected date format.")
                 }
-                val occurredAt = date.atStartOfDay(zoneId).toInstant().toEpochMilli()
                 val (type, amount) = parseAmount(row, mapping, options.decimalConvention, currencyCode)
                 val description = mapping.descriptionColumn?.let { cell(row, it).trim().ifEmpty { null } }
                 val reference = mapping.referenceColumn?.let { cell(row, it).trim().ifEmpty { null } }
-                val fingerprint = fingerprint(
-                    accountId = accountId,
-                    currencyCode = currencyCode,
-                    transactionDate = date,
-                    type = type,
-                    amount = amount,
-                    reference = reference,
-                    description = description
-                )
-                val isDuplicate = !seen.add(fingerprint)
+                // Similar date, amount and description values are not proof of
+                // duplication. Only a bank-provided transaction reference is.
+                val fingerprint = reference?.takeIf(String::isNotBlank)?.let {
+                    fingerprint(accountId, currencyCode, it)
+                }
+                val isDuplicate = fingerprint != null && !seen.add(fingerprint)
                 StatementPreviewRow(
                     rowNumber = rowNumber,
                     status = if (isDuplicate) StatementRowStatus.DUPLICATE else StatementRowStatus.READY,
@@ -369,21 +400,12 @@ object StatementImportPreviewEngine {
     private fun fingerprint(
         accountId: String,
         currencyCode: String,
-        transactionDate: LocalDate,
-        type: StatementTransactionType,
-        amount: BigDecimal,
-        reference: String?,
-        description: String?
+        reference: String
     ): String {
-        val identity = reference?.trim()?.lowercase(Locale.ROOT)?.takeIf(String::isNotEmpty)
-            ?: description.orEmpty().trim().lowercase(Locale.ROOT).replace(Regex("\\s+"), " ")
         val canonical = listOf(
             accountId,
             currencyCode,
-            transactionDate.toString(),
-            type.name,
-            amount.stripTrailingZeros().toPlainString(),
-            identity
+            reference.trim().lowercase(Locale.ROOT)
         ).joinToString("") { value -> "${value.length}:$value" }
         val digest = MessageDigest.getInstance("SHA-256")
             .digest(canonical.toByteArray(StandardCharsets.UTF_8))
