@@ -214,7 +214,7 @@
     <string name="statement_debit_column">Debit column</string>
     <string name="statement_credit_column">Credit column</string>
     <string name="statement_description_column">Description column (optional)</string>
-    <string name="statement_reference_column">Reference column (optional)</string>
+    <string name="statement_reference_column">Unique bank transaction ID column (optional)</string>
     <string name="statement_date_format">Date format</string>
     <string name="statement_date_format_hint">Example: dd.MM.uuuu or uuuu-MM-dd</string>
     <string name="statement_decimal_format">Number format</string>
