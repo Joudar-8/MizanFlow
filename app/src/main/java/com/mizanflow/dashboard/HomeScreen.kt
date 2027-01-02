@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -23,11 +24,14 @@ import java.math.BigDecimal
 import java.text.NumberFormat
 import java.util.Currency
 import java.util.Locale
+import java.text.DateFormat
+import java.util.Date
 
 @Composable
 fun HomeScreen(
     viewModel: HomeViewModel,
     onViewAccounts: () -> Unit,
+    onViewActivity: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val state by viewModel.uiState.collectAsState()
@@ -56,6 +60,129 @@ fun HomeScreen(
                     text = stringResource(R.string.dashboard_title),
                     style = MaterialTheme.typography.headlineMedium
                 )
+            }
+
+            item {
+                val balancesByCurrency = current.accounts
+                    .groupBy { it.currencyCode }
+                    .mapValues { (_, accounts) ->
+                        accounts.fold(BigDecimal.ZERO) { total, account -> total.add(account.balance) }
+                    }
+                    .toSortedMap()
+                Card(
+                    modifier = Modifier.fillMaxWidth(),
+                    colors = CardDefaults.cardColors(
+                        containerColor = MaterialTheme.colorScheme.primaryContainer
+                    )
+                ) {
+                    Column(
+                        modifier = Modifier.fillMaxWidth().padding(20.dp),
+                        verticalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        Text(
+                            stringResource(R.string.dashboard_total_balance),
+                            style = MaterialTheme.typography.titleMedium,
+                            color = MaterialTheme.colorScheme.onPrimaryContainer
+                        )
+                        if (balancesByCurrency.isEmpty()) {
+                            Text(
+                                stringResource(R.string.dashboard_no_balances),
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onPrimaryContainer
+                            )
+                        } else {
+                            balancesByCurrency.forEach { (currency, balance) ->
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.SpaceBetween
+                                ) {
+                                    Text(
+                                        currency,
+                                        style = MaterialTheme.typography.labelLarge,
+                                        color = MaterialTheme.colorScheme.onPrimaryContainer
+                                    )
+                                    Text(
+                                        formatMoney(balance, currency),
+                                        style = MaterialTheme.typography.headlineSmall,
+                                        color = MaterialTheme.colorScheme.onPrimaryContainer
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            item {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Text(
+                        text = stringResource(R.string.recent_transactions),
+                        style = MaterialTheme.typography.titleLarge
+                    )
+                    androidx.compose.material3.TextButton(onClick = onViewActivity) {
+                        Text(stringResource(R.string.view_all_activity))
+                    }
+                }
+            }
+
+            if (current.recentActivity.isEmpty()) {
+                item {
+                    Text(
+                        text = stringResource(R.string.no_transactions),
+                        style = MaterialTheme.typography.bodyMedium
+                    )
+                }
+            } else {
+                items(current.recentActivity, key = { it.id }) { activity ->
+                    Card(modifier = Modifier.fillMaxWidth()) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth().padding(16.dp),
+                            horizontalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            Column(
+                                modifier = Modifier.weight(1f),
+                                verticalArrangement = Arrangement.spacedBy(4.dp)
+                            ) {
+                                val typeLabel = when {
+                                    activity.isTransferFee -> stringResource(R.string.transfer_fee_label)
+                                    activity.type == com.mizanflow.data.local.TransactionType.INCOME -> stringResource(R.string.transaction_type_income)
+                                    activity.type == com.mizanflow.data.local.TransactionType.EXPENSE -> stringResource(R.string.transaction_type_expense)
+                                    activity.type == com.mizanflow.data.local.TransactionType.INTERNAL_TRANSFER -> stringResource(R.string.internal_transfer)
+                                    activity.type == com.mizanflow.data.local.TransactionType.REFUND -> stringResource(R.string.transaction_type_refund)
+                                    else -> stringResource(R.string.transaction_type_adjustment)
+                                }
+                                Text(
+                                    text = activity.title.ifBlank { typeLabel },
+                                    style = MaterialTheme.typography.titleSmall
+                                )
+                                Text(
+                                    text = listOf(
+                                        activity.accountName.ifBlank { stringResource(R.string.account_unavailable) },
+                                        typeLabel,
+                                        DateFormat.getDateInstance(DateFormat.MEDIUM, Locale.getDefault())
+                                            .format(Date(activity.occurredAtEpochMillis))
+                                    ).joinToString(" · "),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                                if (activity.isExcludedFromTotals) {
+                                    Text(
+                                        text = stringResource(R.string.excluded_from_totals),
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = MaterialTheme.colorScheme.tertiary
+                                    )
+                                }
+                            }
+                            Text(
+                                text = formatMoney(activity.amount, activity.currencyCode),
+                                style = MaterialTheme.typography.titleSmall
+                            )
+                        }
+                    }
+                }
             }
 
             item {

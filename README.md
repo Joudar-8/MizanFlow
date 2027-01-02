@@ -17,8 +17,9 @@ MizanFlow is under active development. The `develop` branch currently includes:
 - A live account ledger and home summary, with totals kept separate by currency.
 - Monthly reports showing income, expenses, refunds, net expenses, and category spending by currency.
 - Monthly expense budgets by category and currency, including progress, remaining amount, and overspend.
+- CSV bank-statement import with column mapping, date-format selection/detection, preview, duplicate identification, import batches, and reversible batch history. This feature remains under validation and should not be treated as production-ready until real bank exports have passed device testing.
 
-The Room database is currently at schema version 10. Database migrations are versioned and migration tests have been added for key schema transitions.
+The Room database is currently at schema version 11. Database migrations are versioned and migration tests have been added for key schema transitions.
 
 **Verification:** CI is run for pull requests and integration changes. Check the latest GitHub Actions run on `develop` for the current build and unit-test result. A successful CI run is not a substitute for testing on a physical Android device. The project is not yet a release-signed production app.
 
@@ -65,7 +66,7 @@ An account's currency is fixed after creation. Create a separate account to hold
 
 The following are planned or under evaluation and must not be treated as available features:
 
-- Bank statement import, file parsing, duplicate matching, and reversible import batches.
+- Production-grade bank statement import across real bank formats; the current CSV import implementation is present but still requires broader real-world and physical-device validation.
 - Open Banking, live bank feeds, and automatic bank transaction synchronisation.
 - NFC/contactless payments, card issuing, or card payment processing.
 - Credit-card liability and statement-settlement accounting.

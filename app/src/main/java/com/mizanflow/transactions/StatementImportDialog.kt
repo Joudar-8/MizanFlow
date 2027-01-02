@@ -6,6 +6,7 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.fillMaxSize
@@ -45,6 +46,8 @@ import com.mizanflow.domain.statementimport.StatementCsvParser
 import com.mizanflow.domain.statementimport.StatementDecimalConvention
 import com.mizanflow.domain.statementimport.StatementImportOptions
 import com.mizanflow.domain.statementimport.StatementImportPreview
+import com.mizanflow.domain.statementimport.StatementDateFormatDetector
+import com.mizanflow.domain.statementimport.StatementDateDetection
 import com.mizanflow.domain.statementimport.StatementPreviewRow
 import com.mizanflow.domain.statementimport.StatementRowStatus
 import java.nio.charset.StandardCharsets
@@ -73,7 +76,8 @@ fun StatementImportDialog(
     var creditColumn by remember { mutableStateOf(2) }
     var descriptionColumn by remember { mutableStateOf<Int?>(null) }
     var referenceColumn by remember { mutableStateOf<Int?>(null) }
-    var datePattern by remember { mutableStateOf("dd.MM.uuuu") }
+    var datePattern by remember { mutableStateOf("AUTO") }
+    var dateFormatExpanded by remember { mutableStateOf(false) }
     var decimalConvention by remember { mutableStateOf(StatementDecimalConvention.COMMA_DECIMAL) }
     var preview by remember { mutableStateOf<StatementImportPreview?>(null) }
     var selectedRows by remember { mutableStateOf<Set<Int>>(emptySet()) }
@@ -219,13 +223,37 @@ fun StatementImportDialog(
                             ColumnPicker(headers, descriptionColumn, true) { descriptionColumn = it; resetPreview() }
                             Text(stringResource(R.string.statement_reference_column))
                             ColumnPicker(headers, referenceColumn, true) { referenceColumn = it; resetPreview() }
-                            OutlinedTextField(
-                                value = datePattern,
-                                onValueChange = { datePattern = it; resetPreview() },
-                                label = { Text(stringResource(R.string.statement_date_format)) },
-                                supportingText = { Text(stringResource(R.string.statement_date_format_hint)) },
-                                singleLine = true,
-                                modifier = Modifier.fillMaxWidth()
+                            Text(stringResource(R.string.statement_date_format), style = MaterialTheme.typography.labelLarge)
+                            Box {
+                                OutlinedButton(
+                                    onClick = { dateFormatExpanded = true },
+                                    modifier = Modifier.fillMaxWidth()
+                                ) {
+                                    Text(
+                                        if (datePattern == "AUTO") stringResource(R.string.statement_date_auto)
+                                        else datePattern.replace("uuuu", "yyyy")
+                                    )
+                                }
+                                DropdownMenu(
+                                    expanded = dateFormatExpanded,
+                                    onDismissRequest = { dateFormatExpanded = false }
+                                ) {
+                                    DropdownMenuItem(
+                                        text = { Text(stringResource(R.string.statement_date_auto)) },
+                                        onClick = { datePattern = "AUTO"; dateFormatExpanded = false; resetPreview() }
+                                    )
+                                    StatementDateFormatDetector.supportedPatterns.forEach { pattern ->
+                                        DropdownMenuItem(
+                                            text = { Text(pattern.replace("uuuu", "yyyy")) },
+                                            onClick = { datePattern = pattern; dateFormatExpanded = false; resetPreview() }
+                                        )
+                                    }
+                                }
+                            }
+                            Text(
+                                stringResource(R.string.statement_date_format_hint),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                             Text(stringResource(R.string.statement_decimal_format))
                             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -244,13 +272,31 @@ fun StatementImportDialog(
                                 enabled = !busy && selectedAccountId.isNotBlank(),
                                 onClick = {
                                     val source = table ?: return@Button
+                                    val resolvedDatePattern = if (datePattern == "AUTO") {
+                                        when (val detection = StatementDateFormatDetector.detect(
+                                            source.rows.mapNotNull { it.getOrNull(dateColumn) }
+                                        )) {
+                                            is StatementDateDetection.Detected -> detection.pattern
+                                            is StatementDateDetection.Ambiguous -> {
+                                                error = context.getString(
+                                                    R.string.statement_date_ambiguous,
+                                                    detection.patterns.joinToString(", ") { it.replace("uuuu", "yyyy") }
+                                                )
+                                                return@Button
+                                            }
+                                            StatementDateDetection.Unsupported -> {
+                                                error = context.getString(R.string.statement_date_unsupported)
+                                                return@Button
+                                            }
+                                        }
+                                    } else datePattern
                                     busy = true
                                     error = null
                                     viewModel.previewStatementImport(
                                         accountId = selectedAccountId,
                                         table = source,
                                         mapping = mapping,
-                                        options = StatementImportOptions(datePattern.trim(), decimalConvention),
+                                        options = StatementImportOptions(resolvedDatePattern, decimalConvention),
                                         onError = { error = it; busy = false },
                                         onSuccess = { result ->
                                             preview = result

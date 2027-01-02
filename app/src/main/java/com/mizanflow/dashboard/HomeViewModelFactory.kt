@@ -14,7 +14,8 @@ class HomeViewModelFactory(
         require(modelClass.isAssignableFrom(HomeViewModel::class.java))
         return HomeViewModel(
             ledgerRepository = LedgerRepository(database),
-            accountRepository = AccountRepository(database.accountDao())
+            accountRepository = AccountRepository(database.accountDao()),
+            transactionDao = database.transactionDao()
         ) as T
     }
 }

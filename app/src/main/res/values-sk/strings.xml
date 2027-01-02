@@ -214,7 +214,7 @@
     <string name="statement_debit_column">Stĺpec debetu</string>
     <string name="statement_credit_column">Stĺpec kreditu</string>
     <string name="statement_description_column">Stĺpec popisu (voliteľné)</string>
-    <string name="statement_reference_column">Stĺpec referencie (voliteľné)</string>
+    <string name="statement_reference_column">Stĺpec jedinečného ID bankovej transakcie (voliteľné)</string>
     <string name="statement_date_format">Formát dátumu</string>
     <string name="statement_date_format_hint">Príklad: dd.MM.uuuu alebo uuuu-MM-dd</string>
     <string name="statement_decimal_format">Formát čísel</string>
@@ -255,4 +255,17 @@
 
     <string name="statement_type_income">Príjem</string>
     <string name="statement_type_expense">Výdavok</string>
+    <string name="statement_date_auto">Automatické rozpoznanie</string>
+    <string name="statement_date_ambiguous">Dátumy môžu zodpovedať viacerým formátom (%1$s). Vyberte formát použitý vo výpise z banky.</string>
+    <string name="statement_date_unsupported">Tieto dátumy sa nepodarilo rozpoznať. Vyberte formát uvedený vo výpise z banky.</string>
+    <string name="dashboard_total_balance">Celkový zostatok</string>
+    <string name="dashboard_no_balances">Pridajte účet a zobrazí sa tu jeho zostatok.</string>
+    <string name="current_balance">Aktuálny zostatok: %1$s %2$s</string>
+    <string name="balance_unavailable">Aktuálny zostatok nie je dostupný</string>
+    <string name="view_all_activity">Zobraziť všetko</string>
+    <string name="transaction_type_income">Príjem</string>
+    <string name="transaction_type_expense">Výdavok</string>
+    <string name="transaction_type_refund">Vrátenie platby</string>
+    <string name="transaction_type_adjustment">Úprava zostatku</string>
+    <string name="transfer_fee_label">Poplatok za prevod</string>
 </resources>
