@@ -6,6 +6,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.time.Instant
 import java.time.ZoneId
 
 class StatementCsvImportTest {
@@ -102,7 +103,7 @@ class StatementCsvImportTest {
     }
 
     @Test
-    fun existingAndRepeatedRowsAreMarkedAsDuplicates() {
+    fun onlyAnIdenticalBankReferenceIsMarkedAsDuplicate() {
         val table = StatementCsvParser.parse(
             "Date,Description,Amount,Reference\n" +
                 "2027-01-01,Shop,-10.00,REF-1\n" +
@@ -122,6 +123,74 @@ class StatementCsvImportTest {
         )
         assertEquals(0, secondPreview.readyCount)
         assertEquals(2, secondPreview.duplicateCount)
+    }
+
+    @Test
+    fun similarTransactionsWithoutReferenceAreNotSuppressedAsDuplicates() {
+        val table = StatementCsvParser.parse(
+            "Date,Description,Amount\n" +
+                "2027-01-01,Coffee,-3.50\n" +
+                "2027-01-01,Coffee,-3.50\n"
+        )
+        val preview = StatementImportPreviewEngine.preview(
+            table,
+            StatementColumnMapping(0, amountColumn = 2, descriptionColumn = 1),
+            StatementImportOptions("uuuu-MM-dd", StatementDecimalConvention.DOT_DECIMAL),
+            "revolut", "EUR", ZoneId.of("Europe/Bratislava")
+        )
+        assertEquals(2, preview.readyCount)
+        assertEquals(0, preview.duplicateCount)
+        assertNull(preview.rows[0].fingerprint)
+        assertNull(preview.rows[1].fingerprint)
+    }
+
+    @Test
+    fun transactionsWithSameDateAmountAndDescriptionButDifferentReferencesAreDistinct() {
+        val table = StatementCsvParser.parse(
+            "Date,Description,Amount,Reference\n" +
+                "2027-01-01,Coffee,-3.50,TX-100\n" +
+                "2027-01-01,Coffee,-3.50,TX-101\n"
+        )
+        val preview = StatementImportPreviewEngine.preview(
+            table,
+            StatementColumnMapping(0, amountColumn = 2, descriptionColumn = 1, referenceColumn = 3),
+            StatementImportOptions("uuuu-MM-dd", StatementDecimalConvention.DOT_DECIMAL),
+            "revolut", "EUR", ZoneId.of("UTC")
+        )
+        assertEquals(2, preview.readyCount)
+        assertEquals(0, preview.duplicateCount)
+    }
+
+    @Test
+    fun isoOffsetTimestampIsParsedAndPreservesItsInstant() {
+        val table = StatementCsvParser.parse(
+            "Date,Amount\n2027-01-31T14:35:00+01:00,10.00\n"
+        )
+        val preview = StatementImportPreviewEngine.preview(
+            table,
+            StatementColumnMapping(0, amountColumn = 1),
+            StatementImportOptions("uuuu-MM-dd'T'HH:mm:ssXXX", StatementDecimalConvention.DOT_DECIMAL),
+            "revolut", "EUR", ZoneId.of("UTC")
+        )
+        assertEquals(1, preview.readyCount)
+        assertEquals(Instant.parse("2027-01-31T13:35:00Z").toEpochMilli(), preview.rows.single().occurredAtEpochMillis)
+    }
+
+    @Test
+    fun europeanTimestampWithMillisecondsIsDetectedAndParsed() {
+        val value = "31/01/2027 14:35:00.123"
+        assertEquals(
+            StatementDateDetection.Detected("dd/MM/uuuu HH:mm:ss.SSS"),
+            StatementDateFormatDetector.detect(listOf(value, "01/02/2027 09:00:00.000"))
+        )
+        val table = StatementCsvParser.parse("Date,Amount\n$value,10.00\n")
+        val preview = StatementImportPreviewEngine.preview(
+            table,
+            StatementColumnMapping(0, amountColumn = 1),
+            StatementImportOptions("dd/MM/uuuu HH:mm:ss.SSS", StatementDecimalConvention.DOT_DECIMAL),
+            "revolut", "EUR", ZoneId.of("Europe/Bratislava")
+        )
+        assertEquals(1, preview.readyCount)
     }
 
     @Test
