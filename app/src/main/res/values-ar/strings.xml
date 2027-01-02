@@ -214,7 +214,7 @@
     <string name="statement_debit_column">عمود المدين</string>
     <string name="statement_credit_column">عمود الدائن</string>
     <string name="statement_description_column">عمود الوصف (اختياري)</string>
-    <string name="statement_reference_column">عمود المرجع (اختياري)</string>
+    <string name="statement_reference_column">عمود المعرّف الفريد للعملية لدى البنك (اختياري)</string>
     <string name="statement_date_format">تنسيق التاريخ</string>
     <string name="statement_date_format_hint">مثال: dd.MM.uuuu أو uuuu-MM-dd</string>
     <string name="statement_decimal_format">تنسيق الأرقام</string>
